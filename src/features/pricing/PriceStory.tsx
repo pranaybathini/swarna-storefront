@@ -10,7 +10,7 @@
  */
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowDown } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from "react";
 import type { Product, Variant } from "@/core/domain/catalog";
 import { formatINR } from "@/core/domain/format";
 import type { Breakup } from "@/core/domain/pricing";
@@ -54,6 +54,7 @@ export function PriceStory({
   aside,
   finale,
   label,
+  poster,
 }: {
   breakup: Breakup | undefined;
   product: Pick<Product, "making" | "model" | "name">;
@@ -66,8 +67,27 @@ export function PriceStory({
   /** Shown under the total in the last chapter (e.g. Add to bag). */
   finale?: ReactNode;
   label: string;
+  /** The listing render and its shared-element name: the card the visitor clicked morphs into
+   *  this spot, and the live 3D takes over once it has drawn. */
+  poster?: { src: string; name: string } | undefined;
 }) {
   const reduced = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  const onReady = () => setTimeout(() => setReady(true), 700);
+  const posterEl = poster ? (
+    <ViewTransition name={poster.name} share="morph" default="none">
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-[calc(2.5rem+23%)] left-1/2 aspect-[4/5] h-[42%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-[480ms] lg:top-1/2 lg:h-[64%]",
+          ready && "opacity-0",
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- same URL the card used, so the morph has no reload */}
+        <img src={poster.src} alt="" className="size-full object-contain p-[9%]" />
+      </div>
+    </ViewTransition>
+  ) : null;
   const section = useRef<HTMLElement>(null);
   const list = useMemo(() => (breakup ? chapters(breakup, product, variant, metalWord) : []), [breakup, product, variant, metalWord]);
   const n = list.length + 1; // + the intro
@@ -140,7 +160,9 @@ export function PriceStory({
   return (
     <section ref={section} aria-label="Price, taken apart" className="relative" style={{ height: `${60 + n * 62}svh` }}>
       <div className="jaali sticky top-16 h-[calc(100svh-4rem)] overflow-hidden bg-surface">
+        {posterEl}
         <StoryCanvas
+          onReady={onReady}
           recipe={product.model}
           purity={variant.purity}
           colour={variant.colour}

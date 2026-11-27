@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ShieldCheck, Ruler, RefreshCcw } from "lucide-react";
+import { ShieldCheck, RefreshCcw } from "lucide-react";
 import { useRpc } from "@/api/hooks";
 import type { Category, Collection, Product, Variant } from "@/core/domain/catalog";
 import { stoneWeight } from "@/core/domain/catalog";
@@ -13,6 +13,7 @@ import type { Quote } from "@/core/use-cases/pricing";
 import { bag } from "@/features/bag/store";
 import { Ledger } from "@/features/pricing/Ledger";
 import { PriceStory } from "@/features/pricing/PriceStory";
+import { TrueSize } from "./TrueSize";
 import { stoneName } from "@/features/pricing/describe";
 import { timeIST, sourceLabel } from "@/features/rates/RateStrip";
 import { ProductViewer } from "@/features/viewer";
@@ -112,6 +113,9 @@ export function ProductView({
       }} render={(p) => PURITIES[p].label} />
       <Choice label="Gold colour" options={colours} value={sel.colour} onChange={(colour) => setSel((s) => ({ ...s, colour }))} />
       <Choice label={category.id === "chains" ? "Length" : category.id === "bangles" ? "Bangle size" : "Size"} options={sizes} value={sel.size} onChange={(size) => setSel((s) => ({ ...s, size }))} />
+      {category.id === "rings" || category.id === "bangles" ? (
+        <TrueSize kind={category.id === "rings" ? "ring" : "bangle"} sizes={sizes} value={sel.size} onPick={(size) => setSel((s) => ({ ...s, size }))} />
+      ) : null}
     </>
   );
 
@@ -157,6 +161,7 @@ export function ProductView({
           </>
         }
         aside={panel}
+        poster={{ src: `/renders/${product.id}.webp`, name: `piece-${product.id}` }}
         finale={
           <button className="btn btn-primary w-full" disabled={!available} onClick={add}>
             {available ? `Add to bag` : "Out of stock"}
@@ -244,12 +249,6 @@ export function ProductView({
             </div>
           </section>
 
-          {category.id === "rings" || category.id === "bangles" ? (
-            <section className="mt-8 flex gap-4 border-t border-hairline pt-6">
-              <Ruler className="mt-0.5 size-5 shrink-0 text-accent-text" strokeWidth={1.5} />
-              <p className="text-sm">Not sure of your size? Measure a {category.id === "rings" ? "ring" : "bangle"} you already own across its inside edge, in millimetres. The size guide arrives in the next milestone.</p>
-            </section>
-          ) : null}
 
           <section aria-labelledby="story" className="mt-10 border-t border-hairline pt-6">
             <h2 id="story" className="font-medium">The piece</h2>

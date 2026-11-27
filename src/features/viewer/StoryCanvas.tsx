@@ -12,6 +12,7 @@ export function StoryCanvas({
   cursor,
   label,
   className,
+  onReady,
 }: {
   recipe: ModelRecipe;
   purity: Purity;
@@ -19,9 +20,10 @@ export function StoryCanvas({
   cursor: MutableRefObject<StoryCursor>;
   label: string;
   className?: string;
+  onReady?: () => void;
 }) {
   return (
-    <Stage label={label} className={className ?? "size-full"} interactive={false} spin={0.22} shadow camera={[0, 0.5, 4.9]}>
+    <Stage label={label} className={className ?? "size-full"} interactive={false} spin={0.22} shadow camera={[0, 0.5, 4.9]} {...(onReady ? { onReady } : {})}>
       <Fit deps={[recipe, purity, colour]} radius={1.08}>
         <ExplodedJewel key={`${recipe.kind}:${purity}:${colour}`} recipe={recipe} purity={purity} colour={colour} cursor={cursor} />
       </Fit>
