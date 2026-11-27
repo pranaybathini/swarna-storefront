@@ -3,10 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 3200",
+    "dev:mysql": "NEXT_PUBLIC_DATA_MODE=mysql next dev --port 3200",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "build:mysql": "NEXT_PUBLIC_DATA_MODE=mysql next build",
+    "start": "next start --port 3200",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:seed": "tsx scripts/db-seed.ts",
+    "render:thumbs": "tsx scripts/render-thumbnails.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -51,5 +65,9 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
-  }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
 }

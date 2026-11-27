@@ -45,3 +45,10 @@ next-env.d.ts
 /test-results
 /playwright-report
 /public/renders/.cache
+
+# local tooling
+/.impeccable/shots/
+/.impeccable/review/
+/scripts/.shot.mjs
+/playwright-report/
+/test-results/
