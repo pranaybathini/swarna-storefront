@@ -18,8 +18,8 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/db-migrate.ts",
-    "db:seed": "tsx scripts/db-seed.ts",
+    "db:migrate": "tsx --conditions=react-server scripts/db-migrate.mts",
+    "db:seed": "tsx --conditions=react-server scripts/db-seed.mts",
     "render:thumbs": "tsx scripts/render-thumbnails.ts"
   },
   "dependencies": {
