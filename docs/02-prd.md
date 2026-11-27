@@ -67,7 +67,7 @@ Priority: **P0** = MVP · **P1** = v1 showcase · **P2** = stretch. Milestones a
 | E1 | Guest cart that merges into the user cart on login | P0 |
 | E2 | Cart lines hold a quote (breakup + expiry). A countdown and "rates updated" banner appear on expiry. | P0 |
 | E3 | Checkout: address → delivery → payment → review. GST split shown. PAN gate above ₹2 L. COD blocked at ₹2 L or more. | P0 |
-| E4 | Payment adapters: **Mock** (always available, simulates success, failure and pending) and Razorpay **test mode** (server mode, optional) | P0 / P1 |
+| E4 | **Mock** payment gateway behind a `PaymentGateway` port (simulates success, failure, pending and timeout). No real provider in the product. Razorpay integration is covered in [blog post 6](./blog/README.md#post-6-integrating-payments-properly-detailed-outline). | P0 |
 | E5 | Pay with scheme balance, alone or combined with another method | P1 |
 | E6 | Tax invoice (PDF/HTML print view): GSTIN, HSN, breakup, HUID per line, round-off | P0 |
 | E7 | Idempotent order placement (an idempotency key per checkout attempt) | P0 |
@@ -135,7 +135,7 @@ Priority: **P0** = MVP · **P1** = v1 showcase · **P2** = stretch. Milestones a
 | M | Scope | Exit criteria |
 |---|---|---|
 | **M0 Foundations** | Repo, tooling, CI, design tokens, core domain (money, weight, pricing, GST) + tests, ports and both adapters + contract tests, seed data | `npm run check` green. Contract tests pass on MySQL and IndexedDB. |
-| **M1 Catalogue & rates** | A1–A4, B1–B2, C1–C6 | Browse → PDP with live breakup works in both modes |
+| **M1 Catalogue & rates** | A1–A4, B1–B2, C1–C6, design tokens + living `/brand` route | Browse → PDP with live breakup works in both modes |
 | **M2 Buy** | D1–D3, E1–E4, E6–E7, F1 | Full purchase end to end. Invoice correct for intra- and inter-state orders. |
 | **M3 Admin core** | I1, I3, I5, I6, I11, J1–J2 | Admin changes the rate and the storefront reprices live |
 | **M4 Personal** | D4–D6, D8, B3, F2–F3 | Vault valuation and alerts |
@@ -143,6 +143,9 @@ Priority: **P0** = MVP · **P1** = v1 showcase · **P2** = stretch. Milestones a
 | **M6 Polish & launch** | NFR audit, I2, I9–I10, docs, case-study write-up | Public Vercel demo plus v1.0.0 tag |
 
 ## 6. Open questions
-1. Brand name and visual direction (working name "Swarna").
+1. Final brand name. "Swarna" is a working name and needs a trademark search (see [brand guidelines](./05-brand-guidelines.md)).
 2. Product imagery licence: CC0 photography, AI-generated renders committed to the repo, or procedural 3D (three.js) renders.
-3. Razorpay test-mode integration in v1, or the Mock provider only?
+
+## 7. Decided
+- 2026-11-27: no real payment provider in the product. Mock gateway only. Payments are covered in the blog series.
+- 2026-11-27: brand guidelines and the Open Jewellery Standard (OJS) are part of the product. UI work cites OJS rule IDs.

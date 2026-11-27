@@ -9,6 +9,7 @@ An open-source, production-grade reference build of an Indian jewellery e-commer
 - **Personal.** Accounts, wishlist, and *My Collection*, which values the jewellery you already own at live rates.
 - **Schemes & offers.** Gold savings plans (value and weight based) and a rule-based offer engine.
 - **India-correct checkout.** CGST/SGST vs IGST, a PAN gate above ₹2 lakh, a cash limit guard, and a GST tax invoice.
+- **An open standard.** The [Open Jewellery Standard](docs/05-brand-guidelines.md) is a set of rules for honest pricing, purity, certification and accessibility that any jeweller can adopt.
 - **Admin.** Daily rate board, catalogue, inventory with HUIDs, orders, offers, schemes, GST reports, and an audit log.
 
 One codebase runs in two modes:
@@ -23,7 +24,9 @@ One codebase runs in two modes:
 2. [Product requirements & roadmap](docs/02-prd.md)
 3. [Architecture](docs/03-architecture.md)
 4. [Engineering practices (SDLC)](docs/04-engineering-practices.md)
-5. [Architecture Decision Records](docs/adr/)
+5. [Brand guidelines & the Open Jewellery Standard](docs/05-brand-guidelines.md)
+6. [Architecture Decision Records](docs/adr/)
+7. [Blog series plan](docs/blog/README.md)
 
 ## License
 MIT (to be added with the scaffold).

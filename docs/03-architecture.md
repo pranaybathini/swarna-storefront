@@ -75,7 +75,7 @@ swarna/
 │  │  ├─ mysql/               # drizzle schema, repos, migrations
 │  │  ├─ browser/             # dexie db, repos, seeding
 │  │  ├─ rates/               # seed · live · manual providers
-│  │  └─ payments/            # mock · razorpay
+│  │  └─ payments/            # mock (razorpay lives on blog/razorpay branch)
 │  ├─ api/                    # facade: http-client.ts · local-client.ts · index.ts
 │  └─ lib/                    # logger, env (zod-validated), utils
 ├─ seed/                      # catalogue JSON, rate history CSV, personas
