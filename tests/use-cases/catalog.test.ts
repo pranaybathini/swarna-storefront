@@ -1,16 +1,14 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { invoke } from "@/core/api/procedures";
-import { createMemoryRepos } from "@/adapters/memory";
-import { seedRepos } from "@/adapters/seed";
 import { simulatedMarket } from "@/adapters/market/simulated";
 import type { Ctx } from "@/core/ports";
+import { makeRuntime } from "../support/ctx";
 
 const at = new Date("2026-11-27T05:00:00Z");
 let ctx: Ctx;
 beforeAll(async () => {
-  const repos = createMemoryRepos();
-  await seedRepos(repos);
-  ctx = { repos, market: simulatedMarket, clock: { now: () => at } };
+  const { rt } = await makeRuntime(at);
+  ctx = { ...rt, clock: { now: () => at }, actor: null };
 });
 
 describe("catalog.list", () => {

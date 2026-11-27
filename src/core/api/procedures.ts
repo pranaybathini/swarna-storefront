@@ -10,12 +10,38 @@ import type { z } from "zod";
 import { DomainException, err, ok, type DomainError, type Result } from "../domain/result";
 import type { Ctx } from "../ports";
 import {
+  AddressSchema,
+  CalcSchema,
   CatalogQuerySchema,
+  CheckoutPreviewSchema,
   EmptySchema,
+  EnrolSchema,
+  IdSchema,
+  InstalmentSchema,
+  KycSchema,
+  OrderStatusSchema,
+  PayOrderSchema,
+  PersonaSchema,
+  PlaceOrderSchema,
+  PlanSchema,
+  ProfileSchema,
+  PublishBoardSchema,
   QuoteRequestSchema,
   RateHistorySchema,
+  RequestOtpSchema,
+  RevealSchema,
+  SettingsInputSchema,
   SlugSchema,
+  TimeTravelSchema,
+  VerifyOtpSchema,
 } from "../schemas";
+import type { Address, Kyc } from "../domain/identity";
+import type { SchemePlan } from "../domain/scheme";
+import { demoSignIn, me, requestOtp, signOut, verifyOtp } from "../use-cases/auth";
+import { deleteMyAccount, exportMyData, saveAddress, saveKyc, updateProfile } from "../use-cases/account";
+import { advanceOrder, getOrder, listOrders, myOrders, payOrder, placeOrder, priceCart, refreshPayment } from "../use-cases/checkout";
+import { calculate, closeEarly, enrol, listPlans, myScheme, mySchemes, payInstalment, savePlan, schemesOverview } from "../use-cases/schemes";
+import { auditLog, dashboard, listCustomers, publishBoard, revealPii, saveSettings, timeTravel } from "../use-cases/admin";
 import { getProduct, listProducts, taxonomy } from "../use-cases/catalog";
 import { quoteVariant } from "../use-cases/pricing";
 import { currentRates, rateHistory } from "../use-cases/rates";
@@ -40,6 +66,46 @@ export const procedures = {
     quoteVariant(ctx, { ...i, shipState: i.shipState as StateCode | undefined }),
   ),
   "settings.get": proc(EmptySchema, (ctx) => getSettings(ctx)),
+
+  "auth.requestOtp": proc(RequestOtpSchema, (ctx, i) => requestOtp(ctx, i)),
+  "auth.verifyOtp": proc(VerifyOtpSchema, (ctx, i) => verifyOtp(ctx, i)),
+  "auth.demo": proc(PersonaSchema, (ctx, i) => demoSignIn(ctx, i)),
+  "auth.signOut": proc(EmptySchema, (ctx) => signOut(ctx)),
+  "auth.me": proc(EmptySchema, (ctx) => me(ctx)),
+
+  "account.profile": proc(ProfileSchema, (ctx, i) => updateProfile(ctx, i)),
+  "account.kyc": proc(KycSchema, (ctx, i) => saveKyc(ctx, i as Omit<Kyc, "submittedAt">)),
+  "account.address": proc(AddressSchema, (ctx, i) => saveAddress(ctx, i as Address)),
+  "account.export": proc(EmptySchema, (ctx) => exportMyData(ctx)),
+  "account.delete": proc(EmptySchema, (ctx) => deleteMyAccount(ctx)),
+
+  "checkout.preview": proc(CheckoutPreviewSchema, (ctx, i) => priceCart(ctx, { ...i, shipState: i.shipState as StateCode | undefined })),
+  "checkout.place": proc(PlaceOrderSchema, (ctx, i) => placeOrder(ctx, { ...i, shipState: i.shipState as StateCode, shipTo: i.shipTo as Address })),
+  "checkout.pay": proc(PayOrderSchema, (ctx, i) => payOrder(ctx, i)),
+  "checkout.refresh": proc(IdSchema, (ctx, i) => refreshPayment(ctx, i)),
+  "orders.mine": proc(EmptySchema, (ctx) => myOrders(ctx)),
+  "orders.get": proc(IdSchema, (ctx, i) => getOrder(ctx, i)),
+
+  "schemes.plans": proc(EmptySchema, (ctx) => listPlans(ctx)),
+  "schemes.calculate": proc(CalcSchema, (ctx, i) => calculate(ctx, i)),
+  "schemes.mine": proc(EmptySchema, (ctx) => mySchemes(ctx)),
+  "schemes.get": proc(IdSchema, (ctx, i) => myScheme(ctx, i)),
+  "schemes.enrol": proc(EnrolSchema, (ctx, i) => enrol(ctx, i)),
+  "schemes.pay": proc(InstalmentSchema, (ctx, i) => payInstalment(ctx, i)),
+  "schemes.close": proc(IdSchema, (ctx, i) => closeEarly(ctx, i)),
+
+  "admin.dashboard": proc(EmptySchema, (ctx) => dashboard(ctx)),
+  "admin.orders": proc(EmptySchema, (ctx) => listOrders(ctx)),
+  "admin.advanceOrder": proc(OrderStatusSchema, (ctx, i) => advanceOrder(ctx, i)),
+  "admin.customers": proc(EmptySchema, (ctx) => listCustomers(ctx)),
+  "admin.reveal": proc(RevealSchema, (ctx, i) => revealPii(ctx, i)),
+  "admin.audit": proc(EmptySchema, (ctx) => auditLog(ctx)),
+  "admin.publishBoard": proc(PublishBoardSchema, (ctx, i) => publishBoard(ctx, i)),
+  "admin.settings": proc(SettingsInputSchema, (ctx, i) => saveSettings(ctx, i)),
+  "admin.schemes": proc(EmptySchema, (ctx) => schemesOverview(ctx)),
+  "admin.savePlan": proc(PlanSchema, (ctx, i) => savePlan(ctx, i as SchemePlan)),
+
+  "demo.timeTravel": proc(TimeTravelSchema, (ctx, i) => timeTravel(ctx, i)),
 } as const;
 
 export type Procedures = typeof procedures;

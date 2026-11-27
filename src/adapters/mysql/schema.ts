@@ -18,6 +18,9 @@ import {
 import type { MakingRule, ModelRecipe, Occasion, Stone } from "@/core/domain/catalog";
 import type { RateBoard } from "@/core/domain/metal";
 import type { StoreSettings } from "@/core/domain/settings";
+import type { OtpChallenge, User } from "@/core/domain/identity";
+import type { Order } from "@/core/domain/order";
+import type { Enrolment, LedgerEntry, SchemePlan } from "@/core/domain/scheme";
 
 export const categories = mysqlTable("categories", {
   id: varchar("id", { length: 64 }).primaryKey(),
@@ -102,4 +105,102 @@ export const rateBoards = mysqlTable(
 export const settings = mysqlTable("settings", {
   key: varchar("k", { length: 64 }).primaryKey(),
   value: json("v").$type<StoreSettings>().notNull(),
+});
+
+// ── identity, orders, schemes (M2–M5) ─────────────────────────────────────────
+// These aggregates are stored as a JSON document plus indexed projection columns. The document
+// is the source of truth and round-trips exactly; the columns exist for lookups, uniqueness
+// and reporting (and are always written together, in one statement).
+
+export const users = mysqlTable(
+  "users",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    phone: varchar("phone", { length: 10 }).notNull().unique(),
+    role: varchar("role", { length: 12 }).notNull(),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
+    doc: json("doc").$type<User>().notNull(),
+  },
+  (t) => [index("users_role_idx").on(t.role)],
+);
+
+export const sessions = mysqlTable(
+  "sessions",
+  {
+    tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+    userId: varchar("user_id", { length: 40 }).notNull(),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
+    expiresAt: datetime("expires_at", { mode: "date", fsp: 3 }).notNull(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const otpChallenges = mysqlTable("otp_challenges", {
+  phone: varchar("phone", { length: 10 }).primaryKey(),
+  doc: json("doc").$type<OtpChallenge>().notNull(),
+});
+
+export const orders = mysqlTable(
+  "orders",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    number: varchar("number", { length: 24 }).notNull().unique(),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }).notNull().unique(),
+    userId: varchar("user_id", { length: 40 }),
+    status: varchar("status", { length: 20 }).notNull(),
+    total: bigint("total_paise", { mode: "number" }).notNull(),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
+    doc: json("doc").$type<Order>().notNull(),
+  },
+  (t) => [index("orders_user_idx").on(t.userId), index("orders_created_idx").on(t.createdAt), index("orders_status_idx").on(t.status)],
+);
+
+export const schemePlans = mysqlTable("scheme_plans", {
+  id: varchar("id", { length: 40 }).primaryKey(),
+  doc: json("doc").$type<SchemePlan>().notNull(),
+});
+
+export const schemeEnrolments = mysqlTable(
+  "scheme_enrolments",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    number: varchar("number", { length: 24 }).notNull().unique(),
+    userId: varchar("user_id", { length: 40 }).notNull(),
+    planId: varchar("plan_id", { length: 40 }).notNull(),
+    status: varchar("status", { length: 16 }).notNull(),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
+    doc: json("doc").$type<Enrolment>().notNull(),
+  },
+  (t) => [index("enrolments_user_idx").on(t.userId)],
+);
+
+/** Append-only: the adapter only ever INSERTs (duplicate ids are ignored). */
+export const schemeLedger = mysqlTable(
+  "scheme_ledger",
+  {
+    id: varchar("id", { length: 48 }).primaryKey(),
+    enrolmentId: varchar("enrolment_id", { length: 40 }).notNull(),
+    at: datetime("at", { mode: "date", fsp: 3 }).notNull(),
+    kind: varchar("kind", { length: 16 }).notNull(),
+    doc: json("doc").$type<LedgerEntry>().notNull(),
+  },
+  (t) => [index("ledger_enrolment_idx").on(t.enrolmentId, t.at)],
+);
+
+export const auditLog = mysqlTable(
+  "audit_log",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    at: datetime("at", { mode: "date", fsp: 3 }).notNull(),
+    actorId: varchar("actor_id", { length: 40 }).notNull(),
+    action: varchar("action", { length: 48 }).notNull(),
+    subject: varchar("subject", { length: 80 }).notNull(),
+    detail: text("detail"),
+  },
+  (t) => [index("audit_at_idx").on(t.at)],
+);
+
+export const counters = mysqlTable("counters", {
+  name: varchar("name", { length: 40 }).primaryKey(),
+  value: bigint("value", { mode: "number" }).notNull(),
 });

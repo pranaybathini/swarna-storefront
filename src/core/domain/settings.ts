@@ -15,6 +15,8 @@ export interface StoreSettings {
   /** Cash of this amount or more is prohibited (s.269ST). */
   cashLimit: Paise;
   exchange: { gold: number; diamond: number; gemstone: number; polki: number };
+  /** Demo only: shifts the store's clock so schemes can be shown maturing (PRD J3). */
+  clockOffsetDays?: number;
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {

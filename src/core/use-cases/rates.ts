@@ -78,3 +78,26 @@ function dedupe(pts: HistoryPoint[]): HistoryPoint[] {
   const seen = new Set<string>();
   return pts.filter((p) => (seen.has(p.t) ? false : (seen.add(p.t), true)));
 }
+
+/**
+ * The board in force at a past instant: an admin board published that IST day (at or before
+ * the instant) wins, otherwise the market feed at that instant. Used to convert scheme money at
+ * the rate of the day it was due, and to honour a quote by the snapshot it was priced on.
+ */
+export async function rateAt(ctx: Ctx, at: Date): Promise<RateSnapshot> {
+  const day = istDate(at);
+  const boards = await ctx.repos.rates.boards(400);
+  const board = boards.find((b) => istDate(new Date(b.at)) === day && Date.parse(b.at) <= at.getTime());
+  return board ?? ctx.market.snapshot(at);
+}
+
+/** Re-derive a snapshot from its id (quotes carry it). Simulated ids encode their instant. */
+export async function snapshotById(ctx: Ctx, id: string): Promise<RateSnapshot | null> {
+  const m = /^sim-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(id);
+  if (m) {
+    const at = new Date(Date.parse(`${m[1]}T00:00:00+05:30`) + Number(m[2]) * 15 * 60_000);
+    const s = ctx.market.snapshot(at);
+    return s.id === id ? s : null;
+  }
+  return (await ctx.repos.rates.boards(400)).find((b) => b.id === id) ?? null;
+}

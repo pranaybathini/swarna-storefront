@@ -13,6 +13,7 @@ export type DomainError =
   | { code: "CASH_LIMIT"; limit: number }
   | { code: "FORBIDDEN"; reason: string }
   | { code: "UNAUTHENTICATED" }
+  | { code: "KYC_REQUIRED" }
   | { code: "CONFLICT"; reason: string };
 
 export class DomainException extends Error {
