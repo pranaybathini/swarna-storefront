@@ -32,7 +32,8 @@ import { requireOwner, requireStaff, requireUser } from "./guard";
 import { currentRates, rateAt } from "./rates";
 
 export async function listPlans(ctx: Ctx): Promise<SchemePlan[]> {
-  return (await ctx.repos.schemes.plans()).filter((p) => p.active).sort((a, b) => a.id.localeCompare(b.id));
+  const order = { value: 0, weight: 1, flexi: 2 } as const;
+  return (await ctx.repos.schemes.plans()).filter((p) => p.active).sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name));
 }
 
 async function planById(ctx: Ctx, id: string): Promise<SchemePlan | null> {

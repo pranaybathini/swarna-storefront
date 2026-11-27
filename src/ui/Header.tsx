@@ -2,19 +2,21 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { signIn, useMe } from "@/features/account/session";
 import { bag, useBag } from "@/features/bag/store";
 import { cn } from "@/lib/cn";
 import { Wordmark } from "./Logo";
 
-const NAV = [
+const NAV: { href: string; label: string; wide?: boolean }[] = [
   { href: "/jewellery/rings", label: "Rings" },
   { href: "/jewellery/earrings", label: "Earrings" },
   { href: "/jewellery/necklaces", label: "Necklaces" },
   { href: "/jewellery/bangles", label: "Bangles" },
-  { href: "/jewellery/mangalsutra", label: "Mangalsutra" },
-  { href: "/jewellery/coins", label: "Coins" },
-  { href: "/jewellery", label: "All jewellery" },
+  { href: "/jewellery/mangalsutra", label: "Mangalsutra", wide: true },
+  { href: "/jewellery/coins", label: "Coins", wide: true },
+  { href: "/jewellery", label: "All jewellery", wide: true },
+  { href: "/schemes", label: "Savings schemes" },
   { href: "/rates", label: "Today's rates" },
 ];
 
@@ -46,6 +48,25 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
   );
 }
 
+function AccountButton() {
+  const { user } = useMe();
+  const cls = "flex h-10 items-center gap-2 rounded-xs px-2 text-sm hover:bg-surface";
+  if (!user)
+    return (
+      <button onClick={() => signIn.open()} className={cls}>
+        <User className="size-5" strokeWidth={1.5} aria-hidden />
+        <span className="hidden sm:inline">Sign in</span>
+      </button>
+    );
+  const first = (user.kyc?.fullName ?? user.name ?? "").split(" ")[0] || "Account";
+  return (
+    <Link href={(user.role !== "customer") ? "/admin" : "/account"} className={cls} aria-label={`Your account, ${first}`}>
+      <span aria-hidden className="grid size-7 place-items-center rounded-full bg-ink text-[0.75rem] font-medium text-bg">{first[0]}</span>
+      <span className="hidden max-w-24 truncate sm:inline">{(user.role !== "customer") ? "Admin" : first}</span>
+    </Link>
+  );
+}
+
 export function Header() {
   const { count } = useBag();
   const pathname = usePathname();
@@ -74,9 +95,9 @@ export function Header() {
           <Wordmark />
         </Link>
         <nav aria-label="Primary" className="hidden flex-1 lg:block">
-          <ul className="flex items-center justify-center gap-6 text-[0.9375rem]">
+          <ul className="flex items-center justify-center gap-5 text-[0.9375rem] whitespace-nowrap">
             {NAV.map((n) => (
-              <li key={n.href}>
+              <li key={n.href} className={cn(n.wide && "hidden 2xl:list-item")}>
                 <Link
                   href={n.href}
                   aria-current={pathname === n.href ? "page" : undefined}
@@ -89,9 +110,10 @@ export function Header() {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <div className="hidden md:block">
+          <div className="hidden md:block lg:hidden xl:block">
             <SearchBox />
           </div>
+          <AccountButton />
           <button onClick={() => bag.setOpen(true)} className="relative grid size-10 place-items-center rounded-xs hover:bg-surface" aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}>
             <ShoppingBag className="size-5" strokeWidth={1.5} />
             {count > 0 ? (

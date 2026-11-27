@@ -26,10 +26,10 @@ export function useRpc<N extends ProcName>(
   name: N,
   input: ProcInput<N>,
   opts: Omit<UseQueryOptions<ProcOutput<N>>, "queryKey" | "queryFn"> = {},
-): Pick<UseQueryResult<ProcOutput<N>>, "data" | "isError" | "isPending" | "error" | "dataUpdatedAt"> {
+): Pick<UseQueryResult<ProcOutput<N>>, "data" | "isError" | "isPending" | "error" | "dataUpdatedAt" | "refetch"> {
   if (isServer) {
     const data = typeof opts.initialData === "function" ? undefined : (opts.initialData as ProcOutput<N> | undefined);
-    return { data, isError: false, isPending: data === undefined, error: null, dataUpdatedAt: 0 } as never;
+    return { data, isError: false, isPending: data === undefined, error: null, dataUpdatedAt: 0, refetch: async () => ({}) } as never;
   }
   // eslint-disable-next-line react-hooks/rules-of-hooks -- see the note above: constant per environment.
   return useQuery<ProcOutput<N>>({

@@ -97,7 +97,7 @@ export function ProductView({
     : null;
 
   const stockNote = variant.stock > 0 ? (variant.stock === 1 ? "One piece in stock" : "In stock, ships in 2 days") : variant.madeToOrder ? "Made to order in 7–10 days" : "Currently unavailable";
-  const add = () => bag.add({ productId: product.id, variantId: variant.id, name: product.name, slug: product.slug, detail });
+  const add = () => bag.add({ productId: product.id, variantId: variant.id, name: product.name, slug: product.slug, detail, ...(quote ? { quoteId: quote.id } : {}) });
   const price = quote ? <Rolling value={quote.breakup.total} format={(v) => formatINR(v as Paise)} /> : "—";
   const rateLine = quote ? (
     <p className="num mt-1 text-sm text-muted">

@@ -90,11 +90,11 @@ export function BagDrawer() {
               <span>Total, incl. GST</span>
               <span ref={totalRef} className="num text-h3">—</span>
             </div>
-            <p className="mt-1 text-sm text-muted">Prices follow today&apos;s rate until you check out.</p>
-            <button className="btn btn-primary mt-4 w-full" disabled aria-describedby="checkout-note">
+            <p className="mt-1 text-sm text-muted">Prices follow today&apos;s rate. The price you saw is held for 15 minutes.</p>
+            <Link href="/checkout" className="btn btn-primary mt-4 w-full" onClick={() => bag.setOpen(false)}>
               Check out
-            </button>
-            <p id="checkout-note" className="mt-2 text-xs text-muted">Checkout with held prices arrives in the next milestone.</p>
+            </Link>
+            <p className="mt-2 text-xs text-muted">Pay by UPI, card, net banking, or a matured Swarna scheme.</p>
           </footer>
         </>
       )}

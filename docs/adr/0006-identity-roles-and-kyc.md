@@ -23,7 +23,10 @@ both. The showcase also has to run fully in the browser on Vercel, with no serve
   the owner sees it in full and every reveal is written to an audit log.
 - **Sessions:**
   - MySQL mode uses an opaque random token in an `HttpOnly; Secure; SameSite=Lax` cookie,
-    stored hashed (SHA-256) in `sessions`. Admin passwords use `scrypt`.
+    stored hashed (SHA-256) in `sessions`. Staff and owner sign in the same way (OTP to their
+    registered number); there are no passwords to store, leak or reset. The token reaches the
+    browser through a transport-supplied sink (HttpOnly cookie on the server, localStorage in the
+    browser-only demo) and never appears in a procedure result.
   - Browser mode keeps the session in IndexedDB, and every "account" lives on that device.
   - Authorisation is checked in use cases (`ctx.actor`), never only in the UI.
 - **KYC for schemes:** full name, mobile (verified by OTP), email, date of birth, address,

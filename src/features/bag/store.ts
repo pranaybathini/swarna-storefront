@@ -1,7 +1,7 @@
 "use client";
 /**
- * The bag (M2 will move it behind the RPC layer with held quotes). For now: line identities in
- * localStorage; prices are always re-quoted live, never stored (ADR-0003).
+ * The bag: line identities in localStorage, plus the quote each line was added on. Prices are
+ * always re-quoted, never stored (ADR-0003).
  */
 import { useSyncExternalStore } from "react";
 
@@ -9,6 +9,9 @@ export interface BagLine {
   productId: string;
   variantId: string;
   qty: number;
+  /** The quote the visitor saw when adding. It names a rate snapshot, not a price: checkout
+   *  honours it while it is valid and re-prices at today's rate otherwise (ADR-0003). */
+  quoteId?: string;
   /** Display-only snapshot. Prices are never stored here. */
   name: string;
   slug: string;
@@ -55,12 +58,23 @@ export const bag = {
   add(line: Omit<BagLine, "qty">, qty = 1) {
     load();
     const i = lines.findIndex((l) => l.variantId === line.variantId);
-    lines = i >= 0 ? lines.map((l, j) => (j === i ? { ...l, qty: Math.min(10, l.qty + qty) } : l)) : [...lines, { ...line, qty }];
+    lines = i >= 0 ? lines.map((l, j) => (j === i ? { ...l, ...(line.quoteId ? { quoteId: line.quoteId } : {}), qty: Math.min(10, l.qty + qty) } : l)) : [...lines, { ...line, qty }];
     open = true;
     emit();
   },
   setQty(variantId: string, qty: number) {
     lines = qty <= 0 ? lines.filter((l) => l.variantId !== variantId) : lines.map((l) => (l.variantId === variantId ? { ...l, qty: Math.min(10, qty) } : l));
+    emit();
+  },
+  /** Remember the quote a line is priced on, so the price stays held through checkout. */
+  hold(variantId: string, quoteId: string) {
+    load();
+    if (!lines.some((l) => l.variantId === variantId && l.quoteId !== quoteId)) return;
+    lines = lines.map((l) => (l.variantId === variantId ? { ...l, quoteId } : l));
+    emit();
+  },
+  clear() {
+    lines = [];
     emit();
   },
   setOpen(v: boolean) {

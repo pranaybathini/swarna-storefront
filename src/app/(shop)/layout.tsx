@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { RateStrip } from "@/features/rates/RateStrip";
 import { BagDrawer } from "@/features/bag/BagDrawer";
+import { SignInDialog } from "@/features/account/SignInDialog";
 import { serverCall } from "@/server/data";
 import { DemoBanner } from "@/ui/DemoBanner";
 import { Footer } from "@/ui/Footer";
@@ -21,10 +22,14 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<div className="h-9 border-b border-hairline bg-surface" aria-hidden />}>
         <Rates />
       </Suspense>
-      <Header />
+      {/* The header reads the path; on per-visitor routes that has to stream. */}
+      <Suspense fallback={<div className="sticky top-0 z-40 h-16 border-b border-hairline bg-bg" aria-hidden />}>
+        <Header />
+      </Suspense>
       <main id="main">{children}</main>
       <Footer />
       <BagDrawer />
+      <SignInDialog />
     </>
   );
 }

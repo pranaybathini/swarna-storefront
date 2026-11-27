@@ -22,6 +22,7 @@ import type { StoreSettings } from "../domain/settings";
 import type { Milligrams, Paise, PaisePerGram } from "../domain/units";
 import { newId } from "../lib/crypto";
 import type { Ctx } from "../ports";
+import { saveAddress } from "./account";
 import { requireStaff } from "./guard";
 import { currentRates, snapshotById } from "./rates";
 import { accrue } from "./schemes";
@@ -229,6 +230,7 @@ export async function placeOrder(ctx: Ctx, input: PlaceInput): Promise<Result<Or
     idempotencyKey: input.idempotencyKey,
     createdAt: now.toISOString(),
   };
+  if (ctx.actor) await saveAddress(ctx, input.shipTo); // remembered for next time
   if (order.totals.payable === 0) return ok(await markPaid(ctx, order));
   await ctx.repos.orders.save(order);
   return ok(order);
