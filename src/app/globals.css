@@ -1,26 +1,239 @@
 @import "tailwindcss";
 
+/*
+ * Swarna design tokens — the single source of truth (docs/05-brand-guidelines.md §11).
+ * Contrast pairings are verified in tests/brand/contrast.test.ts.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* core palette (§4.1) */
+  --kajal: #1a1612;
+  --ivory: #fbf8f2;
+  --sandal: #f2ebdf;
+  --sandal-deep: #e8dfcf;
+  --stone: #6b6259;
+  --swarna: #b08a3e;
+  --swarna-deep: #8a6a2b;
+  --swarna-light: #d9bd7e;
+  --kumkum: #9b2c24;
+  --panna: #1e5b48;
+  --neelam: #2b3f73;
+
+  /* roles */
+  --bg: var(--ivory);
+  --surface: var(--sandal);
+  --surface-deep: var(--sandal-deep);
+  --ink: var(--kajal);
+  --muted: var(--stone);
+  --accent-text: var(--swarna-deep);
+  --accent: var(--swarna);
+  --hairline: rgb(26 22 18 / 0.12);
+  --hairline-strong: rgb(26 22 18 / 0.22);
+  --shadow-soft: 0 8px 24px rgb(26 22 18 / 0.08);
+  --error: var(--kumkum);
+  --success: var(--panna);
+
+  /* motion (§8) */
+  --dur-quick: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 480ms;
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-deep: var(--surface-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-champagne: var(--swarna-light);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-kumkum: var(--kumkum);
+  --color-panna: var(--panna);
+  --color-neelam: var(--neelam);
+
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-xs: 2px;
+  --shadow-soft: var(--shadow-soft);
+  --ease-settle: var(--ease-settle);
+
+  /* fluid type scale (§5) */
+  --text-display-xl: clamp(2.5rem, 1.6rem + 3.9vw, 4.5rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-l: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
+  --text-display-l--line-height: 1.1;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.25;
+  --text-body-l: 1.125rem;
+  --text-body-l--line-height: 1.6;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.04em;
 }
 
+/* Night palette (§4.2) — honoured from the OS, overridable later via data-theme. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --bg: #12100e;
+    --surface: #1e1b17;
+    --surface-deep: #2a2520;
+    --ink: #f1eadf;
+    --muted: #b3a89a;
+    --accent-text: var(--swarna-light);
+    --accent: var(--swarna-light);
+    --hairline: rgb(241 234 223 / 0.12);
+    --hairline-strong: rgb(241 234 223 / 0.24);
+    --shadow-soft: 0 8px 24px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12100e;
+  --surface: #1e1b17;
+  --surface-deep: #2a2520;
+  --ink: #f1eadf;
+  --muted: #b3a89a;
+  --accent-text: var(--swarna-light);
+  --accent: var(--swarna-light);
+  --hairline: rgb(241 234 223 / 0.12);
+  --hairline-strong: rgb(241 234 223 / 0.24);
+  --shadow-soft: 0 8px 24px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--swarna-light);
+    color: var(--kajal);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  input,
+  select,
+  textarea {
+    caret-color: var(--accent);
+    accent-color: var(--kajal);
+  }
+  html {
+    scrollbar-color: var(--hairline-strong) transparent;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Numbers that are compared must align (OJS-A2). */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  .micro {
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  /* The jaali lattice (§7.3): an octagonal grid from the monogram's bezel, at 5% on sandal. */
+  .jaali {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M14 0h20l14 14v20L34 48H14L0 34V14z' fill='none' stroke='%231a1612' stroke-opacity='.05' stroke-width='1'/%3E%3Cpath d='M24 18l6 6-6 6-6-6z' fill='none' stroke='%231a1612' stroke-opacity='.05'/%3E%3C/svg%3E");
+    background-size: 48px 48px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 2px;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    transition:
+      background-color var(--dur-quick) var(--ease-settle),
+      color var(--dur-quick) var(--ease-settle),
+      border-color var(--dur-quick) var(--ease-settle);
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--ink) 86%, var(--accent));
+  }
+  .btn-secondary {
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink);
+  }
+  .btn-secondary:hover {
+    border-color: var(--ink);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--hairline-strong);
+    transition: text-decoration-color var(--dur-quick) var(--ease-settle);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ledger rows settle in order when the scale re-weighs (home) — opacity + a 4px drop. */
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ledger-row {
+  animation: settle-in var(--dur-slow) var(--ease-settle) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
 }

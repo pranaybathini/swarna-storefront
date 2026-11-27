@@ -6,7 +6,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { Category, Collection, Product } from "@/core/domain/catalog";
 import type { RateSnapshot } from "@/core/domain/rates";
-import type { StoreSettings } from "@/core/domain/settings";
 
 export const SCHEMA_VERSION = 1;
 
