@@ -6,3 +6,6 @@ export const ProductViewer = dynamic(() => import("./ProductViewer").then((m) =>
   ssr: false,
   loading: () => <div className="size-full animate-pulse bg-surface/60" aria-hidden />,
 });
+
+export const StoryCanvas = dynamic(() => import("./StoryCanvas").then((m) => m.StoryCanvas), { ssr: false, loading: () => null });
+export type { StoryCursor, StoryStep } from "./Explode";

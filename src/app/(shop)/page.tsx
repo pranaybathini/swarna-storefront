@@ -3,14 +3,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { primaryVariant } from "@/core/domain/catalog";
 import { ProductCard } from "@/features/catalog/ProductCard";
-import { ScaleHero, type ScalePiece } from "@/features/home/ScaleHero";
+import { HomeStory, type StoryPiece } from "@/features/home/HomeStory";
 import { serverCall } from "@/server/data";
 
-const ON_THE_SCALE = ["kamal-ruby-cocktail-ring", "utsav-temple-jhumkas", "taara-solitaire-ring", "aangan-plain-bangles", "lakshmi-coin-5g"];
+const ON_STAGE = ["taara-halo-ring", "utsav-temple-jhumkas", "kamal-ruby-cocktail-ring", "aangan-plain-bangles"];
 
-async function scalePieces(): Promise<ScalePiece[]> {
-  const out: ScalePiece[] = [];
-  for (const slug of ON_THE_SCALE) {
+async function stagePieces(): Promise<StoryPiece[]> {
+  const out: StoryPiece[] = [];
+  for (const slug of ON_STAGE) {
     const r = await serverCall("catalog.product", { slug });
     if (!r.ok) continue;
     const { product } = r.value;
@@ -22,7 +22,7 @@ async function scalePieces(): Promise<ScalePiece[]> {
 }
 
 export default async function Home() {
-  const [pieces, tax, all] = await Promise.all([scalePieces(), serverCall("catalog.taxonomy", {}), serverCall("catalog.list", { pageSize: 48 })]);
+  const [pieces, tax, all] = await Promise.all([stagePieces(), serverCall("catalog.taxonomy", {}), serverCall("catalog.list", { pageSize: 48 })]);
   const categories = tax.ok ? tax.value.categories : [];
   const collections = tax.ok ? tax.value.collections : [];
   const cards = all.ok ? all.value.items : [];
@@ -32,7 +32,7 @@ export default async function Home() {
 
   return (
     <>
-      {pieces.length ? <ScaleHero pieces={pieces} /> : null}
+      {pieces.length ? <HomeStory pieces={pieces} /> : null}
 
       <section aria-labelledby="cat-title" className="border-t border-hairline">
         <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 lg:py-24">

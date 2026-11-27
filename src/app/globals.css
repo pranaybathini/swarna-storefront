@@ -237,3 +237,14 @@
   animation: settle-in var(--dur-slow) var(--ease-settle) both;
   animation-delay: calc(var(--i, 0) * 70ms + 120ms);
 }
+
+/* A chapter of the exploded price arriving: settles up 6px, no overshoot. */
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.story-in {
+  animation: story-in var(--dur-base) var(--ease-settle) both;
+}

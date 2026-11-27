@@ -12,6 +12,7 @@ import { applyBp, bp, type Paise } from "@/core/domain/units";
 import type { Quote } from "@/core/use-cases/pricing";
 import { bag } from "@/features/bag/store";
 import { Ledger } from "@/features/pricing/Ledger";
+import { PriceStory } from "@/features/pricing/PriceStory";
 import { stoneName } from "@/features/pricing/describe";
 import { timeIST, sourceLabel } from "@/features/rates/RateStrip";
 import { ProductViewer } from "@/features/viewer";
@@ -94,67 +95,109 @@ export function ProductView({
       }, 0)
     : null;
 
-  return (
-    <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-      <nav aria-label="Breadcrumb" className="py-4 text-sm text-muted">
-        <ol className="flex flex-wrap gap-2">
-          <li><Link href="/jewellery" className="hover:text-ink">Jewellery</Link> /</li>
-          <li><Link href={`/jewellery/${category.slug}`} className="hover:text-ink">{category.title}</Link> /</li>
-          <li aria-current="page" className="text-ink">{product.name}</li>
-        </ol>
-      </nav>
+  const stockNote = variant.stock > 0 ? (variant.stock === 1 ? "One piece in stock" : "In stock, ships in 2 days") : variant.madeToOrder ? "Made to order in 7–10 days" : "Currently unavailable";
+  const add = () => bag.add({ productId: product.id, variantId: variant.id, name: product.name, slug: product.slug, detail });
+  const price = quote ? <Rolling value={quote.breakup.total} format={(v) => formatINR(v as Paise)} /> : "—";
+  const rateLine = quote ? (
+    <p className="num mt-1 text-sm text-muted">
+      At {PURITIES[variant.purity].label} {formatINR(quote.breakup.rate as unknown as Paise)}/g · {timeIST(quote.breakup.rateAt)} IST · {sourceLabel(quote.breakup.rateSnapshotId.startsWith("sim") ? "simulated" : "board")}
+    </p>
+  ) : null;
 
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="lg:sticky lg:top-20 lg:self-start">
-          <div className="jaali relative aspect-square bg-surface">
-            <ProductViewer recipe={product.model} purity={variant.purity} colour={variant.colour} label={`3D view of ${product.name} in ${detail}. Drag to turn it.`} />
-            <p className="pointer-events-none absolute bottom-3 left-4 text-sm text-muted">Drag to turn · scroll to look closer</p>
-          </div>
-          <p className="mt-2 text-xs text-muted">A to-scale 3D render, not a photograph. Metal colour follows the purity you choose.</p>
+  const choices = (
+    <>
+      <Choice label="Purity" options={purities} value={sel.purity} onChange={(purity) => {
+        const v = product.variants.find((x) => x.purity === purity)!;
+        setSel({ purity, colour: v.colour, size: v.size });
+      }} render={(p) => PURITIES[p].label} />
+      <Choice label="Gold colour" options={colours} value={sel.colour} onChange={(colour) => setSel((s) => ({ ...s, colour }))} />
+      <Choice label={category.id === "chains" ? "Length" : category.id === "bangles" ? "Bangle size" : "Size"} options={sizes} value={sel.size} onChange={(size) => setSel((s) => ({ ...s, size }))} />
+    </>
+  );
+
+  const buy = (
+    <div className="mt-6">
+      <button className="btn btn-primary w-full" disabled={!available} onClick={add}>
+        {available ? "Add to bag" : "Out of stock"}
+      </button>
+      <p className="mt-2 text-sm text-muted">{stockNote}</p>
+    </div>
+  );
+
+  const panel = (
+    <div className="rounded-xs border border-hairline bg-bg/90 p-6 shadow-soft backdrop-blur-[2px]">
+      <p className="text-sm text-muted">{detail}</p>
+      <p className="num mt-1 text-[1.75rem] font-medium leading-tight tracking-[-0.02em]">{price}</p>
+      <p className="text-sm text-muted">incl. GST</p>
+      {choices}
+      {buy}
+    </div>
+  );
+
+  return (
+    <>
+      <PriceStory
+        breakup={quote?.breakup}
+        product={product}
+        variant={variant}
+        metalWord={metal}
+        label={`${product.name} in ${detail}, shown in 3D and taken apart into the parts of its price.`}
+        intro={
+          <>
+            <nav aria-label="Breadcrumb" className="text-sm text-muted">
+              <ol className="flex flex-wrap gap-2">
+                <li><Link href="/jewellery" className="hover:text-ink">Jewellery</Link> /</li>
+                <li><Link href={`/jewellery/${category.slug}`} className="hover:text-ink">{category.title}</Link></li>
+              </ol>
+            </nav>
+            <h1 className="mt-2 font-display text-display-l sm:mt-3">{product.name}</h1>
+            <p className="mt-2 hidden text-body-l text-muted sm:block">{product.tagline}</p>
+            <p className="num mt-4 sm:mt-6 text-[2.25rem] font-medium leading-none tracking-[-0.02em]">{price}</p>
+            {rateLine}
+          </>
+        }
+        aside={panel}
+        finale={
+          <button className="btn btn-primary w-full" disabled={!available} onClick={add}>
+            {available ? `Add to bag` : "Out of stock"}
+          </button>
+        }
+      />
+
+      {/* Phones: choices after the story, and a bar that keeps the price and the button in reach. */}
+      <div className="mx-auto max-w-[1320px] px-4 pt-8 sm:px-6 lg:hidden">
+        <h2 className="font-medium">Choose yours</h2>
+        {choices}
+        {buy}
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur-[6px] lg:hidden">
+        <div className="min-w-0 flex-1">
+          <p className="num text-lg font-medium leading-tight">{price}</p>
+          <p className="truncate text-xs text-muted">{detail}</p>
+        </div>
+        <button className="btn btn-primary" disabled={!available} onClick={add}>{available ? "Add to bag" : "Out of stock"}</button>
+      </div>
+
+    <div className="mx-auto max-w-[1320px] px-4 pb-24 sm:px-6 lg:pb-0">
+      <div className="grid gap-x-16 gap-y-8 pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div>
+          <section aria-labelledby="breakup-title">
+            <h2 id="breakup-title" className="font-display text-h3">The full breakup</h2>
+            {quote ? <Ledger className="mt-4" breakup={quote.breakup} product={product} variant={variant} /> : <div className="mt-4 h-64 animate-pulse bg-surface" />}
+            <p className="mt-3 text-xs text-muted">GST shown for delivery within Telangana (CGST + SGST). Other states are charged IGST at the same total rate; you&apos;ll see it at checkout.</p>
+          </section>
+          <section className="mt-12">
+            <h2 className="font-display text-h3">Turn it in your hand</h2>
+            <div className="jaali relative mt-4 aspect-[4/3] bg-surface">
+              <ProductViewer recipe={product.model} purity={variant.purity} colour={variant.colour} label={`3D view of ${product.name} in ${detail}. Drag to turn it.`} />
+              <p className="pointer-events-none absolute bottom-3 left-4 text-sm text-muted">Drag to turn · scroll to look closer</p>
+            </div>
+            <p className="mt-2 text-xs text-muted">A to-scale 3D render, not a photograph. Metal colour follows the purity you choose.</p>
+          </section>
         </div>
 
         <div>
-          <h1 className="font-display text-display-l">{product.name}</h1>
-          <p className="mt-2 text-body-l text-muted">{product.tagline}</p>
-
-          <div className="mt-6 flex items-baseline gap-3">
-            <span className="num text-[2.25rem] font-medium leading-none tracking-[-0.02em]">
-              {quote ? <Rolling value={quote.breakup.total} format={(v) => formatINR(v as Paise)} /> : "—"}
-            </span>
-            <span className="text-sm text-muted">incl. GST</span>
-          </div>
-          {quote ? (
-            <p className="num mt-1 text-sm text-muted">
-              At {PURITIES[variant.purity].label} {formatINR(quote.breakup.rate as unknown as Paise)}/g · {timeIST(quote.breakup.rateAt)} IST · {sourceLabel(quote.breakup.rateSnapshotId.startsWith("sim") ? "simulated" : "board")}
-            </p>
-          ) : null}
-
-          <Choice label="Purity" options={purities} value={sel.purity} onChange={(purity) => {
-            const v = product.variants.find((x) => x.purity === purity)!;
-            setSel({ purity, colour: v.colour, size: v.size });
-          }} render={(p) => PURITIES[p].label} />
-          <Choice label="Gold colour" options={colours} value={sel.colour} onChange={(colour) => setSel((s) => ({ ...s, colour }))} />
-          <Choice label={category.id === "chains" ? "Length" : category.id === "bangles" ? "Bangle size" : "Size"} options={sizes} value={sel.size} onChange={(size) => setSel((s) => ({ ...s, size }))} />
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button className="btn btn-primary min-w-44" disabled={!available} onClick={() => bag.add({ productId: product.id, variantId: variant.id, name: product.name, slug: product.slug, detail })}>
-              {available ? "Add to bag" : "Out of stock"}
-            </button>
-            <p className="text-sm text-muted">
-              {variant.stock > 0 ? (variant.stock === 1 ? "One piece in stock" : "In stock, ships in 2 days") : variant.madeToOrder ? "Made to order in 7–10 days" : "Currently unavailable"}
-            </p>
-          </div>
-
-          <details className="group mt-10" open>
-            <summary className="flex cursor-pointer list-none items-center justify-between border-t border-hairline py-4 font-medium">
-              What&apos;s in this price?
-              <span className="text-muted transition-transform group-open:rotate-45" aria-hidden>+</span>
-            </summary>
-            {quote ? <Ledger breakup={quote.breakup} product={product} variant={variant} /> : <div className="h-64 animate-pulse bg-surface" />}
-            <p className="mt-3 text-xs text-muted">GST shown for delivery within Telangana (CGST + SGST). Other states are charged IGST at the same total rate; you&apos;ll see it at checkout.</p>
-          </details>
-
-          <section aria-labelledby="specs" className="mt-10 border-t border-hairline pt-6">
+          <section aria-labelledby="specs" className="border-t border-hairline pt-6 lg:border-t-0 lg:pt-0">
             <h2 id="specs" className="font-medium">Weights &amp; materials</h2>
             <dl className="num mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <dt className="text-muted">Gross weight</dt><dd>{formatGrams(variant.grossWeight)}{variant.madeToOrder && variant.stock === 0 ? " approx. ±5%" : ""}</dd>
@@ -227,5 +270,6 @@ export function ProductView({
         </div>
       </div>
     </div>
+    </>
   );
 }

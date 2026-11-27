@@ -74,7 +74,7 @@ export interface StageProps {
 }
 
 const RM = "(prefers-reduced-motion: reduce)";
-function useReducedMotion() {
+export function useReducedMotion() {
   return useSyncExternalStore(
     (cb) => {
       const mq = window.matchMedia(RM);

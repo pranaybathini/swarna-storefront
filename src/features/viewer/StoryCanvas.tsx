@@ -1,0 +1,30 @@
+"use client";
+import type { MutableRefObject } from "react";
+import type { ModelRecipe } from "@/core/domain/catalog";
+import type { GoldColour, Purity } from "@/core/domain/metal";
+import { ExplodedJewel, type StoryCursor } from "./Explode";
+import { Fit, Stage } from "./Stage";
+
+export function StoryCanvas({
+  recipe,
+  purity,
+  colour,
+  cursor,
+  label,
+  className,
+}: {
+  recipe: ModelRecipe;
+  purity: Purity;
+  colour?: GoldColour | undefined;
+  cursor: MutableRefObject<StoryCursor>;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <Stage label={label} className={className ?? "size-full"} interactive={false} spin={0.22} shadow camera={[0, 0.5, 4.9]}>
+      <Fit deps={[recipe, purity, colour]} radius={1.08}>
+        <ExplodedJewel key={`${recipe.kind}:${purity}:${colour}`} recipe={recipe} purity={purity} colour={colour} cursor={cursor} />
+      </Fit>
+    </Stage>
+  );
+}
