@@ -177,7 +177,7 @@ export function Checkout() {
             {user && user.addresses.length ? (
               <div role="radiogroup" aria-label="Saved addresses" className="mb-5 grid gap-2">
                 {user.addresses.map((a, i) => (
-                  <label key={i} className={cn("flex cursor-pointer gap-3 rounded-xs border p-4", savedIdx === i ? "border-ink" : "border-hairline")}>
+                  <label key={i} className={cn("flex gap-3 rounded-xs border p-4", savedIdx === i ? "border-ink" : "border-hairline")}>
                     <input type="radio" name="saved" className="mt-1" checked={savedIdx === i} onChange={() => (setSavedIdx(i), setShip(a))} />
                     <span>
                       <span className="font-medium">{a.name}</span> <span className="num text-sm text-muted">{a.phone}</span>
@@ -185,7 +185,7 @@ export function Checkout() {
                     </span>
                   </label>
                 ))}
-                <label className={cn("flex cursor-pointer gap-3 rounded-xs border p-4", savedIdx === "new" ? "border-ink" : "border-hairline")}>
+                <label className={cn("flex gap-3 rounded-xs border p-4", savedIdx === "new" ? "border-ink" : "border-hairline")}>
                   <input type="radio" name="saved" checked={savedIdx === "new"} onChange={() => (setSavedIdx("new"), setShip({ ...EMPTY_ADDRESS, name: contact.name, phone: contact.phone }))} />
                   <span>A different address</span>
                 </label>
@@ -202,7 +202,7 @@ export function Checkout() {
                 {redeemable.map((s) => {
                   const on = enrolmentId === s.enrolment.id;
                   return (
-                    <label key={s.enrolment.id} className={cn("flex cursor-pointer gap-3 rounded-xs border p-4", on ? "border-ink bg-surface" : "border-hairline")}>
+                    <label key={s.enrolment.id} className={cn("flex gap-3 rounded-xs border p-4", on ? "border-ink bg-surface" : "border-hairline")}>
                       <input type="checkbox" className="mt-1" checked={on} onChange={() => setEnrolmentId(on ? undefined : s.enrolment.id)} />
                       <span className="min-w-0 flex-1">
                         <span className="font-medium">{s.enrolment.planName}</span> <span className="num text-sm text-muted">{s.enrolment.number}</span>

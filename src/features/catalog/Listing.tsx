@@ -114,7 +114,7 @@ export function Listing({
             <ul className="mt-3 space-y-1">
               {facet.map((f) => (
                 <li key={f.value}>
-                  <label className="flex min-h-9 cursor-pointer items-center gap-3 text-[0.9375rem]">
+                  <label className="flex min-h-9 items-center gap-3 text-[0.9375rem]">
                     <input type="checkbox" className="size-4" checked={active(k, f.value)} onChange={() => toggle(k, f.value)} />
                     <span className="flex-1">{pretty(k, f.value)}</span>
                     <span className="num text-sm text-muted">{f.count}</span>
@@ -130,7 +130,7 @@ export function Listing({
         <ul className="mt-3 space-y-1">
           {PRICE_BANDS.map((b) => (
             <li key={b.label}>
-              <label className="flex min-h-9 cursor-pointer items-center gap-3 text-[0.9375rem]">
+              <label className="flex min-h-9 items-center gap-3 text-[0.9375rem]">
                 <input
                   type="radio"
                   name="price"
@@ -150,7 +150,7 @@ export function Listing({
         </ul>
         <p className="mt-2 text-xs text-muted">Prices move with today&apos;s rate.</p>
       </fieldset>
-      <label className="flex min-h-9 cursor-pointer items-center gap-3 text-[0.9375rem]">
+      <label className="flex min-h-9 items-center gap-3 text-[0.9375rem]">
         <input type="checkbox" className="size-4" checked={sp.get("instock") === "1"} onChange={() => set((p) => (p.get("instock") ? p.delete("instock") : p.set("instock", "1")))} />
         Ready to ship
       </label>

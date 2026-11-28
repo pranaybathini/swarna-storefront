@@ -222,7 +222,7 @@ export function GoldGrowth({ s }: { s: SchemeView }) {
       </div>
 
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-muted hover:text-ink">Show as a table</summary>
+        <summary className="text-muted hover:text-ink">Show as a table</summary>
         <table className="num mt-2 w-full max-w-xl">
           <thead><tr className="border-b border-hairline text-left text-muted"><th className="py-1.5 font-normal">Date</th><th className="py-1.5 font-normal">Entry</th><th className="py-1.5 text-right font-normal">Rate</th><th className="py-1.5 text-right font-normal">Bought</th><th className="py-1.5 text-right font-normal">Held</th></tr></thead>
           <tbody>

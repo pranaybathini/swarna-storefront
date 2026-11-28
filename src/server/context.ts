@@ -23,7 +23,7 @@ export function getRuntime(): Promise<Runtime> {
   return (g.__swarnaRt ??= (async () => {
     // Same live daily rates as the browser, so the first paint and the client agree.
     await Promise.race([refreshLiveRates(), new Promise((r) => setTimeout(r, 4000))]);
-    setInterval(() => void refreshLiveRates(), 60 * 60_000).unref?.();
+    setInterval(() => void refreshLiveRates(), 5 * 60_000).unref?.();
     const base = { market: liveMarket, notifier: demoNotifier, payments: createMockGateway(), demo: DEMO };
     if (DATA_MODE === "mysql") {
       const [{ getDb }, { createMysqlRepos }] = await Promise.all([import("@/adapters/mysql/client"), import("@/adapters/mysql")]);

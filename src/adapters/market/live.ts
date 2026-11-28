@@ -1,6 +1,7 @@
 /**
  * The live market: today's international spot prices for gold, silver and platinum in rupees,
- * fetched from the browser once a day and turned into an Indian board rate.
+ * fetched from the browser on every visit (at most once a minute) and turned into an Indian board rate.
+ * Every price in the app (board, cards, bag, schemes) reads this one feed, so they always agree.
  *
  * Source: the open currency-api dataset (github.com/fawazahmed0/exchange-api). It is published
  * daily on two CDNs, needs no key and sends `Access-Control-Allow-Origin: *`, so the client can
@@ -30,7 +31,9 @@ export const LIVE_SOURCES = [
  */
 export const IMPORT_DUTY: Record<Metal, number> = { gold: 0.15, silver: 0.06, platinum: 0.06 };
 const TROY_OUNCE_G = 31.1034768;
-const KEY = "swarna.live-rates.v2";
+const KEY = "swarna.live-rates.v3";
+/** A visit refetches, but never more than once a minute per page session. */
+const MIN_GAP_MS = 60_000;
 const CODES: Record<Metal, string> = { gold: "xau", silver: "xag", platinum: "xpt" };
 
 export interface LiveRates {
@@ -42,6 +45,8 @@ export interface LiveRates {
   spot: Record<Metal, number>;
   /** Board rate for the reference purity of each metal, paise per gram. */
   ref: Record<Metal, PaisePerGram>;
+  /** The previous day's real board rate, when its dataset could be fetched. */
+  prev?: { date: string; ref: Record<Metal, PaisePerGram> };
   source: string;
 }
 
@@ -78,6 +83,25 @@ function parse(json: unknown, source: string): LiveRates | null {
   return { date: d.date, fetchedAt: new Date().toISOString(), spot, ref, source };
 }
 
+const shift = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** Yesterday's dataset is optional: without it the day's change falls back to the simulation. */
+async function fetchPrevious(date: string): Promise<LiveRates["prev"]> {
+  const day = shift(date, -1);
+  const urls = [`https://${day}.currency-api.pages.dev/v1/currencies/inr.json`, `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${day}/v1/currencies/inr.json`];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) continue;
+      const p = parse(await res.json(), new URL(url).host);
+      if (p) return { date: day, ref: p.ref };
+    } catch {
+      // try the next mirror
+    }
+  }
+  return undefined;
+}
+
 function set(next: LiveRates | null) {
   live = next;
   for (const cb of listeners) cb();
@@ -95,29 +119,29 @@ function readCache(): LiveRates | null {
 let inflight: Promise<LiveRates | null> | null = null;
 
 /**
- * Load today's rates: from the browser's cache if already fetched today (IST), else from the
- * network. Safe to call often; it fetches at most once per day per browser.
+ * Load the market rates. Called on every visit: it paints the last known rates at once (from the
+ * browser's cache), then fetches the latest. Fetches at most once a minute per page session.
  */
 export function refreshLiveRates(now = new Date()): Promise<LiveRates | null> {
-  const today = istDate(now);
-  const cached = live ?? readCache();
-  if (cached && istDate(new Date(cached.fetchedAt)) === today) {
-    if (live !== cached) set(cached);
-    return Promise.resolve(cached);
+  if (live && now.getTime() - Date.parse(live.fetchedAt) < MIN_GAP_MS) return Promise.resolve(live);
+  if (!live) {
+    const cached = readCache();
+    if (cached) set(cached); // the last visit's rates beat the simulation while we fetch
   }
-  if (cached && !live) set(cached); // yesterday's live data beats the simulation while we fetch
   inflight ??= (async () => {
     for (const url of LIVE_SOURCES) {
       try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(8000), ...(typeof window === "undefined" ? {} : { cache: "no-store" as const }) });
+        const res = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
         if (!res.ok) continue;
         const parsed = parse(await res.json(), new URL(url).host);
         if (!parsed) continue;
+        const prev = await fetchPrevious(parsed.date);
+        const next = prev ? { ...parsed, prev } : parsed;
         try {
-          if (typeof window !== "undefined") window.localStorage.setItem(KEY, JSON.stringify(parsed));
+          if (typeof window !== "undefined") window.localStorage.setItem(KEY, JSON.stringify(next));
         } catch {}
-        set(parsed);
-        return parsed;
+        set(next);
+        return next;
       } catch {
         // try the next mirror
       }
@@ -156,6 +180,10 @@ export const liveMarket: MarketFeed = {
     const pts = simulatedHistory(metal, from, to);
     const l = live;
     if (!l) return pts;
-    return pts.map((p) => ({ date: p.date, value: perGram(Math.round(p.value * factorFor(metal, p.date, l))) }));
+    return pts.map((p) => ({
+      date: p.date,
+      // The day before the live date is a real closing rate when we have it; the rest is the scaled simulation.
+      value: l.prev && p.date === l.prev.date ? l.prev.ref[metal] : perGram(Math.round(p.value * factorFor(metal, p.date, l))),
+    }));
   },
 };

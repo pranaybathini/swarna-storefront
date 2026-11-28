@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 export function Delta({ value, className, suffix = "" }: { value: Paise; className?: string; suffix?: string }) {
   const dir = value > 0 ? "up" : value < 0 ? "down" : "flat";
   return (
-    <span className={cn("num inline-flex items-center gap-1 text-muted", className)}>
+    <span suppressHydrationWarning className={cn("num inline-flex items-center gap-1 text-muted", className)}>
       {dir === "flat" ? (
         <svg viewBox="0 0 8 8" className="size-2" aria-hidden><rect x="1" y="3.4" width="6" height="1.2" fill="currentColor" /></svg>
       ) : (
@@ -17,7 +17,7 @@ export function Delta({ value, className, suffix = "" }: { value: Paise; classNa
           <path d="M4 1.2 7.2 6.6H.8z" fill="currentColor" />
         </svg>
       )}
-      <span className="sr-only">{dir === "up" ? "up" : dir === "down" ? "down" : "unchanged"}</span>
+      <span suppressHydrationWarning className="sr-only">{dir === "up" ? "up" : dir === "down" ? "down" : "unchanged"}</span>
       {formatINR(Math.abs(value) as Paise)}
       {suffix}
     </span>

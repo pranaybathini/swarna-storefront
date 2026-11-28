@@ -85,7 +85,7 @@ export function RowButton({ onOpen, selected, children, className }: { onOpen: (
       aria-selected={selected}
       onClick={onOpen}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen())}
-      className={cn("cursor-pointer outline-none hover:bg-surface/70 focus-visible:bg-surface aria-selected:bg-surface", className)}
+      className={cn("outline-none hover:bg-surface/70 focus-visible:bg-surface aria-selected:bg-surface", className)}
     >
       {children}
     </tr>

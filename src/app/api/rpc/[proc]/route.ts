@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { contextFor } from "@/core/api/context";
 import { invoke, isProcName } from "@/core/api/procedures";
+import { refreshLiveRates } from "@/adapters/market/live";
 import { getRuntime } from "@/server/context";
 import { DATA_MODE } from "@/lib/env";
 
@@ -32,6 +33,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rpc/[proc]">) {
   } catch {
     return Response.json({ ok: false, error: { code: "VALIDATION", issues: ["body: invalid JSON"] } }, { status: 400 });
   }
+  void refreshLiveRates(); // every visit asks for the latest market rate (throttled to once a minute)
   const jar = await cookies();
   const sink = {
     issue: (token: string, expiresAt: string) =>

@@ -4,6 +4,9 @@
  * Lightformers, so it works offline and under a strict CSP), a contact shadow, and gentle
  * auto-rotation. Rendering pauses when the canvas is offscreen.
  */
+import { cn } from "@/lib/cn";
+import type { MutableRefObject } from "react";
+import { stepTurn, type Turn } from "./turn";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
@@ -50,10 +53,13 @@ export function Studio({ intensity = 1 }: { intensity?: number }) {
   );
 }
 
-function Spin({ children, speed, still }: { children: ReactNode; speed: number; still: boolean }) {
+function Spin({ children, speed, still, turnRef }: { children: ReactNode; speed: number; still: boolean; turnRef?: MutableRefObject<Turn> | undefined }) {
   const g = useRef<THREE.Group>(null);
+  const auto = useRef(0);
   useFrame((_, dt) => {
-    if (g.current && !still) g.current.rotation.y += dt * speed;
+    if (!g.current || still) return;
+    auto.current += dt * speed;
+    g.current.rotation.y = auto.current + (turnRef ? stepTurn(turnRef.current) : 0);
   });
   return <group ref={g}>{children}</group>;
 }
@@ -63,6 +69,8 @@ export interface StageProps {
   /** Auto-rotation speed in rad/s (0 to disable). */
   spin?: number;
   interactive?: boolean;
+  /** Hand-turn state driven by useTurn(), for stages that sit under other content. */
+  turnRef?: MutableRefObject<Turn>;
   shadow?: boolean;
   className?: string;
   camera?: [number, number, number];
@@ -86,7 +94,7 @@ export function useReducedMotion() {
   );
 }
 
-export function Stage({ children, spin = 0.35, interactive = true, shadow = true, className, camera = [0, 0.35, 4.2], still = false, onReady, extra, label }: StageProps) {
+export function Stage({ children, spin = 0.35, interactive = true, turnRef, shadow = true, className, camera = [0, 0.35, 4.2], still = false, onReady, extra, label }: StageProps) {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const reduced = useReducedMotion();
@@ -99,7 +107,7 @@ export function Stage({ children, spin = 0.35, interactive = true, shadow = true
   }, []);
   const animate = !still && visible;
   return (
-    <div ref={host} className={className} role="img" aria-label={label}>
+    <div ref={host} className={cn(className, interactive && "cursor-grab active:cursor-grabbing")} role="img" aria-label={label}>
       <Canvas
         dpr={[1, 2]}
         frameloop={animate ? "always" : "demand"}
@@ -111,7 +119,7 @@ export function Stage({ children, spin = 0.35, interactive = true, shadow = true
           <Studio />
           <ambientLight intensity={0.25} />
           <directionalLight position={[3, 5, 4]} intensity={1.1} />
-          <Spin speed={reduced ? 0 : spin} still={still}>
+          <Spin speed={reduced ? 0 : spin} still={still} turnRef={turnRef}>
             {children}
           </Spin>
           {extra}

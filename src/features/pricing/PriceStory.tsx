@@ -15,7 +15,7 @@ import type { Product, Variant } from "@/core/domain/catalog";
 import { formatINR } from "@/core/domain/format";
 import type { Breakup } from "@/core/domain/pricing";
 import type { Paise } from "@/core/domain/units";
-import { StoryCanvas, type StoryCursor, type StoryStep } from "@/features/viewer";
+import { StoryCanvas, useTurn, type StoryCursor, type StoryStep } from "@/features/viewer";
 import { useReducedMotion } from "@/features/viewer/Stage";
 import { cn } from "@/lib/cn";
 import { Rolling } from "@/ui/Rolling";
@@ -93,6 +93,7 @@ export function PriceStory({
   const n = list.length + 1; // + the intro
   const [active, setActive] = useState(0);
   const cursor = useRef<StoryCursor>({ step: "whole" });
+  const { turnRef, bind } = useTurn();
   const step: StoryStep = reduced ? (list.some((c) => c.step === "stones") ? "stones" : "making") : active === 0 ? "whole" : (list[active - 1]?.step ?? "whole");
   useEffect(() => {
     cursor.current.step = step;
@@ -149,7 +150,7 @@ export function PriceStory({
         <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,20rem)]">
           <div>{intro}<div className="mt-8">{ledger(true)}</div>{finale}</div>
           <div className="aspect-square lg:aspect-auto lg:min-h-[32rem]">
-            <StoryCanvas recipe={product.model} purity={variant.purity} colour={variant.colour} cursor={cursor} label={label} />
+            <StoryCanvas recipe={product.model} purity={variant.purity} colour={variant.colour} cursor={cursor} turnRef={turnRef} label={label} />
           </div>
           {aside ? <div className="hidden lg:block">{aside}</div> : null}
         </div>
@@ -159,7 +160,7 @@ export function PriceStory({
 
   return (
     <section ref={section} aria-label="Price, taken apart" className="relative" style={{ height: `${60 + n * 62}svh` }}>
-      <div className="jaali sticky top-16 h-[calc(100svh-4rem)] overflow-hidden bg-surface">
+      <div {...bind} className="jaali sticky top-16 h-[calc(100svh-4rem)] cursor-grab touch-pan-y overflow-hidden bg-surface active:cursor-grabbing">
         {posterEl}
         <StoryCanvas
           onReady={onReady}
@@ -167,6 +168,7 @@ export function PriceStory({
           purity={variant.purity}
           colour={variant.colour}
           cursor={cursor}
+          turnRef={turnRef}
           label={label}
           className="story-stage"
         />
