@@ -13,7 +13,7 @@ Swarna is a fictional store and a reference build. Every price is `weight × tod
 | | |
 |---|---|
 | **Transparent pricing** | Live board rate for 24K/22K/18K gold, silver and platinum. Metal, making, stones, hallmark and GST shown line by line, and on the homepage a ring comes apart into those lines as you scroll. |
-| **Live gold rates** | Fetched once a day from the browser (open [currency-api](https://github.com/fawazahmed0/exchange-api) dataset, no key), converted to an Indian board rate with import duty. Falls back to a labelled simulation if offline. |
+| **Live gold rates** | Fetched from the browser on every visit (open [currency-api](https://github.com/fawazahmed0/exchange-api) dataset, no key), converted to an Indian board rate with India's 15% gold import duty. One feed prices everything on the site. Falls back to a labelled simulation if offline. |
 | **3D jewellery** | Procedural three.js pieces: drag to rotate, zoom, and tap white dots to learn what each part of a piece is. Stock photographs are used where a close match exists. |
 | **Catalogue** | 36 designs across rings, earrings, necklaces, chains, bangles, mangalsutra, coins and more, with Women, Men and Collections views, faceted filters and fast fuzzy search. |
 | **Gold savings schemes** | *Swarna Tola* (weight-based) and *Swarna Nidhi* (value-based): instalments, a passbook with gold-price and accumulation charts, and what the balance buys at today's rate. |
@@ -37,6 +37,14 @@ Set `NEXT_PUBLIC_SITE_URL` to your deployed origin so share cards (Open Graph an
 
 Use the **Demo store** control in the header to switch persona (shopper, staff, owner) or reset the demo data.
 
+### Deploy to Vercel (free)
+
+Browser mode needs no database, so the Hobby plan is enough:
+
+1. Import the repo at [vercel.com/new](https://vercel.com/new). The Next.js preset is detected.
+2. Add one environment variable, `NEXT_PUBLIC_SITE_URL`, set to your deployed URL. Data mode defaults to `browser`.
+3. Deploy. Every visitor gets their own demo data in IndexedDB; nothing is shared between visitors.
+
 ### Full stack with MySQL
 
 ```sh
@@ -48,7 +56,7 @@ npm run dev:mysql
 
 ## A price, worked out
 
-A 22K ring of 6.200 g at ₹10,602/g:
+A 22K ring of 6.200 g at an illustrative ₹10,602/g (the site uses today's live rate):
 
 ```
 Metal       6.200 g × ₹10,602/g          ₹65,732
