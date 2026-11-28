@@ -15,7 +15,7 @@ import {
   text,
   varchar,
 } from "drizzle-orm/mysql-core";
-import type { MakingRule, ModelRecipe, Occasion, Stone } from "@/core/domain/catalog";
+import type { MakingRule, ModelRecipe, Occasion, ProductImage, Stone } from "@/core/domain/catalog";
 import type { RateBoard } from "@/core/domain/metal";
 import type { StoreSettings } from "@/core/domain/settings";
 import type { OtpChallenge, User } from "@/core/domain/identity";
@@ -54,6 +54,7 @@ export const products = mysqlTable(
     making: json("making").$type<MakingRule>().notNull(),
     otherCharges: bigint("other_charges_paise", { mode: "number" }).notNull(),
     model: json("model").$type<ModelRecipe>().notNull(),
+    images: json("images").$type<ProductImage[]>(),
     popularity: int("popularity").notNull(),
     createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
     active: boolean("active").notNull(),

@@ -30,10 +30,10 @@ export function Overview() {
     <>
       <PageHead title="Overview" sub={`Last 30 days · board ${x.board.source === "board" ? "published" : "following the market"}, 22K at ${perG(x.board.gold22)}`} />
       <Stats>
-        <Stat k="Sales" v={formatINRWords(x.revenue30)} sub="incl. GST" />
-        <Stat k="Orders" v={x.orders30} />
-        <Stat k="Average order" v={formatINR(x.aov30)} />
-        <Stat k="To dispatch" v={x.awaiting} sub={<Link href="/admin/orders" className="link">Open orders</Link>} tone={x.awaiting ? "warn" : undefined} />
+        <Stat k="Sales" v={formatINRWords(x.month.revenue)} sub="incl. GST" />
+        <Stat k="Orders" v={x.month.orders} />
+        <Stat k="Average order" v={formatINR(x.month.aov)} />
+        <Stat k="To dispatch" v={x.pending.dispatch} sub={<Link href="/admin/orders" className="link">Open orders</Link>} tone={x.pending.dispatch ? "warn" : undefined} />
       </Stats>
       {s.data ? (
         <section className="mt-10">
@@ -68,7 +68,7 @@ export function Overview() {
 
 // ── shop: orders ─────────────────────────────────────────────────────────────
 
-const LABEL: Record<Order["status"], string> = { pending_payment: "Awaiting payment", payment_failed: "Payment failed", paid: "Paid", packed: "Packed", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
+const LABEL: Record<Order["status"], string> = { pending_payment: "Awaiting payment", payment_failed: "Payment failed", paid: "Paid", packed: "Packed", shipped: "Shipped", delivered: "Delivered", return_requested: "Return requested", refunded: "Refunded", cancelled: "Cancelled" };
 const NEXT_ACTION: Partial<Record<Order["status"], { to: "packed" | "shipped" | "delivered"; label: string }>> = {
   paid: { to: "packed", label: "Mark packed" },
   packed: { to: "shipped", label: "Mark shipped" },

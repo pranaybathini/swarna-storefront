@@ -6,6 +6,8 @@ import { getRuntime } from "@/server/context";
 import { DATA_MODE } from "@/lib/env";
 
 const COOKIE = "swarna_session";
+/** Largest request body accepted (uploaded product photos are the biggest legitimate payload). */
+const MAX_BODY = 8_000_000;
 
 /**
  * HTTP transport for the RPC procedures (mysql mode only). In browser mode the client never
@@ -21,9 +23,12 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rpc/[proc]">) {
   if (!req.headers.get("content-type")?.startsWith("application/json")) return Response.json({ error: "Expected JSON" }, { status: 415 });
   const { proc } = await ctx.params;
   if (!isProcName(proc)) return Response.json({ error: "Unknown procedure" }, { status: 404 });
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return Response.json({ error: "Request too large" }, { status: 413 });
   let body: unknown;
   try {
-    body = await req.json();
+    const text = await req.text();
+    if (text.length > MAX_BODY) return Response.json({ error: "Request too large" }, { status: 413 });
+    body = JSON.parse(text);
   } catch {
     return Response.json({ ok: false, error: { code: "VALIDATION", issues: ["body: invalid JSON"] } }, { status: 400 });
   }

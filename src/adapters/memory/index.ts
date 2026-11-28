@@ -41,6 +41,10 @@ export function createMemoryRepos(): Repos {
     },
     rates: {
       boards: async (limit) => [...boards].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit).map(clone),
+      remove: async (id) => {
+        const i = boards.findIndex((b) => b.id === id);
+        if (i >= 0) boards.splice(i, 1);
+      },
       publish: async (s) => {
         const i = boards.findIndex((b) => b.id === s.id);
         if (i >= 0) boards[i] = clone(s);

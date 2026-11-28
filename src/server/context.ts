@@ -1,6 +1,6 @@
 import "server-only";
 import type { Runtime } from "@/core/api/context";
-import { simulatedMarket } from "@/adapters/market/simulated";
+import { liveMarket, refreshLiveRates } from "@/adapters/market/live";
 import { createMemoryRepos } from "@/adapters/memory";
 import { demoNotifier } from "@/adapters/notify/demo";
 import { createMockGateway } from "@/adapters/payments/mock";
@@ -21,14 +21,17 @@ const DEMO = process.env.SWARNA_DEMO !== "0";
  */
 export function getRuntime(): Promise<Runtime> {
   return (g.__swarnaRt ??= (async () => {
-    const base = { market: simulatedMarket, notifier: demoNotifier, payments: createMockGateway(), demo: DEMO };
+    // Same live daily rates as the browser, so the first paint and the client agree.
+    await Promise.race([refreshLiveRates(), new Promise((r) => setTimeout(r, 4000))]);
+    setInterval(() => void refreshLiveRates(), 60 * 60_000).unref?.();
+    const base = { market: liveMarket, notifier: demoNotifier, payments: createMockGateway(), demo: DEMO };
     if (DATA_MODE === "mysql") {
       const [{ getDb }, { createMysqlRepos }] = await Promise.all([import("@/adapters/mysql/client"), import("@/adapters/mysql")]);
       return { ...base, repos: createMysqlRepos(getDb()) };
     }
     const repos = createMemoryRepos();
     await seedRepos(repos);
-    await seedDemo(repos, simulatedMarket, new Date());
+    await seedDemo(repos, liveMarket, new Date());
     return { ...base, repos };
   })());
 }

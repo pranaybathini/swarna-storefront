@@ -53,3 +53,9 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /scripts/.story.mjs
+.smoke-shots/
+
+# local tooling
+/.impeccable/
+/.smoke-shots/
+!.env.example

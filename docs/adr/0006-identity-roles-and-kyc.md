@@ -41,5 +41,5 @@ both. The showcase also has to run fully in the browser on Vercel, with no serve
 
 - The ports grow by `UserRepo`, `SessionRepo`, `SchemeRepo`, `OrderRepo`, `Notifier`,
   `PaymentGateway`, and all of them are covered by the contract tests.
-- The demo offers persona buttons (*Ananya, guest shopper*; *Ramesh, scheme member*;
+- The demo offers persona buttons (*Ananya, guest shopper*; *Pranay, scheme member*;
   *Owner*), so reviewers see every side in one click.

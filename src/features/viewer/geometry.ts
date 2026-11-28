@@ -117,7 +117,11 @@ export function coinGeometry() {
 }
 
 export function linkGeometry() {
-  return memo("link", () => new THREE.TorusGeometry(0.06, 0.018, 10, 20));
+  return memo("link", () => {
+    const g = new THREE.TorusGeometry(0.06, 0.018, 10, 20);
+    g.userData.role = "link";
+    return g;
+  });
 }
 
 export function sphere(detail: "lo" | "hi" = "hi") {

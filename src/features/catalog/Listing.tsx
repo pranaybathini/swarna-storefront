@@ -36,7 +36,7 @@ type ListKey = (typeof LIST_KEYS)[number];
 const LABELS: Record<ListKey, string> = { metal: "Metal", purity: "Purity", stone: "Stone", gender: "For", occasion: "Occasion" };
 const pretty = (k: ListKey, v: string) => (k === "purity" ? PURITIES[v as Purity]?.label ?? v : k === "stone" ? stoneName(v as never) : v.charAt(0).toUpperCase() + v.slice(1));
 
-function readQuery(sp: URLSearchParams, scope: { category?: string; collection?: string }): CatalogQueryInput {
+function readQuery(sp: URLSearchParams, scope: ListingScope): CatalogQueryInput {
   const list = (k: string) => (sp.get(k) ? sp.get(k)!.split(",").filter(Boolean) : undefined);
   const num = (k: string) => (sp.get(k) && /^\d+$/.test(sp.get(k)!) ? Number(sp.get(k)) : undefined);
   const q: Record<string, unknown> = { ...scope };
@@ -50,11 +50,13 @@ function readQuery(sp: URLSearchParams, scope: { category?: string; collection?:
   return q as CatalogQueryInput;
 }
 
+export type ListingScope = { category?: string; collection?: string; audience?: ("women" | "men" | "unisex" | "kids")[] };
+
 export function Listing({
   scope,
   initial,
 }: {
-  scope: { category?: string; collection?: string };
+  scope: ListingScope;
   initial?: ProcOutput<"catalog.list"> | undefined;
 }) {
   const sp = useSearchParams();
@@ -104,6 +106,7 @@ export function Listing({
     <div className="space-y-8">
       {(["metal", "purity", "stone", "occasion", "gender"] as const).map((k) => {
         const facet = data.facets[k] as { value: string; count: number }[];
+        if (k === "gender" && scope.audience) return null;
         if (facet.length < 2 && !sp.get(k)) return null;
         return (
           <fieldset key={k}>

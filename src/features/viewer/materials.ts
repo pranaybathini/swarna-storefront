@@ -25,8 +25,17 @@ export function metalColour(purity: Purity, colour?: GoldColour): string {
 }
 
 const cache = new Map<string, THREE.Material>();
-const memo = <T extends THREE.Material>(key: string, make: () => T): T =>
-  (cache.get(key) as T | undefined) ?? (cache.set(key, make()), cache.get(key) as T);
+/** Every material carries the part of the piece it stands for (read by the 3D hotspots). */
+export type PartRole = "metal" | "gem" | "melee" | "pearl" | "bead";
+const memo = <T extends THREE.Material>(key: string, make: () => T): T => {
+  const hit = cache.get(key) as T | undefined;
+  if (hit) return hit;
+  const m = make();
+  const k = key.split(":")[0];
+  m.userData.role = (k === "m" ? "metal" : k === "g" ? "gem" : k === "me" ? "melee" : k === "p" ? "pearl" : k === "b" ? "bead" : "metal") satisfies PartRole;
+  cache.set(key, m);
+  return m;
+};
 
 export function metalMaterial(purity: Purity, colour?: GoldColour, finish: "polish" | "satin" | "oxidised" = "polish") {
   return memo(`m:${purity}:${colour}:${finish}`, () => {

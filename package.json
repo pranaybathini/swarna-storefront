@@ -20,7 +20,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server scripts/db-migrate.mts",
     "db:seed": "tsx --conditions=react-server scripts/db-seed.mts",
-    "render:thumbs": "tsx scripts/render-thumbnails.ts"
+    "render:thumbs": "tsx scripts/render-thumbnails.ts",
+    "smoke": "node scripts/smoke-flows.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

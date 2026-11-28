@@ -79,7 +79,7 @@ export function PriceStory({
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute top-[calc(2.5rem+23%)] left-1/2 aspect-[4/5] h-[42%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-[480ms] lg:top-1/2 lg:h-[64%]",
+          "pointer-events-none absolute top-[calc(2.5rem+23%)] left-1/2 aspect-[4/5] h-[36%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-[480ms] lg:top-1/2 lg:h-[40%]",
           ready && "opacity-0",
         )}
       >
@@ -168,7 +168,7 @@ export function PriceStory({
           colour={variant.colour}
           cursor={cursor}
           label={label}
-          className="absolute inset-x-0 top-10 h-[46%] lg:inset-0 lg:top-0 lg:h-full"
+          className="story-stage"
         />
 
         <div className="relative mx-auto grid h-full max-w-[1320px] grid-rows-[calc(46%+2.5rem)_1fr] px-4 pb-[4.5rem] sm:px-6 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-1 lg:gap-10 lg:py-10 lg:pb-10">

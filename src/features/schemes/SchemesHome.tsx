@@ -96,7 +96,7 @@ export function SchemesHome({ initialPlans }: { initialPlans: SchemePlan[] | und
 
       {plans.length ? <Calculator plans={plans} /> : null}
 
-      <section aria-labelledby="rules" className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-6">
+      <section id="how" aria-labelledby="rules" className="mx-auto max-w-[1320px] scroll-mt-24 px-4 pb-20 sm:px-6">
         <div className="grid gap-8 border-t border-hairline pt-12 lg:grid-cols-[1fr_2fr]">
           <h2 id="rules" className="font-display text-h3">The rules, plainly</h2>
           <ul className="space-y-4 text-muted">

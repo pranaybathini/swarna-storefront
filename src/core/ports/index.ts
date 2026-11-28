@@ -32,6 +32,8 @@ export interface RateRepo {
   /** Admin-published board rates, newest first, bounded by `limit`. */
   boards(limit: number): Promise<RateSnapshot[]>;
   publish(s: RateSnapshot): Promise<void>;
+  /** Withdraw a scheduled board before it takes effect. */
+  remove(id: string): Promise<void>;
 }
 
 export interface SettingsRepo {

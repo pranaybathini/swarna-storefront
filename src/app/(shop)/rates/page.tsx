@@ -23,7 +23,7 @@ export default async function RatesPage() {
         <div>
           <h2 className="font-display text-h3">About these numbers</h2>
           <p className="mt-3 text-muted">
-            This is a demo store. Its rates are simulated from a fixed random walk around illustrative prices, so they move like a market without being one. They are not investment advice, and nothing on this page suggests when to buy.
+            This is a demo store. Today&apos;s rate comes from the day&apos;s international spot price (open currency-api data) in rupees, plus 6% import duty. The history behind it is simulated and scaled to meet today&apos;s price, so the charts show the shape of a market, not its real past. They are not investment advice, and nothing on this page suggests when to buy.
           </p>
         </div>
       </section>

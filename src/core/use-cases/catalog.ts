@@ -36,6 +36,8 @@ export interface ProductCard {
   inStock: boolean;
   madeToOrder: boolean;
   model: ModelRecipe;
+  /** A photograph of the piece, when the store has one; otherwise the 3D render is the picture. */
+  photo?: { src: string; alt: string };
   isNew: boolean;
 }
 
@@ -82,6 +84,7 @@ function card(p: Product, v: Variant, rates: RateSnapshot, s: StoreSettings, now
     inStock: p.variants.some((x) => x.stock > 0),
     madeToOrder: p.variants.every((x) => x.stock === 0 && x.madeToOrder),
     model: p.model,
+    ...(p.images?.[0] ? { photo: p.images[0] } : {}),
     isNew: now.getTime() - Date.parse(p.createdAt) < NEW_DAYS * 86_400_000,
   };
 }
@@ -135,6 +138,7 @@ export async function listProducts(ctx: Ctx, q: CatalogQuery): Promise<CatalogPa
       p.active &&
       (!q.category || p.categoryId === category?.id) &&
       (!q.collection || (collection && p.collectionIds.includes(collection.id))) &&
+      (!q.audience?.length || q.audience.includes(p.gender)) &&
       (!hits || hits.has(p.id)),
   );
   const cards = scoped.map((p) => card(p, primaryVariant(p), rates.current, settings, now));

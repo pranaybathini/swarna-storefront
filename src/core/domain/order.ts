@@ -4,7 +4,32 @@ import type { Purity } from "./metal";
 import type { Breakup } from "./pricing";
 import type { Milligrams, Paise } from "./units";
 
-export type OrderStatus = "pending_payment" | "payment_failed" | "paid" | "packed" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus =
+  | "pending_payment"
+  | "payment_failed"
+  | "paid"
+  | "packed"
+  | "shipped"
+  | "delivered"
+  | "return_requested"
+  | "refunded"
+  | "cancelled";
+
+/** A buyer's return or exchange request (OJS-X). Exchange settles as a credit note at the same value. */
+export interface ReturnRequest {
+  kind: "return" | "exchange";
+  reason: string;
+  at: string;
+  resolution?: { approved: boolean; note?: string; at: string; by: string };
+}
+
+export interface Refund {
+  amount: Paise;
+  /** Back to the original payment method(s), or a credit note for an exchange. */
+  to: "original" | "credit-note";
+  ref: string;
+  at: string;
+}
 
 export interface OrderLine {
   productId: string;
@@ -57,6 +82,8 @@ export interface Order {
   createdAt: string;
   /** GST invoice number, assigned when payment succeeds: SW/26-27/000123. */
   invoiceNumber?: string;
+  returnRequest?: ReturnRequest;
+  refund?: Refund;
 }
 
 /** Indian financial year label for a date: 2026-11-28 → "26-27". */
@@ -73,6 +100,8 @@ export const ORDER_FLOW: Record<OrderStatus, OrderStatus[]> = {
   paid: ["packed", "cancelled"],
   packed: ["shipped", "cancelled"],
   shipped: ["delivered"],
-  delivered: [],
+  delivered: ["return_requested"],
+  return_requested: ["refunded", "delivered"],
+  refunded: [],
   cancelled: [],
 };

@@ -24,7 +24,7 @@ export function StoryCanvas({
 }) {
   return (
     <Stage label={label} className={className ?? "size-full"} interactive={false} spin={0.22} shadow camera={[0, 0.5, 4.9]} {...(onReady ? { onReady } : {})}>
-      <Fit deps={[recipe, purity, colour]} radius={1.08}>
+      <Fit deps={[recipe, purity, colour]} radius={0.82}>
         <ExplodedJewel key={`${recipe.kind}:${purity}:${colour}`} recipe={recipe} purity={purity} colour={colour} cursor={cursor} />
       </Fit>
     </Stage>

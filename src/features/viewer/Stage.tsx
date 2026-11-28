@@ -36,7 +36,7 @@ export function Fit({ children, radius = 1.15, deps }: { children: ReactNode; ra
   );
 }
 
-function Studio({ intensity = 1 }: { intensity?: number }) {
+export function Studio({ intensity = 1 }: { intensity?: number }) {
   return (
     <Environment resolution={256} frames={1}>
       <color attach="background" args={["#6f675c"]} />

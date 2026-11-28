@@ -7,7 +7,7 @@
  * owed is appended with a deterministic id, at the rate of the day it fell due. Reading twice,
  * or from two tabs, can never credit twice.
  */
-import { displayName, maskPhone } from "../domain/identity";
+import { can, displayName, maskPhone } from "../domain/identity";
 import { PURITIES } from "../domain/metal";
 import { istDate } from "../domain/rates";
 import { err, ok, type Result } from "../domain/result";
@@ -28,7 +28,7 @@ import {
 import { rupees, type Milligrams, type Paise, type PaisePerGram } from "../domain/units";
 import { newId } from "../lib/crypto";
 import type { Ctx } from "../ports";
-import { requireOwner, requireStaff, requireUser } from "./guard";
+import { requirePerm, requireUser } from "./guard";
 import { currentRates, rateAt } from "./rates";
 
 export async function listPlans(ctx: Ctx): Promise<SchemePlan[]> {
@@ -220,7 +220,12 @@ export async function payInstalment(ctx: Ctx, input: { enrolmentId: string; amou
   const check = checkInstalment(e, plan ?? { minInstalment: e.instalment, maxInstalment: e.instalment, step: e.instalment, fixedInstalment: true }, pb, amount, today);
   if (!check.ok) return err({ code: "CONFLICT", reason: check.error.reason });
   const paid = await charge(ctx, amount, input.pay, `${e.id}:m${check.month}`);
-  if (!paid.ok) return paid;
+  if (!paid.ok) {
+    // Failed attempts never touch the passbook (append-only money); they're logged for the counter.
+    const now = ctx.clock.now();
+    await ctx.repos.audit.append({ id: newId("a", now), at: now.toISOString(), actorId: a.userId, action: "scheme.payment.failed", subject: e.number, detail: `${input.amount}|${input.pay.method}|${paid.error.code === "CONFLICT" ? paid.error.reason : ""}` });
+    return paid;
+  }
   await ctx.repos.schemes.append(await instalmentEntry(ctx, e, check.month, amount, paid.value));
   const { current } = await currentRates(ctx);
   return ok(await view(ctx, e, current.board[e.terms.purity]));
@@ -273,7 +278,7 @@ export interface SchemesOverview {
 }
 
 export async function schemesOverview(ctx: Ctx): Promise<SchemesOverview> {
-  const a = requireStaff(ctx);
+  const a = requirePerm(ctx, "schemes.view");
   const { current } = await currentRates(ctx);
   const today = istDate(ctx.clock.now());
   const weekOut = addDays(today, 7);
@@ -292,7 +297,7 @@ export async function schemesOverview(ctx: Ctx): Promise<SchemesOverview> {
       planName: e.planName,
       kind: e.terms.kind,
       member: u ? displayName(u) : "Deleted account",
-      phone: u ? (a.role === "owner" ? u.phone : maskPhone(u.phone)) : "",
+      phone: u ? (can(a.role, "pii.reveal") ? u.phone : maskPhone(u.phone)) : "",
       instalment: e.instalment,
       paid: `${pb.paidCount} of ${e.tenureMonths}`,
       phase: pb.phase,
@@ -325,8 +330,12 @@ export async function schemesOverview(ctx: Ctx): Promise<SchemesOverview> {
   };
 }
 
-export async function savePlan(ctx: Ctx, plan: SchemePlan): Promise<Result<SchemePlan>> {
-  const a = requireOwner(ctx);
+export async function savePlan(ctx: Ctx, input: SchemePlan & { isNew?: boolean | undefined }): Promise<Result<SchemePlan>> {
+  const a = requirePerm(ctx, "schemes.plans");
+  const { isNew, ...plan } = input;
+  if (isNew && (await planById(ctx, plan.id))) return err({ code: "CONFLICT", reason: `A plan with the id "${plan.id}" already exists.` });
+  if (plan.minInstalment > plan.maxInstalment) return err({ code: "VALIDATION", issues: ["minInstalment: the minimum can't be above the maximum"] });
+  if (plan.minInstalment % plan.step) return err({ code: "VALIDATION", issues: ["step: the minimum must be a whole number of steps"] });
   if (plan.tenures.some((t) => t > 11)) return err({ code: "VALIDATION", issues: ["tenures: at most 11 months, so redemption falls within 365 days of the first instalment"] });
   await ctx.repos.schemes.savePlan(plan);
   await ctx.repos.audit.append({ id: newId("a", ctx.clock.now()), at: ctx.clock.now().toISOString(), actorId: a.userId, action: "scheme.plan.save", subject: plan.id, detail: plan.active ? "active" : "paused" });

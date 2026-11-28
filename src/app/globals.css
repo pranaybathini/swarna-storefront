@@ -56,6 +56,15 @@
   --color-kumkum: var(--kumkum);
   --color-panna: var(--panna);
   --color-neelam: var(--neelam);
+  --color-ivory: var(--ivory);
+  --color-kajal: var(--kajal);
+  --color-espresso: #241d17;
+  --color-bronze: #9a6b3f;
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
 
   --font-display: var(--font-bodoni), "Bodoni 72", Didot, serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
@@ -109,9 +118,63 @@
   color-scheme: dark;
 }
 
+/*
+ * Registers (docs/07 §3). One brand, three densities. A subtree opts in with data-surface;
+ * everything below it re-reads the role tokens, so components never branch on surface.
+ */
+[data-surface="ops"] {
+  --bg: #fdfcfa;
+  --surface: #f3f1ed;
+  --surface-deep: #e8e5df;
+  --muted: #5f5850;
+  --accent: var(--kajal);
+  --accent-text: var(--kajal);
+  --hairline: rgb(26 22 18 / 0.1);
+  --hairline-strong: rgb(26 22 18 / 0.2);
+  --shadow-soft: 0 1px 2px rgb(26 22 18 / 0.06), 0 8px 24px rgb(26 22 18 / 0.06);
+  --rail: #1c1916;
+  --rail-ink: #ece6dc;
+  --rail-muted: #a39a8e;
+  --warn: #8a5a12;
+  --info: var(--neelam);
+}
+[data-surface="savings"] {
+  --bg: #fdfcf9;
+  --surface: #f2f1ec;
+  --surface-deep: #e6e4dc;
+  --accent: var(--neelam);
+  --accent-text: var(--neelam);
+  --ledger: rgb(43 63 115 / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-surface="ops"] {
+    --bg: #171512;
+    --surface: #11100e;
+    --surface-deep: #24211d;
+    --muted: #b0a597;
+    --accent: var(--ink);
+    --accent-text: var(--ink);
+    --hairline: rgb(241 234 223 / 0.1);
+    --hairline-strong: rgb(241 234 223 / 0.2);
+    --rail: #0b0a09;
+    --warn: #e2b061;
+    --info: #9fb2e6;
+  }
+  :root:not([data-theme="light"]) [data-surface="savings"] {
+    --bg: #12110f;
+    --surface: #1b1a17;
+    --surface-deep: #262420;
+    --accent: #9fb2e6;
+    --accent-text: #b7c6ee;
+    --ledger: rgb(159 178 230 / 0.1);
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* Wide rails (rate strip, tables) scroll inside themselves; the page never scrolls sideways. */
+    overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
   body {
@@ -247,4 +310,140 @@
 }
 .story-in {
   animation: story-in var(--dur-base) var(--ease-settle) both;
+}
+
+/* ── Product story stage: the piece keeps to the middle column on wide screens ───────────── */
+.story-stage {
+  position: absolute;
+  inset-inline: 0;
+  top: 2.5rem;
+  height: 46%;
+}
+@media (min-width: 1024px) {
+  .story-stage {
+    top: 0;
+    height: 100%;
+    /* Container gutter + left column (23rem) + gap (2.5rem); right column is 20rem. */
+    left: calc(max(0px, (100vw - 1320px) / 2) + 1.5rem + 23rem + 2.5rem);
+    right: calc(max(0px, (100vw - 1320px) / 2) + 1.5rem + 20rem + 2.5rem);
+  }
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────────────────────── */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-base) var(--ease-settle);
+}
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); }
+  50% { box-shadow: 0 0 0 4px transparent; }
+}
+.live-dot {
+  animation: live-pulse 2.4s ease-in-out infinite;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.pop-in {
+  animation: pop-in var(--dur-quick) var(--ease-settle) both;
+  transform-origin: top right;
+}
+
+/* ── Search sheet ────────────────────────────────────────────────────────────────────────── */
+@keyframes sheet-down {
+  from { opacity: 0; transform: translateY(-16px); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+.search-sheet[open] > div {
+  animation: sheet-down var(--dur-slow) var(--ease-settle) both;
+}
+.search-sheet[open]::backdrop {
+  animation: fade var(--dur-base) ease-out both;
+}
+.search-hit {
+  animation: story-in var(--dur-base) var(--ease-settle) both;
+}
+
+/* ── 3D hotspots ─────────────────────────────────────────────────────────────────────────── */
+.hotspot {
+  transition: opacity var(--dur-base) ease;
+  will-change: transform;
+}
+.hotspot-inner {
+  position: relative;
+  transform: translate(-50%, -50%);
+}
+.hotspot[data-back="1"]:not([data-open="1"]),
+.hotspot-hidden {
+  opacity: 0;
+}
+.hotspot[data-back="1"] .hotspot-dot,
+.hotspot-hidden .hotspot-dot {
+  pointer-events: none;
+}
+@keyframes dot-ping {
+  0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.65); }
+  70%, 100% { box-shadow: 0 0 0 12px rgb(255 255 255 / 0); }
+}
+.hotspot-dot {
+  pointer-events: auto;
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3px solid rgb(255 255 255 / 0.35);
+  background-clip: padding-box;
+  box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6);
+  animation: dot-ping 2.4s ease-out infinite;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.5)) drop-shadow(0 1px 4px rgb(0 0 0 / 0.25));
+  cursor: pointer;
+  transition: transform var(--dur-quick) var(--ease-settle);
+}
+.hotspot-dot:hover,
+.hotspot[data-open="1"] .hotspot-dot {
+  transform: scale(1.35);
+}
+.hotspot-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.hotspot-card {
+  pointer-events: auto;
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  width: 15rem;
+  transform: translateY(-50%);
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(8px);
+  animation: card-in var(--dur-base) var(--ease-settle) both;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translate(-6px, -50%); }
+}
+@media (max-width: 639px) {
+  .hotspot-card { width: 12rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-dot, .live-dot { animation: none; }
 }

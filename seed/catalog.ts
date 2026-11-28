@@ -504,3 +504,29 @@ export const products: Product[] = [
     popularity: 65, age: 700,
   }),
 ];
+
+// ── photographs ─────────────────────────────────────────────────────────────
+// Free stock photographs (Pexels / Unsplash licences, credited in CREDITS.md). A real store
+// uploads its own; where no photo is close to a design the piece keeps its 3D render only.
+const photo = (file: string, alt: string) => ({
+  src: `/photos/${file}.jpg`,
+  alt,
+  credit: "Pexels",
+});
+const PHOTOS: Record<string, { src: string; alt: string }> = {
+  "taara-solitaire-ring": photo("solitaire-ring", "Round brilliant diamond solitaire on a slim gold band"),
+  "utsav-temple-jhumkas": photo("temple-jhumkas", "Gold jhumkas with kundan tops and emerald bead drops"),
+  "rekha-everyday-hoops": photo("gold-hoops", "A pair of plain gold hoop earrings"),
+  "utsav-kundan-choker": photo("kundan-choker", "Gold bridal choker with red and green beads and a matching maang tikka"),
+  "panna-teardrop-pendant": photo("emerald-pendant", "Emerald pendant on a fine chain"),
+  "rope-chain-20": photo("rope-chain", "Fine gold chain on a white stand"),
+  "box-chain-18": photo("box-chain", "Gold box chain on a white stand"),
+  "utsav-carved-kada": photo("carved-kada", "Engraved gold bangles set with stones"),
+  "rekha-tennis-bracelet": photo("tennis-bracelet", "Slim gold bracelet with a diamond line"),
+  "platinum-link-bracelet": photo("link-bracelet", "Diamond line bracelet on a dark backdrop"),
+  "gold-coin-10g": photo("gold-coin", "A pile of 24 carat gold coins"),
+};
+for (const p of products) {
+  const img = PHOTOS[p.slug];
+  if (img) p.images = [img];
+}

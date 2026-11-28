@@ -1,6 +1,6 @@
 /**
  * Demo world: the three scheme plans the owner described, four personas, and a believable
- * history — Ramesh's schemes paid month by month at the rates of those days, and a few orders.
+ * history — Pranay's schemes paid month by month at the rates of those days, and a few orders.
  * Dates are relative to "now", so the demo is always mid-story. Idempotent.
  */
 import { products } from "@seed/catalog";
@@ -78,6 +78,7 @@ function personas(now: string): User[] {
   return [
     { ...base, id: "u_owner", phone: "9000000001", role: "owner", name: "Meenakshi Rao", addresses: [] },
     { ...base, id: "u_staff", phone: "9000000002", role: "staff", name: "Priya Nair", addresses: [] },
+    { ...base, id: "u_manager", phone: "9000000003", role: "manager", name: "Arjun Mehta", addresses: [] },
     {
       ...base,
       id: "u_ananya",
@@ -92,15 +93,15 @@ function personas(now: string): User[] {
       id: "u_ramesh",
       phone: "9876500002",
       role: "customer",
-      name: "Ramesh Reddy",
+      name: "Pranay Goud",
       email: "ramesh@example.com",
-      addresses: [{ name: "Ramesh Reddy", phone: "9876500002", line1: "8-2-293, Road No. 12, Banjara Hills", ...HYD }],
+      addresses: [{ name: "Pranay Goud", phone: "9876500002", line1: "8-2-293, Road No. 12, Banjara Hills", ...HYD }],
       kyc: {
-        fullName: "Ramesh Reddy",
+        fullName: "Pranay Goud",
         dob: "1974-03-14",
         email: "ramesh@example.com",
         pan: "ABHPR4821K",
-        address: { name: "Ramesh Reddy", phone: "9876500002", line1: "8-2-293, Road No. 12, Banjara Hills", ...HYD },
+        address: { name: "Pranay Goud", phone: "9876500002", line1: "8-2-293, Road No. 12, Banjara Hills", ...HYD },
         nominee: { name: "Lakshmi Reddy", relation: "Spouse" },
         submittedAt: now,
       },
@@ -136,7 +137,7 @@ async function seedRamesh(repos: Repos, market: MarketFeed, now: Date) {
   });
   const pay = (e: Enrolment, month: number, date: string, amount: Paise): LedgerEntry => {
     const at = at11(date);
-    const base = { id: `${e.id}:m${month}`, enrolmentId: e.id, at: at.toISOString(), kind: "instalment" as const, month, amount, ref: `pay_seed_${month}` };
+    const base = { id: `${e.id}:m${month}`, enrolmentId: e.id, at: at.toISOString(), kind: "instalment" as const, month, amount, ref: `upi_seed_${month}` };
     if (e.terms.kind !== "weight") return base;
     const snap = market.snapshot(at);
     const rate = snap.board[e.terms.purity];
@@ -167,14 +168,27 @@ async function seedRamesh(repos: Repos, market: MarketFeed, now: Date) {
 async function seedOrders(repos: Repos, market: MarketFeed, now: Date) {
   const picks: [string, string, number, string, Order["status"]][] = [
     ["kamal-ruby-cocktail-ring", "u_ramesh", 41, "delivered", "delivered"],
+    ["aangan-signet-ring", "guest:Vikram Shah", 27, "delivered", "delivered"],
+    ["gold-coin-10g", "guest:Farah Khan", 22, "delivered", "delivered"],
+    ["rope-chain-20", "guest:Lakshmi Pillai", 18, "delivered", "delivered"],
+    ["rekha-stacking-band", "guest:Kabir Singh", 15, "delivered", "delivered"],
+    ["moti-pearl-studs", "u_ananya", 6, "delivered", "delivered"],
+    ["om-pendant", "guest:Neha Joshi", 9, "delivered", "delivered"],
     ["rekha-everyday-hoops", "u_ananya", 12, "shipped", "shipped"],
+    ["utsav-temple-jhumkas", "guest:Divya Menon", 4, "shipped", "shipped"],
     ["taara-diamond-studs", "u_ananya", 2, "paid", "paid"],
-    ["lakshmi-coin-5g", "u_ramesh", 1, "paid", "paid"],
+    ["lakshmi-coin-5g", "u_ramesh", 1, "packed", "packed"],
+    ["silver-coin-20g", "guest:Rohan Das", 0.2, "paid", "paid"],
+    ["rekha-bar-necklace", "guest:Sana Qureshi", 0.1, "paid", "paid"],
   ];
+  const GUEST = { line1: "Flat 4B, Lake View Apartments", city: "Mumbai", state: "27" as const, pin: "400050" };
   const users = new Map((personas(now.toISOString())).map((u) => [u.id, u]));
   for (const [slug, userId, daysAgo, , status] of picks) {
     const p = products.find((x) => x.slug === slug);
-    const u = users.get(userId);
+    const guest = userId.startsWith("guest:") ? userId.slice(6) : null;
+    const u = guest
+      ? { id: "", name: guest, phone: "98" + String(slug.length * 7919).padStart(8, "0").slice(0, 8), email: `${guest.split(" ")[0]!.toLowerCase()}@example.com`, addresses: [{ name: guest, phone: "9800000000", ...GUEST }] }
+      : users.get(userId);
     if (!p || !u) continue;
     const v = p.variants[0]!;
     const at = new Date(now.getTime() - daysAgo * 86_400_000);
@@ -188,12 +202,12 @@ async function seedOrders(repos: Repos, market: MarketFeed, now: Date) {
     await repos.orders.save({
       id: `o_demo_${n}`,
       number: `SW-${istDate(at).slice(2, 4)}${String(n).padStart(4, "0")}`,
-      userId,
+      ...(guest ? {} : { userId }),
       contact: { name: u.name!, phone: u.phone, email: u.email ?? "" },
       shipTo: ship,
       lines: [{ productId: p.id, variantId: v.id, name: p.name, slug: p.slug, sku: v.sku, ...(v.huid ? { huid: v.huid } : {}), purity: v.purity, detail: PURITIES[v.purity].label, qty: 1, quoteId: `q_seed_${n}`, breakup }],
       totals: { total: breakup.total, savings: breakup.savings, schemeCredit: 0 as Paise, payable: breakup.total },
-      payments: [{ id: `pay_demo_${n}`, method: "upi", amount: breakup.total, status: "succeeded", ref: `pay_seed_o${n}`, at: at.toISOString() }],
+      payments: [{ id: `pay_demo_${n}`, method: "upi", amount: breakup.total, status: "succeeded", ref: `upi_seed_o${n}`, at: at.toISOString() }],
       status,
       timeline: steps.map((s, i) => ({ status: s, at: new Date(at.getTime() + i * 26 * 3_600_000).toISOString() })),
       idempotencyKey: `seed-${n}`,

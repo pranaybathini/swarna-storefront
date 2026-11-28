@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useRpc } from "@/api/hooks";
 import type { ProcOutput } from "@/core/api/procedures";
 import { formatRate } from "@/core/domain/format";
@@ -15,31 +16,34 @@ const SHOWN: { code: Purity; label: string }[] = [
   { code: "PT950", label: "Platinum" },
 ];
 
-export const timeIST = (iso: string) =>
-  new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date(iso));
+import { sourceLabel, timeIST } from "./labels";
+export { sourceLabel, timeIST };
 
-export const sourceLabel = (s: string) => (s === "board" ? "Board rate" : s === "feed" ? "Market feed" : "Simulated");
-
-/** The daily rate board, always visible (OJS-P2: purity, unit, time, source). */
-export function RateStrip({ initial }: { initial?: ProcOutput<"rates.current"> | undefined }) {
+/** The daily rate board, always visible (OJS-P2: purity, unit, time, source). `trailing` sits at the far end. */
+export function RateStrip({ initial, trailing }: { initial?: ProcOutput<"rates.current"> | undefined; trailing?: ReactNode }) {
   const { data } = useRpc("rates.current", {}, { refetchInterval: 60_000, ...(initial ? { initialData: initial } : {}) });
-  if (!data) return <div className="h-9 border-b border-hairline bg-surface" aria-hidden />;
-  const { current, previous } = data;
   return (
-    <div className="border-b border-hairline bg-surface text-[0.8125rem]">
-      <div className="mx-auto flex h-9 max-w-[1320px] items-center gap-6 overflow-x-auto px-4 whitespace-nowrap sm:px-6 [scrollbar-width:none]">
-        <Link href="/rates" className="flex items-center gap-6 hover:text-ink" aria-label="Today's metal rates, per gram. Open rate charts.">
-          {SHOWN.map(({ code, label }) => (
-            <span key={code} className="flex items-baseline gap-1.5">
-              <span className="text-muted">{label}</span>
-              <span className="num font-medium">{formatRate(current.board[code])}</span>
-              <Delta value={(current.board[code] - previous[code]) as Paise} className="text-[0.75rem]" />
+    <div className="border-b border-hairline bg-surface text-[0.75rem] overflow-hidden">
+      <div className="mx-auto flex h-9 max-w-[1320px] items-center gap-4 overflow-hidden px-4 sm:px-6">
+        {data ? (
+          <Link href="/rates" className="relative flex min-w-0 flex-1 items-center gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" aria-label="Today's metal rates, per gram. Open rate charts.">
+            <span className="flex shrink-0 items-center gap-1.5 text-muted">
+              <span aria-hidden className="live-dot size-1.5 rounded-full bg-accent" />
+              <span className="num">{timeIST(data.current.at)}</span>
+              <span className="hidden sm:inline">IST · {sourceLabel(data.current.source)}</span>
             </span>
-          ))}
-        </Link>
-        <span className="ml-auto pl-4 text-muted">
-          <span className="num">{timeIST(current.at)} IST</span> · {sourceLabel(current.source)}
-        </span>
+            {SHOWN.map(({ code, label }) => (
+              <span key={code} className="flex items-baseline gap-1.5">
+                <span className="text-muted">{label}</span>
+                <span className="num font-medium">{formatRate(data.current.board[code])}</span>
+                <Delta value={(data.current.board[code] - data.previous[code]) as Paise} className="text-[0.6875rem]" />
+              </span>
+            ))}
+          </Link>
+        ) : (
+          <span className="flex-1" />
+        )}
+        {trailing ? <div className="shrink-0">{trailing}</div> : null}
       </div>
     </div>
   );

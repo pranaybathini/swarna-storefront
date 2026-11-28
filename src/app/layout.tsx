@@ -13,6 +13,21 @@ export const metadata: Metadata = {
   description:
     "An open-source Indian fine-jewellery store. Every price is weighed live: metal × today's rate + making + stones + GST, with the full breakup shown.",
   applicationName: "Swarna",
+  authors: [{ name: "Pranay Bathini" }],
+  creator: "Pranay Bathini",
+  keywords: ["jewellery", "gold rate", "Indian jewellery", "open source", "Next.js", "three.js", "e-commerce showcase"],
+  openGraph: {
+    type: "website",
+    siteName: "Swarna",
+    locale: "en_IN",
+    title: "Swarna — fine jewellery, priced in the open",
+    description: "Every price is weighed live: metal × today's rate + making + stones + GST, with the full breakup shown.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Swarna — fine jewellery, priced in the open",
+    description: "An open-source Indian jewellery store showcase with live gold rates, 3D pieces and a transparent price breakup.",
+  },
 };
 
 export const viewport: Viewport = {

@@ -83,6 +83,10 @@ export function repoContract(name: string, make: () => Promise<Repos>) {
         await repos.rates.publish({ ...b!, board: { ...b!.board, "22K": 1 as never } });
         expect((await repos.rates.boards(1))[0]!.board["22K"]).toBe(1);
       });
+      it("removes a board by id", async () => {
+        await repos.rates.remove("b2");
+        expect((await repos.rates.boards(5)).map((b) => b.id)).not.toContain("b2");
+      });
     });
 
     describe("settings", () => {

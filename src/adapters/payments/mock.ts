@@ -14,9 +14,10 @@ import type { ChargeResult, PaymentGateway } from "@/core/ports";
 export function createMockGateway(): PaymentGateway {
   const byKey = new Map<string, ChargeResult>();
   const pending = new Map<string, ChargeResult>();
-  const ref = () => `pay_${Math.random().toString(36).slice(2, 12)}`;
   return {
     async charge({ method, instrument, idempotencyKey }) {
+      // The reference carries the rail (upi_…, card_…, nb_…) so statements can name it.
+      const ref = () => `${method === "netbanking" ? "nb" : method}_${Math.random().toString(36).slice(2, 12)}`;
       const seen = byKey.get(idempotencyKey);
       if (seen) return seen;
       const i = instrument.trim().toLowerCase();

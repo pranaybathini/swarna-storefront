@@ -19,6 +19,7 @@ export function createBrowserRepos(db: SwarnaDB): Repos {
     rates: {
       boards: (limit) => db.boards.orderBy("at").reverse().limit(limit).toArray(),
       publish: async (s) => void (await db.boards.put(s)),
+      remove: async (id) => void (await db.boards.delete(id)),
     },
     settings: {
       get: async () => ((await db.kv.get("settings"))?.value as StoreSettings | undefined) ?? null,

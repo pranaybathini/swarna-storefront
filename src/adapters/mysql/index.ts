@@ -42,6 +42,7 @@ function toProduct(r: ProductRow, vs: VariantRow[], cols: string[]): Product {
     making: r.making,
     otherCharges: r.otherCharges as Paise,
     model: r.model,
+    ...(r.images?.length ? { images: r.images } : {}),
     variants: vs.sort((a, b) => a.position - b.position).map(toVariant),
     popularity: r.popularity,
     createdAt: r.createdAt.toISOString(),
@@ -89,6 +90,7 @@ export function createMysqlRepos(db: DB): Repos {
           making: p.making,
           otherCharges: p.otherCharges,
           model: p.model,
+          images: p.images ?? null,
           popularity: p.popularity,
           createdAt: new Date(p.createdAt),
           active: p.active,
@@ -131,6 +133,7 @@ export function createMysqlRepos(db: DB): Repos {
         const rows = await db.select().from(t.rateBoards).orderBy(desc(t.rateBoards.at)).limit(limit);
         return rows.map((r): RateSnapshot => ({ id: r.id, at: r.at.toISOString(), source: r.source as RateSource, board: r.board }));
       },
+      remove: async (id) => void (await db.delete(t.rateBoards).where(eq(t.rateBoards.id, id))),
       async publish(s) {
         const row = { id: s.id, at: new Date(s.at), source: s.source, board: s.board };
         await db.insert(t.rateBoards).values(row).onDuplicateKeyUpdate({ set: row });

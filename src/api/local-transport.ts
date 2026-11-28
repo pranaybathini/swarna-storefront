@@ -8,13 +8,13 @@ import { contextFor, type Runtime } from "@/core/api/context";
 import { createBrowserRepos, SwarnaDB } from "@/adapters/browser";
 import { seedRepos } from "@/adapters/seed";
 import { seedDemo } from "@/adapters/seed-demo";
-import { simulatedMarket } from "@/adapters/market/simulated";
+import { liveMarket, refreshLiveRates } from "@/adapters/market/live";
 import { demoNotifier } from "@/adapters/notify/demo";
 import { createMockGateway } from "@/adapters/payments/mock";
 import type { Call } from "./transport";
 
 /** Bump when the seed changes so returning visitors get the new data. */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 6;
 const TOKEN_KEY = "swarna.session.v1";
 
 export async function openDemoDb(): Promise<SwarnaDB> {
@@ -23,7 +23,9 @@ export async function openDemoDb(): Promise<SwarnaDB> {
   if (marker?.value !== SEED_VERSION) {
     const repos = createBrowserRepos(db);
     await seedRepos(repos);
-    await seedDemo(repos, simulatedMarket, new Date());
+    // Seed the demo passbooks at real rates when we can get them (a few seconds at most).
+    await Promise.race([refreshLiveRates(), new Promise((r) => setTimeout(r, 4000))]);
+    await seedDemo(repos, liveMarket, new Date());
     await db.kv.put({ key: "seedVersion", value: SEED_VERSION });
   }
   return db;
@@ -46,7 +48,7 @@ const read = () => {
 
 export async function createLocalCall(): Promise<Call> {
   const db = await openDemoDb();
-  const rt: Runtime = { repos: createBrowserRepos(db), market: simulatedMarket, notifier: demoNotifier, payments: createMockGateway(), demo: true };
+  const rt: Runtime = { repos: createBrowserRepos(db), market: liveMarket, notifier: demoNotifier, payments: createMockGateway(), demo: true };
   const sink = {
     issue: (token: string) => {
       try {

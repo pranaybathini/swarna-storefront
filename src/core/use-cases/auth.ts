@@ -97,9 +97,10 @@ export async function me(ctx: Ctx): Promise<PublicUser | null> {
 
 export const PERSONAS = {
   shopper: { phone: "9876500001", role: "customer" as Role, label: "Ananya, shopper" },
-  member: { phone: "9876500002", role: "customer" as Role, label: "Ramesh, scheme member" },
-  staff: { phone: "9000000002", role: "staff" as Role, label: "Priya, staff" },
-  owner: { phone: "9000000001", role: "owner" as Role, label: "Owner" },
+  member: { phone: "9876500002", role: "customer" as Role, label: "Pranay, scheme member" },
+  staff: { phone: "9000000002", role: "staff" as Role, label: "Priya, sales staff" },
+  manager: { phone: "9000000003", role: "manager" as Role, label: "Arjun, store manager" },
+  owner: { phone: "9000000001", role: "owner" as Role, label: "Meenakshi, admin" },
 } as const;
 export type Persona = keyof typeof PERSONAS;
 

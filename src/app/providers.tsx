@@ -1,6 +1,7 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { isBrowserMode } from "@/lib/env";
 import { DomainException } from "@/core/domain/result";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -17,5 +18,15 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
+  // Browser mode: fetch today's live metal rates (once a day), then re-price everything on screen.
+  useEffect(() => {
+    if (!isBrowserMode) return;
+    let stop = () => {};
+    void import("@/adapters/market/live").then(({ liveRates, refreshLiveRates }) => {
+      stop = liveRates.subscribe(() => void client.invalidateQueries());
+      void refreshLiveRates();
+    });
+    return () => stop();
+  }, [client]);
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }

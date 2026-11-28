@@ -1,5 +1,5 @@
 import { PURITIES, REFERENCE_PURITY, deriveBoard, type Metal, type Purity, type RateBoard } from "../domain/metal";
-import { istDate, type RateSnapshot } from "../domain/rates";
+import { istDate, simulatedSnapshot, type RateSnapshot } from "../domain/rates";
 import { perGram, type PaisePerGram } from "../domain/units";
 import type { Ctx } from "../ports";
 import type { Range } from "../schemas";
@@ -23,8 +23,9 @@ export async function currentRates(ctx: Ctx): Promise<RatesView> {
   const now = ctx.clock.now();
   const today = istDate(now);
   const feed = ctx.market.snapshot(now);
-  const [board] = await ctx.repos.rates.boards(1);
-  const boardIsLive = board && istDate(new Date(board.at)) === today && Date.parse(board.at) <= now.getTime();
+  // Newest board already in force; a scheduled board (effective later) is skipped until its time.
+  const board = (await ctx.repos.rates.boards(20)).find((b) => Date.parse(b.at) <= now.getTime());
+  const boardIsLive = board && istDate(new Date(board.at)) === today;
   const yesterday = shiftDays(today, -1);
   const ref = {} as Record<Metal, PaisePerGram>;
   for (const metal of ["gold", "silver", "platinum"] as const) {
@@ -93,10 +94,11 @@ export async function rateAt(ctx: Ctx, at: Date): Promise<RateSnapshot> {
 
 /** Re-derive a snapshot from its id (quotes carry it). Simulated ids encode their instant. */
 export async function snapshotById(ctx: Ctx, id: string): Promise<RateSnapshot | null> {
-  const m = /^sim-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(id);
+  const m = /^(sim|live\d{8})-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(id);
   if (m) {
-    const at = new Date(Date.parse(`${m[1]}T00:00:00+05:30`) + Number(m[2]) * 15 * 60_000);
-    const s = ctx.market.snapshot(at);
+    const at = new Date(Date.parse(`${m[2]}T00:00:00+05:30`) + Number(m[3]) * 15 * 60_000);
+    // A quote priced before the live rates arrived still re-derives from the simulation.
+    const s = m[1] === "sim" ? simulatedSnapshot(at) : ctx.market.snapshot(at);
     return s.id === id ? s : null;
   }
   return (await ctx.repos.rates.boards(400)).find((b) => b.id === id) ?? null;

@@ -11,7 +11,7 @@ An open-source, production-grade reference build of an Indian fine-jewellery sto
 | Persona | Wants | Key journeys |
 |---|---|---|
 | **Ananya**, 29, first-time buyer | Trust, a clear price, an easy return | Browse → PDP breakup → buy |
-| **Ramesh**, 52, buys for weddings, enrolled in a scheme | Know the rate, maximise the scheme, exchange old gold | Scheme instalments → redeem at checkout |
+| **Pranay**, 52, buys for weddings, enrolled in a scheme | Know the rate, maximise the scheme, exchange old gold | Scheme instalments → redeem at checkout |
 | **Meera**, 35, owns a lot of jewellery | Know what her jewellery is worth | My Collection → live valuation chart |
 | **Store owner / staff** | Set the daily rate, run offers, fulfil orders, file GST | Admin |
 | **Recruiter / OSS visitor** | Judge engineering quality in 2 minutes | Demo banner → one-click "Explore as admin" → README → ADRs |
@@ -115,7 +115,7 @@ Priority: **P0** = MVP · **P1** = v1 showcase · **P2** = stretch. Milestones a
 | ID | Feature | P |
 |---|---|---|
 | J1 | A persistent banner: "Demo store, data lives in your browser" with **Reset demo data** | P0 |
-| J2 | One-click personas: *Shop as Ananya*, *Ramesh (scheme member)*, *Owner (admin)* | P0 |
+| J2 | One-click personas: *Shop as Ananya*, *Pranay (scheme member)*, *Owner (admin)* | P0 |
 | J3 | "Time travel" control that advances the clock by a month, so schemes can be shown maturing | P1 |
 
 ## 4. Non-functional requirements

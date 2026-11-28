@@ -11,6 +11,12 @@ import { DomainException, err, ok, type DomainError, type Result } from "../doma
 import type { Ctx } from "../ports";
 import {
   AddressSchema,
+  AdjustStockSchema,
+  ProductInputSchema,
+  RateImpactSchema,
+  ReportsSchema,
+  ResolveReturnSchema,
+  ReturnSchema,
   CalcSchema,
   CatalogQuerySchema,
   CheckoutPreviewSchema,
@@ -39,9 +45,10 @@ import type { Address, Kyc } from "../domain/identity";
 import type { SchemePlan } from "../domain/scheme";
 import { demoSignIn, me, requestOtp, signOut, verifyOtp } from "../use-cases/auth";
 import { deleteMyAccount, exportMyData, saveAddress, saveKyc, updateProfile } from "../use-cases/account";
-import { advanceOrder, getOrder, listOrders, myOrders, payOrder, placeOrder, priceCart, refreshPayment } from "../use-cases/checkout";
+import { advanceOrder, getOrder, listOrders, myOrders, payOrder, placeOrder, priceCart, refreshPayment, requestReturn, resolveReturn } from "../use-cases/checkout";
 import { calculate, closeEarly, enrol, listPlans, myScheme, mySchemes, payInstalment, savePlan, schemesOverview } from "../use-cases/schemes";
-import { auditLog, dashboard, listCustomers, publishBoard, revealPii, saveSettings, timeTravel } from "../use-cases/admin";
+import { auditLog, listCustomers, publishBoard, revealPii, saveSettings, timeTravel } from "../use-cases/admin";
+import { adjustStock, adminProduct, adminProducts, cancelBoard, customerProfile, dashboard, inventory, myPayments, payments, rateBoards, rateImpact, reports, saveProduct, type ProductInput } from "../use-cases/ops";
 import { getProduct, listProducts, taxonomy } from "../use-cases/catalog";
 import { quoteVariant } from "../use-cases/pricing";
 import { currentRates, rateHistory } from "../use-cases/rates";
@@ -85,6 +92,8 @@ export const procedures = {
   "checkout.refresh": proc(IdSchema, (ctx, i) => refreshPayment(ctx, i)),
   "orders.mine": proc(EmptySchema, (ctx) => myOrders(ctx)),
   "orders.get": proc(IdSchema, (ctx, i) => getOrder(ctx, i)),
+  "orders.requestReturn": proc(ReturnSchema, (ctx, i) => requestReturn(ctx, i)),
+  "account.payments": proc(EmptySchema, (ctx) => myPayments(ctx)),
 
   "schemes.plans": proc(EmptySchema, (ctx) => listPlans(ctx)),
   "schemes.calculate": proc(CalcSchema, (ctx, i) => calculate(ctx, i)),
@@ -103,7 +112,19 @@ export const procedures = {
   "admin.publishBoard": proc(PublishBoardSchema, (ctx, i) => publishBoard(ctx, i)),
   "admin.settings": proc(SettingsInputSchema, (ctx, i) => saveSettings(ctx, i)),
   "admin.schemes": proc(EmptySchema, (ctx) => schemesOverview(ctx)),
-  "admin.savePlan": proc(PlanSchema, (ctx, i) => savePlan(ctx, i as SchemePlan)),
+  "admin.savePlan": proc(PlanSchema, (ctx, i) => savePlan(ctx, i as SchemePlan & { isNew?: boolean })),
+  "admin.resolveReturn": proc(ResolveReturnSchema, (ctx, i) => resolveReturn(ctx, i)),
+  "admin.customer": proc(IdSchema, (ctx, i) => customerProfile(ctx, i)),
+  "admin.products": proc(EmptySchema, (ctx) => adminProducts(ctx)),
+  "admin.product": proc(IdSchema, (ctx, i) => adminProduct(ctx, i)),
+  "admin.saveProduct": proc(ProductInputSchema, (ctx, i) => saveProduct(ctx, i as unknown as ProductInput)),
+  "admin.inventory": proc(EmptySchema, (ctx) => inventory(ctx)),
+  "admin.adjustStock": proc(AdjustStockSchema, (ctx, i) => adjustStock(ctx, i)),
+  "admin.rateImpact": proc(RateImpactSchema, (ctx, i) => rateImpact(ctx, i)),
+  "admin.rateBoards": proc(EmptySchema, (ctx) => rateBoards(ctx)),
+  "admin.cancelBoard": proc(IdSchema, (ctx, i) => cancelBoard(ctx, i)),
+  "admin.payments": proc(EmptySchema, (ctx) => payments(ctx)),
+  "admin.reports": proc(ReportsSchema, (ctx, i) => reports(ctx, i)),
 
   "demo.timeTravel": proc(TimeTravelSchema, (ctx, i) => timeTravel(ctx, i)),
 } as const;

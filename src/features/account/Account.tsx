@@ -18,6 +18,8 @@ const STATUS: Record<Order["status"], string> = {
   pending_payment: "Awaiting payment",
   payment_failed: "Payment failed",
   paid: "Confirmed",
+  return_requested: "Return requested",
+  refunded: "Refunded",
   packed: "Packed",
   shipped: "On its way",
   delivered: "Delivered",

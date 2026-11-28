@@ -4,7 +4,36 @@
  */
 import type { StateCode } from "./gst";
 
-export type Role = "customer" | "staff" | "owner";
+/** staff = sales staff at the counter; manager = store manager; owner = admin (ADR-0006). */
+export type Role = "customer" | "staff" | "manager" | "owner";
+export type StaffRole = Exclude<Role, "customer">;
+
+export const ROLE_LABEL: Record<Role, string> = { customer: "Customer", staff: "Sales staff", manager: "Store manager", owner: "Admin" };
+
+/** Everything a staff member can do, granted by role. Use cases check these, never the UI alone. */
+export type Permission =
+  | "orders.view"
+  | "orders.advance"
+  | "orders.refund"
+  | "customers.view"
+  | "pii.reveal"
+  | "products.view"
+  | "products.edit"
+  | "inventory.adjust"
+  | "rates.publish"
+  | "schemes.view"
+  | "schemes.plans"
+  | "payments.view"
+  | "reports.view"
+  | "audit.view"
+  | "settings.edit";
+
+const SALES: Permission[] = ["orders.view", "orders.advance", "customers.view", "products.view", "schemes.view", "payments.view"];
+const MANAGER: Permission[] = [...SALES, "orders.refund", "products.edit", "inventory.adjust", "rates.publish", "schemes.plans", "reports.view"];
+const OWNER: Permission[] = [...MANAGER, "pii.reveal", "audit.view", "settings.edit"];
+export const GRANTS: Record<StaffRole, readonly Permission[]> = { staff: SALES, manager: MANAGER, owner: OWNER };
+
+export const can = (role: Role | undefined | null, p: Permission): boolean => !!role && role !== "customer" && GRANTS[role].includes(p);
 
 export interface Address {
   name: string;
@@ -74,7 +103,7 @@ export const PIN_RE = /^[1-9]\d{5}$/;
 export const OTP = { length: 6, ttlMs: 5 * 60_000, resendAfterMs: 30_000, maxAttempts: 5 } as const;
 export const SESSION_TTL_MS = 30 * 86_400_000;
 
-export const isStaff = (a: Actor | null): a is Actor => a?.role === "staff" || a?.role === "owner";
+export const isStaff = (a: Actor | null): a is Actor => !!a && a.role !== "customer";
 
 /** PII as staff see it (owners see it in full, and every reveal is audited). */
 export const maskPhone = (p: string) => (p.length === 10 ? `${p.slice(0, 2)}${"•".repeat(5)}${p.slice(7)}` : "••••••••••");

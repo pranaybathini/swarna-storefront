@@ -23,7 +23,7 @@ import type { Milligrams, Paise, PaisePerGram } from "../domain/units";
 import { newId } from "../lib/crypto";
 import type { Ctx } from "../ports";
 import { saveAddress } from "./account";
-import { requireStaff } from "./guard";
+import { requirePerm, requireUser } from "./guard";
 import { currentRates, snapshotById } from "./rates";
 import { accrue } from "./schemes";
 import { getSettings } from "./settings";
@@ -239,7 +239,7 @@ export async function placeOrder(ctx: Ctx, input: PlaceInput): Promise<Result<Or
 async function ownOrder(ctx: Ctx, id: string): Promise<Order> {
   const o = await ctx.repos.orders.byId(id);
   const a = ctx.actor;
-  const allowed = o && (a?.role === "staff" || a?.role === "owner" || (o.userId ? o.userId === a?.userId : true));
+  const allowed = o && ((!!a && a.role !== "customer") || (o.userId ? o.userId === a?.userId : true));
   if (!o || !allowed) throw new DomainException({ code: "NOT_FOUND", entity: "order", id });
   return o;
 }
@@ -317,18 +317,66 @@ export async function myOrders(ctx: Ctx): Promise<Order[]> {
 // ── staff ────────────────────────────────────────────────────────────────────
 
 export async function listOrders(ctx: Ctx): Promise<Order[]> {
-  requireStaff(ctx);
+  requirePerm(ctx, "orders.view");
   return ctx.repos.orders.list();
 }
 
 export async function advanceOrder(ctx: Ctx, input: { id: string; to: "packed" | "shipped" | "delivered" | "cancelled"; note?: string | undefined }): Promise<Result<Order>> {
-  const a = requireStaff(ctx);
+  const a = requirePerm(ctx, input.to === "cancelled" ? "orders.refund" : "orders.advance");
   const o = await ctx.repos.orders.byId(input.id);
   if (!o) return err({ code: "NOT_FOUND", entity: "order", id: input.id });
-  const next = transition(o, input.to, ctx.clock.now(), input.note);
+  const now = ctx.clock.now();
+  let next = transition(o, input.to, now, input.note);
+  // Cancelling a paid order refunds what was taken; stock goes back on the shelf.
+  if (input.to === "cancelled" && (o.status === "paid" || o.status === "packed")) {
+    next = { ...next, refund: { amount: o.totals.total, to: "original", ref: `rf_${o.number}`, at: now.toISOString() } };
+    await restock(ctx, o);
+  }
   await ctx.repos.orders.save(next);
   await ctx.repos.audit.append({ id: newId("a", ctx.clock.now()), at: ctx.clock.now().toISOString(), actorId: a.userId, action: `order.${input.to}`, subject: o.number, ...(input.note ? { detail: input.note } : {}) });
   return ok(next);
+}
+
+// ── returns and exchanges (OJS-X) ───────────────────────────────────────────
+
+export async function requestReturn(ctx: Ctx, input: { id: string; kind: "return" | "exchange"; reason: string }): Promise<Result<Order>> {
+  const a = requireUser(ctx);
+  const o = await ctx.repos.orders.byId(input.id);
+  if (!o || o.userId !== a.userId) return err({ code: "NOT_FOUND", entity: "order", id: input.id });
+  if (o.status !== "delivered") return err({ code: "CONFLICT", reason: "Returns open once the order has been delivered." });
+  const deliveredAt = [...o.timeline].reverse().find((t) => t.status === "delivered")?.at ?? o.createdAt;
+  const settings = await getSettings(ctx);
+  const now = ctx.clock.now();
+  const days = Math.floor((now.getTime() - Date.parse(deliveredAt)) / 86_400_000);
+  if (days > settings.returnWindowDays) return err({ code: "CONFLICT", reason: `The ${settings.returnWindowDays}-day return window closed ${days - settings.returnWindowDays} days ago. You can still exchange old gold at the store at today's rate.` });
+  const next = transition(o, "return_requested", now, `${input.kind === "exchange" ? "Exchange" : "Return"}: ${input.reason}`);
+  const saved: Order = { ...next, returnRequest: { kind: input.kind, reason: input.reason, at: now.toISOString() } };
+  await ctx.repos.orders.save(saved);
+  return ok(saved);
+}
+
+export async function resolveReturn(ctx: Ctx, input: { id: string; approve: boolean; note?: string | undefined }): Promise<Result<Order>> {
+  const a = requirePerm(ctx, "orders.refund");
+  const o = await ctx.repos.orders.byId(input.id);
+  if (!o || !o.returnRequest) return err({ code: "NOT_FOUND", entity: "return", id: input.id });
+  const now = ctx.clock.now();
+  const rr = { ...o.returnRequest, resolution: { approved: input.approve, at: now.toISOString(), by: a.userId, ...(input.note ? { note: input.note } : {}) } };
+  let next: Order = { ...transition(o, input.approve ? "refunded" : "delivered", now, input.note ?? (input.approve ? "Approved after inspection" : "Declined")), returnRequest: rr };
+  if (input.approve) {
+    next = { ...next, refund: { amount: o.totals.total, to: o.returnRequest.kind === "exchange" ? "credit-note" : "original", ref: `${o.returnRequest.kind === "exchange" ? "cn" : "rf"}_${o.number}`, at: now.toISOString() } };
+    await restock(ctx, o);
+  }
+  await ctx.repos.orders.save(next);
+  await ctx.repos.audit.append({ id: newId("a", now), at: now.toISOString(), actorId: a.userId, action: input.approve ? "order.refund" : "order.return.decline", subject: o.number, ...(input.note ? { detail: input.note } : {}) });
+  return ok(next);
+}
+
+async function restock(ctx: Ctx, o: Order) {
+  for (const l of o.lines) {
+    const p = await ctx.repos.catalog.productById(l.productId);
+    if (!p) continue;
+    await ctx.repos.catalog.saveProduct({ ...p, variants: p.variants.map((v) => (v.id === l.variantId && !v.madeToOrder ? { ...v, stock: v.stock + l.qty } : v)) });
+  }
 }
 
 /** Sanity data for the invoice view. */

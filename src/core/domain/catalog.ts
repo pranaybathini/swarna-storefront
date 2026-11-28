@@ -88,6 +88,13 @@ export interface ModelRecipe {
   params?: Record<string, number>;
 }
 
+export interface ProductImage {
+  src: string;
+  alt: string;
+  /** Photographer and source, shown under stock photos. */
+  credit?: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -104,6 +111,8 @@ export interface Product {
   model: ModelRecipe;
   variants: Variant[];
   craft?: string;
+  /** Staff-uploaded photographs (data URLs in the demo, URLs on a server). The 3D render is always available. */
+  images?: ProductImage[];
   popularity: number;
   createdAt: string;
   active: boolean;

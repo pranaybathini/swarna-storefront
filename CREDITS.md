@@ -1,7 +1,5 @@
 # Credits
 
-- **Product imagery:** every product picture is a procedural three.js render generated from the model recipes in `seed/catalog.ts` (`src/features/viewer`). Nothing is photographed or licensed. Regenerate with `npm run render:thumbs`.
-- **Type:** Bodoni Moda and Instrument Sans (SIL Open Font License), served through `next/font`.
-- **Icons:** [Lucide](https://lucide.dev) (ISC).
-- **Charts:** [lightweight-charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0).
-- **Rates:** simulated. They are a deterministic random walk around illustrative anchors, not market data.
+- **Product imagery:** most pictures are procedural three.js renders generated from the model recipes in `seed/catalog.ts` (`src/features/viewer`); regenerate with `npm run render:thumbs`. A real store uploads its own photographs (`Product.images`), so the demo also shows free stock photos on pieces where one is a close match. Stock photos are illustrative: they show a similar design, not the exact piece, and pieces without a good match keep their 3D render only.
+- **Stock photographs** (in `public/photos/`): jewellery only, no people. Used under the [Pexels License](https://www.pexels.com/license/), free for commercial use without attribution; photographer names are on each Pexels page:
+  `solitaire-ring` [8398936](https://www.pexels.com/photo/8398936/), `temple-jhumkas` [13595793](https://www.pexels.com/photo/13595793/), `gold-hoops` [12194345](https://www.pexels.com/photo/12194345/), `kundan-choker` [29228980](https://www.pexels.com/photo/29228980/), `rope-chain` [12194386](https://www.pexels.com/photo/12194386/), `box-chain` [12194265](https://www.pexels.com/photo/12194265/), `carved-kada` [37485307](https://www.pexels.com/photo/37485307/), `tennis-bracelet` [12194332](https://www.pexels.com/photo/12194332/), `link-bracelet` [20141640](https://www.pexels.com/photo/20141640/), `emerald-pendant` [15684098](https://www.pexels.com/photo/15684098/), `gold-coin` [209743](https://www.pexels.com/photo/209743/)

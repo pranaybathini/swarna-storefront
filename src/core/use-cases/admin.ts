@@ -7,7 +7,7 @@ import type { StoreSettings } from "../domain/settings";
 import { rupees, type Paise, type PaisePerGram } from "../domain/units";
 import { newId } from "../lib/crypto";
 import type { AuditEntry, Ctx } from "../ports";
-import { requireOwner, requireStaff } from "./guard";
+import { requirePerm } from "./guard";
 import { currentRates } from "./rates";
 import { getSettings } from "./settings";
 
@@ -27,7 +27,7 @@ export interface CustomerRow {
 
 /** Staff see PII masked; the owner sees it masked too until they reveal a field (audited). */
 export async function listCustomers(ctx: Ctx): Promise<CustomerRow[]> {
-  requireStaff(ctx);
+  requirePerm(ctx, "customers.view");
   const [users, orders, enrolments] = await Promise.all([ctx.repos.users.list(), ctx.repos.orders.list(), ctx.repos.schemes.enrolments()]);
   return users.map((u: User) => {
     const mine = orders.filter((o) => o.userId === u.id && o.status !== "cancelled" && o.status !== "pending_payment" && o.status !== "payment_failed");
@@ -49,7 +49,7 @@ export async function listCustomers(ctx: Ctx): Promise<CustomerRow[]> {
 }
 
 export async function revealPii(ctx: Ctx, input: { userId: string; field: "phone" | "pan" | "email" }): Promise<Result<{ value: string }>> {
-  const a = requireOwner(ctx);
+  const a = requirePerm(ctx, "pii.reveal");
   const u = await ctx.repos.users.byId(input.userId);
   if (!u) return err({ code: "NOT_FOUND", entity: "user", id: input.userId });
   const value = input.field === "phone" ? u.phone : input.field === "pan" ? (u.kyc?.pan ?? "") : (u.kyc?.email ?? u.email ?? "");
@@ -58,14 +58,21 @@ export async function revealPii(ctx: Ctx, input: { userId: string; field: "phone
 }
 
 export async function auditLog(ctx: Ctx): Promise<AuditEntry[]> {
-  requireOwner(ctx);
-  return ctx.repos.audit.list(100);
+  requirePerm(ctx, "audit.view");
+  return ctx.repos.audit.list(200);
 }
 
-/** Publish today's board from 24K / 999 / 950 reference rates; other purities derive by fineness. */
-export async function publishBoard(ctx: Ctx, input: { gold: number; silver: number; platinum: number }): Promise<Result<RateSnapshot>> {
-  const a = requireStaff(ctx);
-  const now = ctx.clock.now();
+/**
+ * Publish a board from 24K / 999 / 950 reference rates; other purities derive by fineness.
+ * With `effectiveAt` the board is scheduled: it is stored now and takes effect at that instant.
+ */
+export async function publishBoard(ctx: Ctx, input: { gold: number; silver: number; platinum: number; effectiveAt?: string | undefined }): Promise<Result<RateSnapshot>> {
+  const a = requirePerm(ctx, "rates.publish");
+  const clock = ctx.clock.now();
+  const eff = input.effectiveAt ? new Date(input.effectiveAt) : clock;
+  if (Number.isNaN(eff.getTime()) || eff.getTime() < clock.getTime() - 60_000) return err({ code: "VALIDATION", issues: ["effectiveAt: choose now or a time in the future"] });
+  if (eff.getTime() > clock.getTime() + 7 * 86_400_000) return err({ code: "VALIDATION", issues: ["effectiveAt: a board can be scheduled at most 7 days ahead"] });
+  const now = eff;
   const ref = { gold: rupees(input.gold), silver: rupees(input.silver), platinum: rupees(input.platinum) } as unknown as Record<"gold" | "silver" | "platinum", PaisePerGram>;
   const { feed } = await currentRates(ctx);
   // Guard against a slipped digit: a board more than 10% from the market needs a second look.
@@ -75,12 +82,13 @@ export async function publishBoard(ctx: Ctx, input: { gold: number; silver: numb
   }
   const snap: RateSnapshot = { id: `board-${istDate(now)}-${now.getTime().toString(36)}`, at: now.toISOString(), source: "board", board: deriveBoard(ref) };
   await ctx.repos.rates.publish(snap);
-  await audit(ctx, a.userId, "rates.publish", snap.id, `24K ₹${input.gold}/g`);
+  const scheduled = eff.getTime() > clock.getTime() + 60_000;
+  await audit(ctx, a.userId, scheduled ? "rates.schedule" : "rates.publish", snap.id, `24K ₹${input.gold}/g · 22K ₹${Math.round(snap.board["22K"] / 100)}/g${scheduled ? ` · from ${eff.toISOString()}` : ""}`);
   return ok(snap);
 }
 
 export async function saveSettings(ctx: Ctx, input: Partial<Pick<StoreSettings, "quoteTtlMinutes" | "returnWindowDays">> & { gstPolicy?: "composite" | "itemised" | undefined }): Promise<StoreSettings> {
-  const a = requireOwner(ctx);
+  const a = requirePerm(ctx, "settings.edit");
   const s = await getSettings(ctx);
   const next: StoreSettings = {
     ...s,
@@ -102,39 +110,7 @@ export async function timeTravel(ctx: Ctx, input: { days: number }): Promise<Res
   return ok({ clockOffsetDays, today: istDate(new Date(Date.now() + clockOffsetDays * 86_400_000)) });
 }
 
-export interface Dashboard {
-  revenue30: Paise;
-  orders30: number;
-  aov30: Paise;
-  awaiting: number;
-  topDesigns: { name: string; slug: string; units: number; revenue: Paise }[];
-  board: { at: string; source: string; gold22: PaisePerGram };
-}
-
-export async function dashboard(ctx: Ctx): Promise<Dashboard> {
-  requireStaff(ctx);
-  const now = ctx.clock.now().getTime();
-  const orders = (await ctx.repos.orders.list()).filter((o) => ["paid", "packed", "shipped", "delivered"].includes(o.status));
-  const recent = orders.filter((o) => now - Date.parse(o.createdAt) <= 30 * 86_400_000);
-  const revenue30 = recent.reduce((s, o) => s + o.totals.total, 0) as Paise;
-  const designs = new Map<string, { name: string; slug: string; units: number; revenue: Paise }>();
-  for (const o of recent)
-    for (const l of o.lines) {
-      const d = designs.get(l.productId) ?? { name: l.name, slug: l.slug, units: 0, revenue: 0 as Paise };
-      designs.set(l.productId, { ...d, units: d.units + l.qty, revenue: (d.revenue + l.breakup.total) as Paise });
-    }
-  const { current } = await currentRates(ctx);
-  return {
-    revenue30,
-    orders30: recent.length,
-    aov30: (recent.length ? Math.round(revenue30 / recent.length) : 0) as Paise,
-    awaiting: orders.filter((o) => o.status === "paid" || o.status === "packed").length,
-    topDesigns: [...designs.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5),
-    board: { at: current.at, source: current.source, gold22: current.board["22K"] },
-  };
-}
-
-async function audit(ctx: Ctx, actorId: string, action: string, subject: string, detail?: string) {
+export async function audit(ctx: Ctx, actorId: string, action: string, subject: string, detail?: string) {
   const now = ctx.clock.now();
   await ctx.repos.audit.append({ id: newId("a", now), at: now.toISOString(), actorId, action, subject, ...(detail ? { detail } : {}) });
 }

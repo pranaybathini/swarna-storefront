@@ -1,7 +1,8 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ShieldCheck, RefreshCcw } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Rotate3d, ShieldCheck, RefreshCcw } from "lucide-react";
 import { useRpc } from "@/api/hooks";
 import type { Category, Collection, Product, Variant } from "@/core/domain/catalog";
 import { stoneWeight } from "@/core/domain/catalog";
@@ -11,12 +12,14 @@ import type { StoreSettings } from "@/core/domain/settings";
 import { applyBp, bp, type Paise } from "@/core/domain/units";
 import type { Quote } from "@/core/use-cases/pricing";
 import { bag } from "@/features/bag/store";
+import { recent } from "@/features/shelf/store";
 import { Ledger } from "@/features/pricing/Ledger";
 import { PriceStory } from "@/features/pricing/PriceStory";
 import { TrueSize } from "./TrueSize";
 import { stoneName } from "@/features/pricing/describe";
 import { timeIST, sourceLabel } from "@/features/rates/RateStrip";
-import { ProductViewer } from "@/features/viewer";
+import { Inspector } from "@/features/viewer";
+import { partNotes } from "@/features/viewer/parts";
 import { cn } from "@/lib/cn";
 import { Rolling } from "@/ui/Rolling";
 
@@ -61,6 +64,7 @@ export function ProductView({
   initialQuote?: Quote | undefined;
 }) {
   const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0]!;
+  useEffect(() => recent.add(product.id), [product.id]);
   const [sel, setSel] = useState<{ purity: Purity; colour?: GoldColour | undefined; size?: string | undefined }>({ purity: first.purity, colour: first.colour, size: first.size });
 
   const purities = uniq(product.variants.map((v) => v.purity));
@@ -96,12 +100,13 @@ export function ProductView({
       }, 0)
     : null;
 
+  const notes = useMemo(() => partNotes(product, variant), [product, variant]);
   const stockNote = variant.stock > 0 ? (variant.stock === 1 ? "One piece in stock" : "In stock, ships in 2 days") : variant.madeToOrder ? "Made to order in 7–10 days" : "Currently unavailable";
   const add = () => bag.add({ productId: product.id, variantId: variant.id, name: product.name, slug: product.slug, detail, ...(quote ? { quoteId: quote.id } : {}) });
   const price = quote ? <Rolling value={quote.breakup.total} format={(v) => formatINR(v as Paise)} /> : "—";
   const rateLine = quote ? (
     <p className="num mt-1 text-sm text-muted">
-      At {PURITIES[variant.purity].label} {formatINR(quote.breakup.rate as unknown as Paise)}/g · {timeIST(quote.breakup.rateAt)} IST · {sourceLabel(quote.breakup.rateSnapshotId.startsWith("sim") ? "simulated" : "board")}
+      At {PURITIES[variant.purity].label} {formatINR(quote.breakup.rate as unknown as Paise)}/g · {timeIST(quote.breakup.rateAt)} IST · {sourceLabel(quote.breakup.rateSnapshotId.startsWith("sim") ? "simulated" : quote.breakup.rateSnapshotId.startsWith("live") ? "feed" : "board")}
     </p>
   ) : null;
 
@@ -158,6 +163,9 @@ export function ProductView({
             <p className="mt-2 hidden text-body-l text-muted sm:block">{product.tagline}</p>
             <p className="num mt-4 sm:mt-6 text-[2.25rem] font-medium leading-none tracking-[-0.02em]">{price}</p>
             {rateLine}
+            <a href="#inspect" className="mt-5 inline-flex h-10 items-center gap-2 rounded-full border border-hairline-strong px-4 text-sm transition-colors hover:border-ink">
+              <Rotate3d className="size-4" strokeWidth={1.5} /> Rotate, zoom &amp; explore its parts
+            </a>
           </>
         }
         aside={panel}
@@ -191,12 +199,27 @@ export function ProductView({
             {quote ? <Ledger className="mt-4" breakup={quote.breakup} product={product} variant={variant} /> : <div className="mt-4 h-64 animate-pulse bg-surface" />}
             <p className="mt-3 text-xs text-muted">GST shown for delivery within Telangana (CGST + SGST). Other states are charged IGST at the same total rate; you&apos;ll see it at checkout.</p>
           </section>
-          <section className="mt-12">
-            <h2 className="font-display text-h3">Turn it in your hand</h2>
-            <div className="jaali relative mt-4 aspect-[4/3] bg-surface">
-              <ProductViewer recipe={product.model} purity={variant.purity} colour={variant.colour} label={`3D view of ${product.name} in ${detail}. Drag to turn it.`} />
-              <p className="pointer-events-none absolute bottom-3 left-4 text-sm text-muted">Drag to turn · scroll to look closer</p>
+          {product.images?.[0] ? (
+            <figure className="mt-12">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xs bg-surface">
+                <Image src={product.images[0].src} alt={product.images[0].alt} fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted">Stock photograph of a similar design{product.images[0].credit ? ` (${product.images[0].credit})` : ""}, shown for illustration. Weights, stones and hallmark on your piece are as listed above. <Link href="/help/photo-credits" className="underline">Licences</Link></figcaption>
+            </figure>
+          ) : null}
+          <section id="inspect" className="mt-12 scroll-mt-20" aria-labelledby="inspect-title">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="inspect-title" className="font-display text-h3">Turn it in your hand</h2>
+              <p className="hidden text-sm text-muted sm:block">Tap a white dot to see what each part is</p>
             </div>
+            <Inspector
+              className="jaali mt-4 aspect-square overflow-hidden rounded-xs bg-surface sm:aspect-[4/3]"
+              recipe={product.model}
+              purity={variant.purity}
+              colour={variant.colour}
+              notes={notes}
+              label={`3D view of ${product.name} in ${detail}. Drag to turn it, scroll to zoom, and use the dots to learn about each part.`}
+            />
             <p className="mt-2 text-xs text-muted">A to-scale 3D render, not a photograph. Metal colour follows the purity you choose.</p>
           </section>
         </div>

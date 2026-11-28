@@ -13,8 +13,16 @@ export function Monogram({ className }: { className?: string }) {
   );
 }
 
-/** Wordmark with the faceted A crossbars, set in the display serif. */
-export function Wordmark({ className }: { className?: string }) {
+/** Wordmark set in the display serif. With `tagline`, the quiet stacked lockup used in the header. */
+export function Wordmark({ className, tagline = false }: { className?: string; tagline?: boolean }) {
+  if (tagline)
+    return (
+      <span className={cn("flex flex-col leading-none", className)}>
+        <span aria-hidden className="font-display text-[1.6rem] tracking-[0.2em]">SWARNA</span>
+        <span aria-hidden className="mt-1.5 hidden text-[0.5625rem] font-medium tracking-[0.3em] text-muted uppercase sm:block">Fine jewellery · priced in the open</span>
+        <span className="sr-only">Swarna</span>
+      </span>
+    );
   return (
     <span className={cn("inline-flex items-center gap-2.5 font-display text-[1.375rem] leading-none tracking-[0.08em]", className)}>
       <Monogram className="size-7" />

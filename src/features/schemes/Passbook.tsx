@@ -17,6 +17,7 @@ import { signIn, useMe } from "@/features/account/session";
 import { PaymentPicker, payReady, type PayChoice } from "@/features/checkout/PaymentPicker";
 import { cn } from "@/lib/cn";
 import { errorText, Notice, TextInput } from "@/ui/form";
+import { BalanceBuys, GoldGrowth } from "./Insights";
 
 const fmt = (d: string, year = true) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" });
 const g = (mg: number) => formatGrams(mg as never);
@@ -145,6 +146,8 @@ function Book({ s }: { s: SchemeView }) {
         )}
         <Figure k="Worth today" v={formatINR(s.valueToday)} sub={`22K at ${formatINR(s.rate as unknown as Paise)}/g`} />
       </dl>
+
+      {pb.mg > 0 ? <GoldGrowth s={s} /> : e.terms.kind === "value" && pb.cash > 0 ? <BalanceBuys s={s} /> : null}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">

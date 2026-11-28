@@ -134,7 +134,7 @@ describe("schemes", () => {
     expect(twice.ok).toBe(true); // month 2 opens within 31 days
   });
 
-  it("redeems Ramesh's matured value plan at checkout with making waived", async () => {
+  it("redeems Pranay's matured value plan at checkout with making waived", async () => {
     const { rt, now } = await makeRuntime();
     const c = client(rt, now);
     await c.call("auth.demo", { persona: "member" });
