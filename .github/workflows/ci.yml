@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   check:
+    name: Format, lint, types, tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,5 +31,42 @@ jobs:
         env:
           REQUIRE_DOCKER: "1"
       - run: npm run build
+        env:
+          NEXT_PUBLIC_DATA_MODE: browser
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Production dependencies only; fails on high or critical advisories.
+      - run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: User-flow smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_DATA_MODE: browser
+      - name: Serve the production build and walk the 16 flows
+        run: |
+          npm run start &
+          npx --yes wait-on@8 http://localhost:3200 --timeout 60000
+          npm run smoke
         env:
           NEXT_PUBLIC_DATA_MODE: browser

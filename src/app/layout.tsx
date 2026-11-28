@@ -21,8 +21,16 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+/** Canonical origin for share cards: explicit setting, else Vercel's production domain, else local. */
+function siteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL)
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "http://localhost:3200";
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3200"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Swarna — fine jewellery, priced in the open", template: "%s · Swarna" },
   description:
     "An open-source Indian fine-jewellery store. Every price is weighed live: metal × today's rate + making + stones + GST, with the full breakup shown.",

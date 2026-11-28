@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-const BASE = "http://localhost:3200";
+const BASE = process.env.BASE_URL ?? "http://localhost:3200";
 const OUT = new URL("../.smoke-shots/", import.meta.url).pathname;
 await import("node:fs").then((fs) => fs.mkdirSync(OUT, { recursive: true }));
 const results = [];
