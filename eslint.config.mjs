@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "coverage/**",
     "next-env.d.ts",
   ]),
   // The dependency rule (ADR-0001): the domain core knows nothing about frameworks, storage or UI.

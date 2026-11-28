@@ -69,5 +69,10 @@
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "esbuild": "^0.28.2",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.9"
+  }
 }
