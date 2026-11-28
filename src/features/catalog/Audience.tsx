@@ -33,7 +33,7 @@ export async function Audience({ copy }: { copy: AudienceCopy }) {
             <ul className="mt-8 flex flex-wrap gap-2 text-sm">
               {copy.shortcuts.map(([label, slug]) => (
                 <li key={slug}>
-                  <Link href={`/jewellery/${slug}?gender=${g}`} className="inline-flex h-9 items-center rounded-full border border-ivory/20 px-4 transition-colors hover:border-ivory/70">
+                  <Link href={`/jewellery/${slug}?gender=${g}`} className="cursor-default inline-flex h-9 items-center rounded-full border border-ivory/20 px-4 transition-colors hover:border-ivory/70">
                     {label}
                   </Link>
                 </li>

@@ -219,10 +219,10 @@ function HouseText({ data, onNext }: { data: ExhibitionData; onNext: () => void 
         Kundan for the wedding, hoops for the Monday after. {data.designs} designs in gold, silver and platinum, each priced live from today&apos;s rate.
       </p>
       <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
-        <Link href="/jewellery" className="inline-flex h-12 items-center gap-2 rounded-xs bg-champagne px-5 font-medium text-espresso transition-colors hover:bg-ivory">
+        <Link href="/jewellery" className="cursor-default inline-flex h-12 items-center gap-2 rounded-xs bg-champagne px-5 font-medium text-espresso transition-colors hover:bg-ivory">
           Explore jewellery <ArrowRight className="size-4" />
         </Link>
-        <Link href="/collections" className="inline-flex h-12 items-center rounded-xs border border-current/35 px-5 font-medium transition-colors hover:border-current">
+        <Link href="/collections" className="cursor-default inline-flex h-12 items-center rounded-xs border border-current/35 px-5 font-medium transition-colors hover:border-current">
           Discover collections
         </Link>
       </div>
@@ -385,10 +385,10 @@ function SavingsText({ data, coins, spent, still }: { data: ExhibitionData; coin
         Illustration at today&apos;s simulated rate. Each month buys at that day&apos;s rate, so grams will differ. A plan is an advance towards jewellery, not a deposit, and promises no return.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Link href="/schemes" className="inline-flex h-11 items-center gap-2 rounded-xs bg-champagne px-5 font-medium text-espresso transition-colors hover:bg-ivory">
+        <Link href="/schemes" className="cursor-default inline-flex h-11 items-center gap-2 rounded-xs bg-champagne px-5 font-medium text-espresso transition-colors hover:bg-ivory">
           Explore savings plans <ArrowRight className="size-4" />
         </Link>
-        <Link href={`/schemes/join/${pl.id}?amount=${pl.instalment / 100}&tenure=${pl.months}`} className="inline-flex h-11 items-center rounded-xs border border-ivory/30 px-5 font-medium transition-colors hover:border-ivory">
+        <Link href={`/schemes/join/${pl.id}?amount=${pl.instalment / 100}&tenure=${pl.months}`} className="cursor-default inline-flex h-11 items-center rounded-xs border border-ivory/30 px-5 font-medium transition-colors hover:border-ivory">
           Join {pl.name}
         </Link>
       </div>

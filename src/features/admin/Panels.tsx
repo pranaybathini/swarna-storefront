@@ -223,7 +223,7 @@ export function Rates() {
           <TextInput label="Silver 999, ₹/g" inputMode="decimal" value={form.silver} onChange={(e) => setV({ ...form, silver: e.target.value })} />
           <TextInput label="Platinum 950, ₹/g" inputMode="decimal" value={form.platinum} onChange={(e) => setV({ ...form, platinum: e.target.value })} />
           {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
-          <button className="btn btn-primary w-full">Publish board</button>
+          <button type="submit" className="btn btn-primary w-full">Publish board</button>
           <p className="text-xs text-muted">Held quotes keep their price. A figure more than 10% from the market is refused as a likely typo.</p>
         </form>
       </div>
@@ -334,7 +334,7 @@ export function Plans() {
                 </div>
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p.active} /> Open to new members</label>
                 <div className="flex gap-2">
-                  <button className="btn btn-primary">Save</button>
+                  <button type="submit" className="btn btn-primary">Save</button>
                   <button type="button" className="btn btn-secondary" onClick={() => setEditing(undefined)}>Cancel</button>
                 </div>
               </form>
@@ -432,7 +432,7 @@ export function Settings() {
             </SelectInput>
             <p className="num text-sm text-muted">GSTIN {s.gstin} · {s.city}, {STATES[s.state]} · PAN required from {formatINR(s.panThreshold)}</p>
           </fieldset>
-          {owner ? <button className="btn btn-primary">Save</button> : <p className="text-sm text-muted">Only the owner can change store settings.</p>}
+          {owner ? <button type="submit" className="btn btn-primary">Save</button> : <p className="text-sm text-muted">Only the owner can change store settings.</p>}
         </form>
 
         <section className="space-y-4 rounded-xs border border-dashed border-accent p-6">

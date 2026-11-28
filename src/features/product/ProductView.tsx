@@ -163,7 +163,7 @@ export function ProductView({
             <p className="mt-2 hidden text-body-l text-muted sm:block">{product.tagline}</p>
             <p className="num mt-4 sm:mt-6 text-[2.25rem] font-medium leading-none tracking-[-0.02em]">{price}</p>
             {rateLine}
-            <a href="#inspect" className="mt-5 inline-flex h-10 items-center gap-2 rounded-full border border-hairline-strong px-4 text-sm transition-colors hover:border-ink">
+            <a href="#inspect" className="cursor-default mt-5 inline-flex h-10 items-center gap-2 rounded-full border border-hairline-strong px-4 text-sm transition-colors hover:border-ink">
               <Rotate3d className="size-4" strokeWidth={1.5} /> Rotate, zoom &amp; explore its parts
             </a>
           </>

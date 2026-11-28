@@ -449,4 +449,6 @@
 }
 
 /* Controls keep the default arrow: a button needs no pointing hand. Draggable 3D stages use grab. */
-button, [role="button"], [role="tab"], [role="radio"], summary, label, select, .btn { cursor: default; }
+button, [role="button"], [role="tab"], [role="radio"], [role="option"], [role="switch"], [role="menuitem"],
+summary, label, select, .btn, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="submit"], input[type="button"],
+input[type="file"]::file-selector-button { cursor: default; }

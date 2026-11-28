@@ -54,7 +54,7 @@ export function KycForm({ user, onSaved, submitLabel = "Save details" }: { user:
         <TextInput label="Relationship to you" placeholder="Spouse, daughter…" value={d.nominee.relation} onChange={(e) => setD({ ...d, nominee: { ...d.nominee, relation: e.target.value } })} required />
       </fieldset>
       {error ? <Notice tone="error">{error}</Notice> : null}
-      <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : submitLabel}</button>
+      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : submitLabel}</button>
     </form>
   );
 }

@@ -43,7 +43,7 @@ export function Newsletter() {
           aria-describedby={state ? `${id}-s` : undefined}
           className="h-12 min-w-0 flex-1 rounded-xs border border-ivory/25 bg-transparent px-4 text-ivory placeholder:text-ivory/40 focus:border-champagne focus:outline-none aria-[invalid=true]:border-[#e08a7f]"
         />
-        <button className="h-12 rounded-xs bg-champagne px-6 font-medium text-kajal transition-colors hover:bg-ivory">Subscribe</button>
+        <button type="submit" className="h-12 rounded-xs bg-champagne px-6 font-medium text-kajal transition-colors hover:bg-ivory">Subscribe</button>
       </div>
       <label className="mt-3 flex items-start gap-2.5 text-sm text-ivory/75">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-4 accent-[#d9bd7e]" />

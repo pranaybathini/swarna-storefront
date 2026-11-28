@@ -120,7 +120,7 @@ function Flow({ reason }: { reason?: string | undefined }) {
             required
             autoFocus
           />
-          <button className="btn btn-primary mt-4 w-full" disabled={busy || phone.length !== 10}>
+          <button type="submit" className="btn btn-primary mt-4 w-full" disabled={busy || phone.length !== 10}>
             {busy ? "Sending…" : "Send code"}
           </button>
           <p className="mt-3 text-xs text-muted">We use your number to sign you in and to send order and scheme updates. Never for marketing unless you say so.</p>
@@ -155,7 +155,7 @@ function Flow({ reason }: { reason?: string | undefined }) {
             required
             autoFocus
           />
-          <button className="btn btn-primary mt-4 w-full" disabled={busy || code.length !== 6}>
+          <button type="submit" className="btn btn-primary mt-4 w-full" disabled={busy || code.length !== 6}>
             {busy ? "Checking…" : "Sign in"}
           </button>
           <div className="mt-3 flex justify-between text-sm">

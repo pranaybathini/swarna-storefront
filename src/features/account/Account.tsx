@@ -143,7 +143,7 @@ export function Account() {
           >
             <AddressForm value={addr} onChange={setAddr} idPrefix="acct" />
             <div className="mt-4 flex gap-3">
-              <button className="btn btn-primary" disabled={!addressComplete(addr)}>Save address</button>
+              <button type="submit" className="btn btn-primary" disabled={!addressComplete(addr)}>Save address</button>
               <button type="button" className="btn btn-secondary" onClick={() => setAddr(null)}>Cancel</button>
             </div>
           </form>
