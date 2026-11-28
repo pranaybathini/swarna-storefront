@@ -59,7 +59,8 @@ function Spin({ children, speed, still, turnRef }: { children: ReactNode; speed:
   useFrame((_, dt) => {
     if (!g.current || still) return;
     auto.current += dt * speed;
-    g.current.rotation.y = auto.current + (turnRef ? stepTurn(turnRef.current) : 0);
+    const [yaw, pitch] = turnRef ? stepTurn(turnRef.current) : [0, 0];
+    g.current.rotation.set(pitch, auto.current + yaw, 0);
   });
   return <group ref={g}>{children}</group>;
 }
@@ -126,7 +127,7 @@ export function Stage({ children, spin = 0.35, interactive = true, turnRef, shad
           {shadow ? <ContactShadows position={[0, -1.3, 0]} opacity={0.32} scale={6} blur={2.6} far={2.2} resolution={512} color="#1a1612" /> : null}
         </Suspense>
         {interactive ? (
-          <OrbitControls enablePan={false} enableZoom minDistance={2.6} maxDistance={7} minPolarAngle={Math.PI * 0.18} maxPolarAngle={Math.PI * 0.62} enableDamping dampingFactor={0.08} />
+          <OrbitControls enablePan={false} enableZoom minDistance={2.6} maxDistance={7} minPolarAngle={0} maxPolarAngle={Math.PI} enableDamping dampingFactor={0.08} />
         ) : null}
       </Canvas>
     </div>

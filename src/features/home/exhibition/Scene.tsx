@@ -89,7 +89,7 @@ class Clock {
 }
 
 /** Visitor-driven turn, added on top of the scroll-driven spin: drag the stage to rotate every piece. */
-const drag = { yaw: 0, vel: 0, down: false, x: 0 };
+const drag = { yaw: 0, pitch: 0, vel: 0, velPitch: 0, down: false, x: 0, y: 0 };
 
 function Director({ chapter, clock, reduced }: { chapter: MotionValue<number>; clock: Clock; reduced: boolean }) {
   const { camera, size } = useThree();
@@ -101,8 +101,9 @@ function Director({ chapter, clock, reduced }: { chapter: MotionValue<number>; c
     const k = clock;
     if (!drag.down) {
       drag.yaw += drag.vel;
-      drag.vel *= 0.93;
-      if (Math.abs(drag.vel) < 0.0002) drag.vel = 0;
+      drag.pitch += drag.velPitch;
+      drag.vel = Math.abs(drag.vel) < 0.0002 ? 0 : drag.vel * 0.93;
+      drag.velPitch = Math.abs(drag.velPitch) < 0.0002 ? 0 : drag.velPitch * 0.93;
     }
     k.advance(chapter.get(), dt, reduced);
     const [i, t] = blend(k.c);
@@ -140,7 +141,7 @@ function Placed({ pose, clock, spin = 1, children, sway = 0, gain }: { pose: Pos
     o.scale.setScalar(Math.max(0.0001, s));
     o.visible = s > 0.002;
     // Turned by the scroll, not by a timer: stop scrolling and the piece stops too.
-    o.rotation.set(tilt[0]!, spin * k.c + drag.yaw + Math.sin(st.clock.elapsedTime * 0.35) * sway, tilt[1]!);
+    o.rotation.set(tilt[0]! + drag.pitch, spin * k.c + drag.yaw + Math.sin(st.clock.elapsedTime * 0.35) * sway, tilt[1]!);
   });
   return <group ref={g}>{children}</group>;
 }
@@ -317,14 +318,20 @@ export default function Scene({
       onPointerDown={(e) => {
         drag.down = true;
         drag.x = e.clientX;
+        drag.y = e.clientY;
         drag.vel = 0;
+        drag.velPitch = 0;
       }}
       onPointerMove={(e) => {
         if (!drag.down) return;
         const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
         drag.x = e.clientX;
+        drag.y = e.clientY;
         drag.yaw += dx * 0.012;
         drag.vel = dx * 0.012;
+        drag.pitch += dy * 0.012;
+        drag.velPitch = dy * 0.012;
       }}
       onPointerUp={() => void (drag.down = false)}
       onPointerCancel={() => void (drag.down = false)}
