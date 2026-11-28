@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Swarna design tokens — the single source of truth (docs/05-brand-guidelines.md §11).
+ * Swarna design tokens — the single source of truth (docs/brand-guidelines.md §11).
  * Contrast pairings are verified in tests/brand/contrast.test.ts.
  */
 :root {

@@ -75,7 +75,7 @@ Each rule has an ID so that PRs, tests and audits can reference it (for example 
 | **OJS-D1** | PAN and other identifiers **MUST** be masked in UI (`ABCDE****F`) and encrypted at rest.                         |
 | **OJS-D2** | Users **MUST** be able to export and delete their data. Marketing consent is opt-in and separate from the terms. |
 
-> Conformance: a page meets OJS if every rule that applies to it passes. We publish an OJS checklist in `docs/ojs-checklist.md` (M6) and tag the e2e tests that verify each rule.
+> Conformance: a page meets OJS if every rule that applies to it passes. Each rule has an ID (OJS-xx) so reviews can cite it, and tag the e2e tests that verify each rule.
 
 ---
 
@@ -354,6 +354,5 @@ Brand rules for the components that carry the brand. Engineering specs live with
 ## 11. Governance
 
 - **Tokens are code:** `src/ui/tokens.css` (CSS custom properties) is the single source. The Tailwind theme reads from it.
-- `/brand` route (M1): a living brand book rendered from the real tokens and components, so it can never drift out of date.
 - Changes to this document go through PRs with a `brand` label. Breaking changes (logo, palette) need an ADR.
 - Versioning: Brand vX.Y and OJS vX.Y are versioned independently. OJS changes are announced in the changelog.

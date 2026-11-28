@@ -31,7 +31,7 @@ const offer: Adjustment = {
   amount: rupees(1173),
 };
 
-describe("quote — the worked example in docs/03-architecture.md §5", () => {
+describe("quote — the worked example in docs/architecture.md §5", () => {
   const b = quote({ ...ring, adjustments: [offer] });
 
   it("computes each component", () => {

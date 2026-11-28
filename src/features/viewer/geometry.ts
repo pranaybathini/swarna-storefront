@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 /**
  * Procedural geometry for jewellery. Everything is generated from a few parameters, so every
- * design in the catalogue is a recipe rather than an asset (PRODUCT.md: no photography).
+ * design in the catalogue is a recipe rather than an asset (no photography needed).
  */
 
 const cache = new Map<string, THREE.BufferGeometry>();

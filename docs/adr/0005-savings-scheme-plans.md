@@ -53,4 +53,4 @@ open balances valued at the current board rate (weight/flexi) or at paid ₹ (va
 - Weight plans move rate risk to the store, which the liability report must show (mg owed × today's rate).
 - Flexi plans leave rate risk with the customer. The UI must say so plainly before enrolment.
 - Enrolment needs KYC (ADR-0006), because scheme money is a customer advance tied to a person.
-- A demo "time travel" clock (PRD J3) is needed to show maturity without waiting 9–11 months.
+- A demo "time travel" clock is needed to show maturity without waiting 9–11 months.

@@ -4,7 +4,7 @@
 
 ## Context
 
-Sources disagree on GST for making charges. One reading taxes them at 3% as part of a composite supply of ready-made jewellery. The other taxes them at 5% when they are itemised as job work. Retailers' practice varies (see [research §4.1](../01-research.md#41-gst)).
+Sources disagree on GST for making charges. One reading taxes them at 3% as part of a composite supply of ready-made jewellery. The other taxes them at 5% when they are itemised as job work. Retailers' practice varies.
 
 ## Decision
 

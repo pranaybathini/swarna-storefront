@@ -14,7 +14,7 @@ both. The showcase also has to run fully in the browser on Vercel, with no serve
 - **One customer identity** covers the shop and schemes. Sign-in is by mobile + OTP, which is
   what Indian buyers expect. The OTP sits behind a `Notifier` port: in the demo, the code is
   shown on screen. In MySQL mode it's logged by the server, and a real SMS provider is a
-  swap-in adapter (covered in the blog, not shipped).
+  swap-in adapter (not shipped).
 - **Guest side:** browse, the rate charts, the scheme calculator, and guest checkout (contact
   - address only). A guest cart merges into the account on sign-in.
 - **Roles:** `customer`, `staff`, `owner`. Admin lives at `/admin` and has two areas, _Shop_

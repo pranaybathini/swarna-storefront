@@ -86,7 +86,7 @@ One codebase, two data modes, chosen by `NEXT_PUBLIC_DATA_MODE`:
 | `browser` | None. Procedures run in the visitor's browser against IndexedDB. | Free static-style demo (Vercel) |
 | `mysql`   | Next.js server + MySQL 8 behind an RPC endpoint                  | Local full stack, self-hosting  |
 
-The domain core (`src/core`) is framework-free and talks to the world through ports (repositories, market feed, payments, notifications). Both modes implement the same ports, and a shared contract suite keeps them honest. Read the [architecture](docs/03-architecture.md) and the [decision records](docs/adr/).
+The domain core (`src/core`) is framework-free and talks to the world through ports (repositories, market feed, payments, notifications). Both modes implement the same ports, and a shared contract suite keeps them honest. Read the [architecture](docs/architecture.md) and the [decision records](docs/adr/).
 
 Key rules: money is integer paise and weights are integer milligrams ([ADR-0002](docs/adr/0002-money-and-weight-as-integers.md)); quotes carry an expiry ([ADR-0003](docs/adr/0003-price-quotes-with-expiry.md)); GST is configurable policy, not hard-coded ([ADR-0004](docs/adr/0004-configurable-gst-policy.md)).
 
@@ -127,7 +127,7 @@ Found a vulnerability? Please report it privately, see [SECURITY.md](SECURITY.md
 
 ## Project docs
 
-[Research](docs/01-research.md) · [PRD](docs/02-prd.md) · [Architecture](docs/03-architecture.md) · [Engineering practices](docs/04-engineering-practices.md) · [Brand guidelines and the Open Jewellery Standard](docs/05-brand-guidelines.md) · [Build plan](docs/06-build-plan.md) · [Contributing](CONTRIBUTING.md) · [Photo licences](CREDITS.md)
+[Architecture](docs/architecture.md) · [Decision records](docs/adr/) · [Brand guidelines and the Open Jewellery Standard](docs/brand-guidelines.md) · [Contributing](CONTRIBUTING.md) · [Photo licences](CREDITS.md)
 
 ## License
 
