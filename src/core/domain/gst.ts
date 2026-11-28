@@ -13,8 +13,6 @@ export const STATES = {
   "37": "Andhra Pradesh", "38": "Ladakh",
 } as const;
 export type StateCode = keyof typeof STATES;
-export const isStateCode = (s: string): s is StateCode => s in STATES;
-
 /** ADR-0004. Rates live in settings, not code paths. */
 export interface GstSettings {
   policy: "composite" | "itemised";

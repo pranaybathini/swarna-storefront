@@ -23,8 +23,3 @@ export class DomainException extends Error {
   }
 }
 
-/** Unwrap at boundaries where an error must become a thrown exception (e.g. inside React Query). */
-export function unwrap<T>(r: Result<T>): T {
-  if (r.ok) return r.value;
-  throw new DomainException(r.error);
-}

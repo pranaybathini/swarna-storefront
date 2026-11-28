@@ -8,8 +8,6 @@ import type { StateCode } from "./gst";
 export type Role = "customer" | "staff" | "manager" | "owner";
 export type StaffRole = Exclude<Role, "customer">;
 
-export const ROLE_LABEL: Record<Role, string> = { customer: "Customer", staff: "Sales staff", manager: "Store manager", owner: "Admin" };
-
 /** Everything a staff member can do, granted by role. Use cases check these, never the UI alone. */
 export type Permission =
   | "orders.view"
@@ -102,8 +100,6 @@ export const PIN_RE = /^[1-9]\d{5}$/;
 
 export const OTP = { length: 6, ttlMs: 5 * 60_000, resendAfterMs: 30_000, maxAttempts: 5 } as const;
 export const SESSION_TTL_MS = 30 * 86_400_000;
-
-export const isStaff = (a: Actor | null): a is Actor => !!a && a.role !== "customer";
 
 /** PII as staff see it (owners see it in full, and every reveal is audited). */
 export const maskPhone = (p: string) => (p.length === 10 ? `${p.slice(0, 2)}${"•".repeat(5)}${p.slice(7)}` : "••••••••••");

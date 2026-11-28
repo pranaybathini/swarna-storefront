@@ -2,7 +2,6 @@
  * Building a per-call context from long-lived parts. Shared by both transports, so the rules
  * for who the caller is and what time it is are identical in the browser and on the server.
  */
-import { istDate } from "../domain/rates";
 import type { Clock, Ctx, MarketFeed, Notifier, PaymentGateway, Repos, SessionSink } from "../ports";
 import { resolveActor } from "../use-cases/auth";
 
@@ -36,4 +35,3 @@ export async function contextFor(rt: Runtime, token: string | null | undefined, 
   };
 }
 
-export const todayIn = (ctx: Pick<Ctx, "clock">) => istDate(ctx.clock.now());

@@ -68,25 +68,6 @@ export function pearGeometry() {
   });
 }
 
-/** A shallow brass-like dish: the balance pan on the home page. */
-export function panGeometry() {
-  return memo("pan", () => {
-    const pts: THREE.Vector2[] = [];
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24;
-      pts.push(new THREE.Vector2(t * 1.9, 0.18 * t ** 2.2));
-    }
-    pts.push(new THREE.Vector2(1.96, 0.2), new THREE.Vector2(1.98, 0.17));
-    for (let i = 24; i >= 0; i--) {
-      const t = i / 24;
-      pts.push(new THREE.Vector2(t * 1.86, 0.18 * t ** 2.2 - 0.04));
-    }
-    const g = new THREE.LatheGeometry(pts, 96);
-    g.computeVertexNormals();
-    return g;
-  });
-}
-
 /** Bell for jhumkas: an open dome. */
 export function bellGeometry() {
   return memo("bell", () => {

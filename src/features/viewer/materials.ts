@@ -116,6 +116,3 @@ export function beadMaterial(hex = "#0d0c0b") {
   );
 }
 
-export function enamelMaterial(hex: string) {
-  return memo(`e:${hex}`, () => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.2, clearcoat: 1, envMapIntensity: 1 }));
-}

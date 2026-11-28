@@ -7,18 +7,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { ProcOutput } from "@/core/api/procedures";
-import { formatGrams, formatINR, formatRate } from "@/core/domain/format";
-import { PURITIES, type Purity } from "@/core/domain/metal";
-import type { Breakup } from "@/core/domain/pricing";
-import type { SchemePlan } from "@/core/domain/scheme";
-import type { Milligrams, Paise } from "@/core/domain/units";
+import { formatGrams, formatINR } from "@/core/domain/format";
+import { PURITIES } from "@/core/domain/metal";
 import type { ProductCard as Card } from "@/core/use-cases/catalog";
 import { ProductCard } from "@/features/catalog/ProductCard";
-import { sourceLabel, timeIST } from "@/features/rates/labels";
 import { cn } from "@/lib/cn";
-import { Delta } from "@/ui/Delta";
-import { SavingsCalc } from "./SavingsCalc";
 
 const R = (id: string, view?: "side" | "macro") => `/renders/${id}${view ? `-${view}` : ""}.webp`;
 const W = "mx-auto max-w-[1320px] px-4 sm:px-6";
@@ -40,61 +33,7 @@ function Head({ id, title, lede, link, dark }: { id: string; title: ReactNode; l
 }
 
 /** A render placed in a still life. `l/t/w` are % of the stage; `z` stacks; `r` rotates. */
-function Piece({ id, view, l, t, w, z = 1, r = 0, alt, priority }: { id: string; view?: "side" | "macro"; l: number; t: number; w: number; z?: number; r?: number; alt: string; priority?: boolean }) {
-  return (
-    <div className="absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, zIndex: z, rotate: `${r}deg` }}>
-      <div className="relative aspect-square drop-shadow-[0_18px_22px_rgb(0_0_0/0.45)]">
-        <Image src={R(id, view)} alt={alt} fill sizes={`${Math.round(w * 0.9)}vw`} priority={priority ?? false} className="object-contain" />
-      </div>
-    </div>
-  );
-}
-
 // ── A. Campaign hero ──────────────────────────────────────────────────────────
-
-export function Hero({ rates, designs }: { rates: ProcOutput<"rates.current"> | undefined; designs: number }) {
-  const g22 = rates?.current.board["22K"];
-  return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden bg-espresso text-ivory">
-      {/* Light pool: the stage is lit from upper right, like a counter under a lamp. */}
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_70%_at_72%_42%,rgb(217_189_126/0.20),transparent_70%)]" />
-      <div className={cn(W, "relative grid min-h-[min(46rem,calc(100dvh-8rem))] items-center gap-6 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-0")}>
-        <div className="relative z-10 max-w-[34rem] py-4 lg:py-20">
-          <h1 id="hero-title" className="font-display text-[clamp(2.75rem,1.7rem+3.6vw,4.75rem)] leading-[1] tracking-[-0.015em]">
-            Gold for every <em className="whitespace-nowrap text-champagne italic">chapter.</em>
-          </h1>
-          <p className="mt-6 max-w-[30rem] text-body-l text-ivory/75">
-            Kundan for the wedding, hoops for the Monday after. {designs} designs in gold, silver and platinum, each priced live from today&apos;s rate, with every rupee shown.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/jewellery" className="btn bg-champagne text-kajal hover:bg-ivory">
-              Explore jewellery <ArrowRight className="size-4" />
-            </Link>
-            <Link href="/collections" className="btn border border-ivory/30 text-ivory hover:border-ivory">
-              Discover collections
-            </Link>
-          </div>
-          {g22 && rates ? (
-            <Link href="/rates" className="mt-10 inline-flex items-baseline gap-2 text-sm text-ivory/70 hover:text-ivory">
-              <span className="relative top-[-1px] inline-block size-1.5 rounded-full bg-champagne" aria-hidden />
-              <span>
-                22K today <span className="num font-medium text-ivory">{formatRate(g22)}</span> · {timeIST(rates.current.at)} IST · {sourceLabel(rates.current.source)}
-              </span>
-            </Link>
-          ) : null}
-        </div>
-        <div className="relative -mx-4 aspect-[5/4] sm:mx-0 lg:aspect-auto lg:h-full lg:min-h-[40rem]" role="img" aria-label="A still life of Swarna pieces: a kundan choker, temple jhumkas, a carved kada, a halo diamond ring and an emerald pendant.">
-          <Piece id="utsav-kundan-choker" l={12} t={2} w={70} z={2} alt="" priority />
-          <Piece id="panna-teardrop-pendant" l={70} t={6} w={28} z={1} r={3} alt="" />
-          <Piece id="utsav-temple-jhumkas" view="side" l={0} t={42} w={32} z={3} r={-6} alt="" />
-          <Piece id="taara-halo-ring" view="side" l={31} t={52} w={30} z={4} alt="" />
-          <Piece id="utsav-carved-kada" view="side" l={58} t={48} w={38} z={3} r={8} alt="" />
-          <p className="absolute right-4 bottom-4 text-[0.6875rem] text-ivory/45 sm:right-0">Rendered in 3D from each piece&apos;s own specification.</p>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // ── B. Shop by category ──────────────────────────────────────────────────────
 
@@ -343,167 +282,7 @@ export function Campaigns({ everyday, bridal, festive, contemporary, diamond }: 
   );
 }
 
-// ── F. Pricing transparency ──────────────────────────────────────────────────
 
-const RATE_ROWS: Purity[] = ["24K", "22K", "18K", "S999", "PT950"];
-
-export function Pricing({ rates, sample }: { rates: ProcOutput<"rates.current"> | undefined; sample?: { name: string; slug: string; netWeight: Milligrams; purity: Purity; makingLabel: string; stoneLabel?: string; breakup: Breakup } | undefined }) {
-  const b = sample?.breakup;
-  const line = (k: ReactNode, v: Paise, sub?: ReactNode, strong?: boolean) => (
-    <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-3", strong && "border-t border-ivory/25 pt-4 text-lg font-medium")}>
-      <dt>
-        {k}
-        {sub ? <span className="block text-sm text-ivory/60">{sub}</span> : null}
-      </dt>
-      <dd className="num text-right">{formatINR(v)}</dd>
-    </div>
-  );
-  return (
-    <section id="pricing" aria-labelledby="price-title" className="scroll-mt-24 bg-kajal text-ivory">
-      <div className={cn(W, "py-20 lg:py-28")}>
-        <Head id="price-title" title="Every rupee, shown" lede="A gold price is weight times rate, plus work and tax. Most jewellers show you the total. We show the sum." link={["Today's rates and charts", "/rates"]} dark />
-        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div>
-            <h3 className="text-sm font-medium text-champagne">Today&apos;s board, per gram</h3>
-            {rates ? (
-              <>
-                <table className="num mt-4 w-full text-[0.9375rem]">
-                  <caption className="sr-only">Metal rates per gram, with the change since yesterday</caption>
-                  <tbody className="divide-y divide-ivory/12">
-                    {RATE_ROWS.map((p) => (
-                      <tr key={p}>
-                        <th scope="row" className="py-3 text-left font-normal text-ivory/75">{PURITIES[p].label}</th>
-                        <td className="py-3 text-right font-medium">{formatRate(rates.current.board[p])}</td>
-                        <td className="w-24 py-3 text-right"><Delta value={(rates.current.board[p] - rates.previous[p]) as Paise} className="text-sm text-ivory/70" /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="mt-3 text-sm text-ivory/55">Set {timeIST(rates.current.at)} IST · {sourceLabel(rates.current.source)}. Every price on the site moves with this board.</p>
-              </>
-            ) : null}
-          </div>
-          {b && sample ? (
-            <div className="rounded-xs border border-ivory/15 p-6 sm:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-h3">{sample.name}, worked out</h3>
-                <Link href={`/p/${sample.slug}`} className="text-sm text-champagne hover:underline">Open its live breakup</Link>
-              </div>
-              <dl className="mt-4 divide-y divide-ivory/12">
-                {line(`Gold, ${PURITIES[sample.purity].label}`, b.taxable.metal, <span className="num">{formatGrams(sample.netWeight)} net × {formatRate(b.rate)}</span>)}
-                {line("Making", b.taxable.making, sample.makingLabel)}
-                {b.taxable.stones ? line("Stones", b.taxable.stones, sample.stoneLabel) : null}
-                {b.taxable.other ? line("Hallmarking and certification", b.taxable.other) : null}
-                {line("GST", b.taxTotal, b.taxes.map((t) => `${t.kind} ${(t.rate / 100).toFixed(1)}%`).join(" + "))}
-                {line("You pay", b.total, undefined, true)}
-              </dl>
-              <p className="mt-4 text-sm text-ivory/55">Net weight is the metal alone: stones are weighed and priced separately, never at the gold rate.</p>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── G. Savings schemes (the savings register: paper, indigo, ledgers) ────────
-
-export function Savings({ plans }: { plans: SchemePlan[] }) {
-  const open = plans.filter((p) => p.active);
-  return (
-    <section data-surface="savings" aria-labelledby="save-title" className="bg-surface text-ink">
-      <div className={cn(W, "py-20 lg:py-28")}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div>
-            <h2 id="save-title" className="text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em]">
-              Pay a little each month.
-              <br />
-              <span className="text-accent">Buy when it&apos;s time.</span>
-            </h2>
-            <p className="mt-5 max-w-[42ch] text-body-l text-muted">A Swarna savings plan is an advance towards jewellery, paid monthly and kept in a passbook you can see. It is not a deposit, and it promises no return.</p>
-            <ol className="mt-10 space-y-6">
-              {[
-                ["Choose a plan and a monthly amount", "From ₹1,000 a month, for six to eleven months."],
-                ["Pay each month", "By UPI, card or net banking. Every payment lands in your passbook the same minute."],
-                ["Redeem for jewellery", "At maturity, spend the balance on any piece, with the plan's benefit applied at checkout."],
-              ].map(([t, d], i) => (
-                <li key={t} className="grid grid-cols-[2.25rem_1fr] gap-3">
-                  <span className="num grid size-8 place-items-center rounded-full border border-accent/40 text-sm font-medium text-accent">{i + 1}</span>
-                  <div>
-                    <p className="font-medium">{t}</p>
-                    <p className="text-sm text-muted">{d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-10 overflow-hidden rounded-[4px] border border-hairline bg-bg">
-              <table className="w-full text-sm">
-                <caption className="sr-only">Plans open to new members</caption>
-                <thead className="bg-[var(--ledger)] text-left text-muted">
-                  <tr><th scope="col" className="px-4 py-2 font-medium">Plan</th><th scope="col" className="px-4 py-2 font-medium">Months</th><th scope="col" className="px-4 py-2 font-medium">From</th><th scope="col" className="px-4 py-2 font-medium">Benefit</th></tr>
-                </thead>
-                <tbody className="divide-y divide-hairline">
-                  {open.map((p) => (
-                    <tr key={p.id}>
-                      <th scope="row" className="px-4 py-2.5 text-left font-medium">{p.name}</th>
-                      <td className="num px-4 py-2.5">{p.tenures.length > 1 ? `${p.tenures[0]}–${p.tenures.at(-1)}` : p.tenures[0]}</td>
-                      <td className="num px-4 py-2.5">{formatINR(p.minInstalment)}/mo</td>
-                      <td className="px-4 py-2.5 text-muted">{p.benefit.kind === "making-waiver" ? "No making charges" : p.benefit.kind === "bonus-instalment" ? `Month ${(p.tenures.at(-1) ?? 10) + 1} on the store` : p.benefit.kind === "bonus-percent" ? `${p.benefit.rate / 100}% added` : "Gold at maturity rate"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-xs text-muted">Plans, benefits and rates here are simulated demo terms, set by the store&apos;s admin.</p>
-          </div>
-          <div className="lg:pt-2">
-            {open.length ? <SavingsCalc plans={open} /> : null}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── H. Craftsmanship and trust ───────────────────────────────────────────────
-
-const TRUST: [string, string][] = [
-  ["Made by hand where it matters", "Casting for plain bands; days of hand-setting for kundan and temple work. The making charge on each piece tells you which."],
-  ["BIS hallmarked, every gold piece", "Purity, the assaying centre and a six-character HUID on every piece. Check it yourself in the BIS Care app."],
-  ["Weighed twice", "Gross and net weight are measured before listing and again before dispatch, and both are printed on the invoice."],
-  ["Priced in the open", "Rate, weight, making, stones and GST on every piece. A price held for 15 minutes, never changed silently."],
-  ["Looked after", "Insured delivery, fifteen-day returns, and an exchange table for old gold that is published, not negotiated."],
-];
-
-export function Trust() {
-  return (
-    <section aria-labelledby="trust-title" className={cn(W, "py-20 lg:py-28")}>
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-20">
-        <div className="relative min-h-[24rem] overflow-hidden bg-espresso lg:min-h-0">
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgb(217_189_126/0.2),transparent_75%)]" />
-          <Image src={R("utsav-carved-kada", "macro")} alt="Utsav carved kada, close up: hand-chased lotus motifs in 22K gold." fill sizes="(min-width:1024px) 50vw, 100vw" className="object-contain" />
-        </div>
-        <div>
-          <h2 id="trust-title" className="font-display text-display-l">Made carefully. Sold plainly.</h2>
-          <p className="mt-4 max-w-[44ch] text-body-l text-muted">The rules this store keeps are written down as the Open Jewellery Standard, for any jeweller to adopt.</p>
-          <dl className="mt-10 divide-y divide-hairline border-y border-hairline">
-            {TRUST.map(([t, d]) => (
-              <div key={t} className="grid gap-1 py-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
-                <dt className="font-medium">{t}</dt>
-                <dd className="text-muted">{d}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <Link href="/help/hallmarking" className="link">How hallmarking works</Link>
-            <Link href="/help/craftsmanship" className="link">On craftsmanship</Link>
-            <Link href="/help/returns" className="link">Returns and exchanges</Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // ── I. Testimonials (illustrative, and labelled so) ──────────────────────────
 

@@ -10,7 +10,7 @@
  *    their grams at today's rate.
  */
 import type { Product, Variant } from "../domain/catalog";
-import { STATES, type StateCode } from "../domain/gst";
+import type { StateCode } from "../domain/gst";
 import type { Address } from "../domain/identity";
 import { PURITIES } from "../domain/metal";
 import { financialYear, ORDER_FLOW, type Order, type OrderLine, type OrderStatus, type Payment } from "../domain/order";
@@ -18,7 +18,6 @@ import { quote, type Adjustment, type Breakup } from "../domain/pricing";
 import { istDate, type RateSnapshot } from "../domain/rates";
 import { DomainException, err, ok, type Result } from "../domain/result";
 import { drawDown, makingWaiver, passbook, type Enrolment } from "../domain/scheme";
-import type { StoreSettings } from "../domain/settings";
 import type { Milligrams, Paise, PaisePerGram } from "../domain/units";
 import { newId } from "../lib/crypto";
 import type { Ctx } from "../ports";
@@ -377,10 +376,5 @@ async function restock(ctx: Ctx, o: Order) {
     if (!p) continue;
     await ctx.repos.catalog.saveProduct({ ...p, variants: p.variants.map((v) => (v.id === l.variantId && !v.madeToOrder ? { ...v, stock: v.stock + l.qty } : v)) });
   }
-}
-
-/** Sanity data for the invoice view. */
-export function supplyLabel(settings: StoreSettings, shipState: StateCode): string {
-  return shipState === settings.state ? `Intra-state supply (${STATES[shipState]})` : `Inter-state supply to ${STATES[shipState]}`;
 }
 
