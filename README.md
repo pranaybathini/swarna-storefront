@@ -2,6 +2,8 @@
 
 **An open-source Indian fine-jewellery store, built to show how a jeweller's website can price honestly.**
 
+[![CI](https://github.com/pranaybathini/swarna-storefront/actions/workflows/ci.yml/badge.svg)](https://github.com/pranaybathini/swarna-storefront/actions/workflows/ci.yml) [![CodeQL](https://github.com/pranaybathini/swarna-storefront/actions/workflows/codeql.yml/badge.svg)](https://github.com/pranaybathini/swarna-storefront/actions/workflows/codeql.yml) · **[Live demo →](https://swarna-storefront.vercel.app)**
+
 Swarna is a fictional store and a reference build. Every price is `weight × today's metal rate + making charges + stones + hallmarking + GST`, and the full breakup is always one click away. It runs with zero backend in your browser, or against MySQL.
 
 > Built by [Pranay Bathini](https://github.com/pranaybathini) as a showcase project. Swarna is not a real business: no real payments are taken, no real customer data is stored, and nothing here is tax or legal advice.
@@ -42,7 +44,7 @@ Use the **Demo store** control in the header to switch persona (shopper, staff, 
 Browser mode needs no database, so the Hobby plan is enough:
 
 1. Import the repo at [vercel.com/new](https://vercel.com/new). The Next.js preset is detected.
-2. Add one environment variable, `NEXT_PUBLIC_SITE_URL`, set to your deployed URL. Data mode defaults to `browser`.
+2. No environment variables are needed: data mode defaults to `browser`, and share cards use Vercel's production domain. Set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
 3. Deploy. Every visitor gets their own demo data in IndexedDB; nothing is shared between visitors.
 
 ### Full stack with MySQL
