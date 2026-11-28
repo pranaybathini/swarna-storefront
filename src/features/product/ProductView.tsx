@@ -106,7 +106,7 @@ export function ProductView({
   const price = quote ? <Rolling value={quote.breakup.total} format={(v) => formatINR(v as Paise)} /> : "—";
   const rateLine = quote ? (
     <p className="num mt-1 text-sm text-muted">
-      At {PURITIES[variant.purity].label} {formatINR(quote.breakup.rate as unknown as Paise)}/g · {timeIST(quote.breakup.rateAt)} IST · {sourceLabel(quote.breakup.rateSnapshotId.startsWith("sim") ? "simulated" : quote.breakup.rateSnapshotId.startsWith("live") ? "feed" : "board")}
+      At {PURITIES[variant.purity].label} {formatINR(quote.breakup.rate)}/g · {timeIST(quote.breakup.rateAt)} IST · {sourceLabel(quote.breakup.rateSnapshotId.startsWith("sim") ? "simulated" : quote.breakup.rateSnapshotId.startsWith("live") ? "feed" : "board")}
     </p>
   ) : null;
 

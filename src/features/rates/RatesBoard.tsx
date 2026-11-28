@@ -6,7 +6,7 @@ import type { ProcOutput } from "@/core/api/procedures";
 import { formatINR, formatRate } from "@/core/domain/format";
 import { PURITIES, PURITY_CODES, type Metal, type Purity } from "@/core/domain/metal";
 import type { Range } from "@/core/schemas";
-import type { Paise } from "@/core/domain/units";
+import { perGram, type Paise } from "@/core/domain/units";
 import { cn } from "@/lib/cn";
 import { useMounted } from "@/lib/use-mounted";
 import { Delta } from "@/ui/Delta";
@@ -62,8 +62,8 @@ export function RatesBoard({ initial }: { initial?: ProcOutput<"rates.current"> 
   const [range, setRange] = useState<Range>("1M");
   const { data: hist, isError } = useRpc("rates.history", { purity, range }, { refetchInterval: range === "1D" ? 60_000 : false, placeholderData: (p) => p });
 
-  const first = hist?.[0]?.value ?? 0;
-  const last = hist?.at(-1)?.value ?? 0;
+  const first = hist?.[0]?.value ?? perGram(0);
+  const last = hist?.at(-1)?.value ?? perGram(0);
   const change = last - first;
   const pct = first ? (change / first) * 100 : 0;
   const purities = PURITY_CODES.filter((p) => PURITIES[p].metal === metal);
@@ -132,7 +132,7 @@ export function RatesBoard({ initial }: { initial?: ProcOutput<"rates.current"> 
             <h2 id="history" className="font-display text-h3">{PURITIES[purity].label} per gram</h2>
             {hist && hist.length > 1 ? (
               <p className="mt-1 text-muted">
-                <span className="num text-ink">{formatINR(last as unknown as Paise)}</span>, <Delta value={change as Paise} /> <span className="num">({pct >= 0 ? "+" : "−"}{Math.abs(pct).toFixed(1)}%)</span> {RANGE_LABEL[range]}
+                <span className="num text-ink">{formatINR(last)}</span>, <Delta value={change as Paise} /> <span className="num">({pct >= 0 ? "+" : "−"}{Math.abs(pct).toFixed(1)}%)</span> {RANGE_LABEL[range]}
               </p>
             ) : null}
           </div>
@@ -145,7 +145,7 @@ export function RatesBoard({ initial }: { initial?: ProcOutput<"rates.current"> 
           {isError ? (
             <p className="py-16 text-muted">The rate history didn&apos;t load. Try again in a moment.</p>
           ) : hist ? (
-            <RateChart points={hist} metal={metal} intraday={range === "1D"} label={`${PURITIES[purity].label} rate per gram, ${RANGE_LABEL[range]}: from ${formatINR(first as unknown as Paise)} to ${formatINR(last as unknown as Paise)}.`} />
+            <RateChart points={hist} metal={metal} intraday={range === "1D"} label={`${PURITIES[purity].label} rate per gram, ${RANGE_LABEL[range]}: from ${formatINR(first)} to ${formatINR(last)}.`} />
           ) : (
             <div className="h-[clamp(260px,42vw,420px)] animate-pulse bg-surface" />
           )}

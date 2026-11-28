@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
 import { ArrowRight, Check, Gift } from "lucide-react";
 import { rpc, useRpc } from "@/api/hooks";
-import { formatGrams, formatINR } from "@/core/domain/format";
+import { formatGrams, formatINR, formatRate } from "@/core/domain/format";
 import type { LedgerEntry, MonthLine, Passbook as PB } from "@/core/domain/scheme";
 import type { Paise } from "@/core/domain/units";
 import type { SchemeView } from "@/core/use-cases/schemes";
@@ -144,7 +144,7 @@ function Book({ s }: { s: SchemeView }) {
         ) : (
           <Figure k="Balance" v={formatINR(pb.cash)} sub={e.terms.kind === "flexi" ? "Becomes gold on your maturity date" : "Held in rupees"} accent />
         )}
-        <Figure k="Worth today" v={formatINR(s.valueToday)} sub={`22K at ${formatINR(s.rate as unknown as Paise)}/g`} />
+        <Figure k="Worth today" v={formatINR(s.valueToday)} sub={`22K at ${formatINR(s.rate)}/g`} />
       </dl>
 
       {pb.mg > 0 ? <GoldGrowth s={s} /> : e.terms.kind === "value" && pb.cash > 0 ? <BalanceBuys s={s} /> : null}
@@ -257,7 +257,7 @@ function Entry({ x, gold }: { x: LedgerEntry; gold: boolean }) {
       <td className="py-2 pr-4 whitespace-nowrap text-muted">{fmt(x.at)}</td>
       <td className="py-2 pr-4 font-sans">{label}{x.kind === "redemption" && x.waiver ? <span className="block text-xs text-muted">Making waived: {formatINR(x.waiver)}</span> : null}</td>
       <td className="py-2 pr-4 text-right">{amount}</td>
-      {gold ? <td className="py-2 pr-4 text-right text-muted">{conv ? `${formatINR(conv.rate as unknown as Paise)}/g` : ""}</td> : null}
+      {gold ? <td className="py-2 pr-4 text-right text-muted">{conv?.rate ? formatRate(conv.rate) : ""}</td> : null}
       {gold ? <td className="py-2 text-right text-accent-text">{mg}</td> : null}
     </tr>
   );
@@ -281,7 +281,7 @@ function PayNext({ s }: { s: SchemeView }) {
       ) : (
         <TextInput className="mt-4" label="This month" type="number" inputMode="numeric" min={e.instalment / 100} step={500} value={amount} onChange={(x) => setAmount(Number(x.target.value))} hint={`From ${formatINR(e.instalment)}, in steps of ₹500.`} />
       )}
-      {e.terms.kind === "weight" ? <p className="mt-1 text-sm text-muted">Becomes 22K gold at today&apos;s rate, {formatINR(s.rate as unknown as Paise)}/g.</p> : null}
+      {e.terms.kind === "weight" ? <p className="mt-1 text-sm text-muted">Becomes 22K gold at today&apos;s rate, {formatINR(s.rate)}/g.</p> : null}
       <div className="mt-5"><PaymentPicker value={pay} onChange={setPay} /></div>
       {msg ? <Notice tone={msg.tone} className="mt-4">{msg.text}</Notice> : null}
       <button

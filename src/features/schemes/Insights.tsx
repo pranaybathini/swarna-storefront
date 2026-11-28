@@ -151,7 +151,7 @@ export function GoldGrowth({ s }: { s: SchemeView }) {
       <dl className="num mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xs bg-hairline sm:grid-cols-4">
         <Stat k="Gold accumulated" v={g(held)} accent />
         <Stat k="Average rate you paid" v={`${formatINR(avg as Paise)}/g`} />
-        <Stat k="Rate today" v={`${formatINR(s.rate as unknown as Paise)}/g`} />
+        <Stat k="Rate today" v={`${formatINR(s.rate)}/g`} />
         <Stat k="Worth today vs paid" v={`${diff >= 0 ? "+" : "−"}${formatINR(Math.abs(diff) as Paise)}`} tone={diff >= 0 ? "up" : "down"} />
       </dl>
 
@@ -209,7 +209,7 @@ export function GoldGrowth({ s }: { s: SchemeView }) {
               {near ? (
                 <>
                   <dt className="text-muted">Paid</dt><dd className="text-right">{formatINR(near.amount)}</dd>
-                  <dt className="text-muted">At</dt><dd className="text-right">{formatINR(near.rate as unknown as Paise)}/g</dd>
+                  <dt className="text-muted">At</dt><dd className="text-right">{formatINR(near.rate)}/g</dd>
                   <dt className="text-muted">Bought</dt><dd className="text-right text-accent-text">+ {g(near.mg)}</dd>
                 </>
               ) : priceAt ? (
@@ -228,7 +228,7 @@ export function GoldGrowth({ s }: { s: SchemeView }) {
           <tbody>
             {buys.map((b) => (
               <tr key={b.t} className="border-b border-hairline">
-                <td className="py-1.5">{fmtDay(b.t, true)}</td><td className="py-1.5 font-sans">{b.label}</td><td className="py-1.5 text-right">{formatINR(b.rate as unknown as Paise)}</td><td className="py-1.5 text-right">{g(b.mg)}</td><td className="py-1.5 text-right">{g(b.total)}</td>
+                <td className="py-1.5">{fmtDay(b.t, true)}</td><td className="py-1.5 font-sans">{b.label}</td><td className="py-1.5 text-right">{formatINR(b.rate)}</td><td className="py-1.5 text-right">{g(b.mg)}</td><td className="py-1.5 text-right">{g(b.total)}</td>
               </tr>
             ))}
           </tbody>
@@ -293,7 +293,7 @@ export function BalanceBuys({ s }: { s: SchemeView }) {
                 <li key={p} className={cn("grid grid-cols-[1fr_auto] items-baseline gap-4 py-3", p === s.enrolment.terms.purity && "font-medium")}>
                   <span>
                     {PURITIES[p].label}
-                    <span className="num ml-2 text-sm font-normal text-muted">{rate ? `${formatINR(rate as unknown as Paise)}/g` : "…"}</span>
+                    <span className="num ml-2 text-sm font-normal text-muted">{rate ? `${formatINR(rate)}/g` : "…"}</span>
                   </span>
                   <span className="num text-xl text-accent-text">{rate ? g(mg) : "—"}</span>
                 </li>

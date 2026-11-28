@@ -174,7 +174,7 @@ function Calculator({ plans }: { plans: SchemePlan[] }) {
                   <div className="bg-ink p-5">
                     <dt className="text-sm text-bg/70">Gold, at today&apos;s rate</dt>
                     <dd className="num mt-1 text-[1.75rem] font-medium leading-tight text-champagne">≈ {formatGrams(((x.mg ?? 0) + (x.bonusMg ?? 0)) as never)}</dd>
-                    <dd className="num text-xs text-bg/60">22K at {formatINR(x.rate as unknown as Paise)}/g</dd>
+                    <dd className="num text-xs text-bg/60">22K at {formatINR(x.rate)}/g</dd>
                   </div>
                 )}
               </dl>

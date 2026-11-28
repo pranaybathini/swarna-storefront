@@ -281,7 +281,7 @@ export function Checkout() {
                 {scheme?.credit ? (
                   <>
                     <Row k={`Paid from ${scheme.planName}`} v={`− ${formatINR(scheme.credit)}`} />
-                    {scheme.mg ? <p className="text-xs text-muted">{formatGrams(scheme.mg)} at {formatINR(scheme.rate! as unknown as Paise)}/g{scheme.cash ? `, plus ${formatINR(scheme.cash)} cash` : ""}</p> : null}
+                    {scheme.mg ? <p className="text-xs text-muted">{formatGrams(scheme.mg)} at {formatINR(scheme.rate!)}/g{scheme.cash ? `, plus ${formatINR(scheme.cash)} cash` : ""}</p> : null}
                     <div className="flex items-baseline justify-between pt-2 text-base font-medium">
                       <dt>To pay now</dt>
                       <dd>{formatINR(p.payable)}</dd>
