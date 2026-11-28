@@ -1,0 +1,33 @@
+# Local full stack. `npm run db:up` then `npm run db:migrate && npm run db:seed`.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: swarna-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: swarna
+      MYSQL_USER: swarna
+      MYSQL_PASSWORD: swarna
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306" # 3307 avoids clashing with a host MySQL
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  adminer:
+    image: adminer:5
+    container_name: swarna-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
