@@ -6,7 +6,7 @@
  * daily on two CDNs, needs no key and sends `Access-Control-Allow-Origin: *`, so the client can
  * call it directly. It gives rupees per troy ounce of XAU / XAG / XPT.
  *
- *   board rate (₹/g) = spot ₹/oz ÷ 31.1035 × fineness × (1 + import duty)
+ *   board rate (₹/g) = spot ₹/oz ÷ 31.1035 × fineness × (1 + import duty for that metal)
  *
  * GST is not in the board rate: it is added in the price breakup, as on any jeweller's bill.
  *
@@ -23,10 +23,14 @@ export const LIVE_SOURCES = [
   "https://latest.currency-api.pages.dev/v1/currencies/inr.json",
   "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.json",
 ];
-/** Basic customs duty + AIDC on gold and silver bars, as of the 2024 budget. */
-export const IMPORT_DUTY = 0.06;
+/**
+ * Import duty added to the international price, by metal. Gold: 10% basic customs duty + 5% AIDC
+ * (15% since 13 May 2026, Notifications 15/2026 and 16/2026-Customs; it was 6% from July 2024).
+ * Silver and platinum stay at the earlier 6%. Update these when the duty changes; a Budget can.
+ */
+export const IMPORT_DUTY: Record<Metal, number> = { gold: 0.15, silver: 0.06, platinum: 0.06 };
 const TROY_OUNCE_G = 31.1034768;
-const KEY = "swarna.live-rates.v1";
+const KEY = "swarna.live-rates.v2";
 const CODES: Record<Metal, string> = { gold: "xau", silver: "xag", platinum: "xpt" };
 
 export interface LiveRates {
@@ -55,7 +59,7 @@ export const liveRates = {
 /** Spot ₹/oz → board paise/g for the metal's reference purity. */
 export function boardFromSpot(metal: Metal, inrPerOz: number): PaisePerGram {
   const fineness = PURITIES[REFERENCE_PURITY[metal]].fineness / 1000;
-  return perGram(Math.round(((inrPerOz / TROY_OUNCE_G) * fineness * (1 + IMPORT_DUTY)) * 100));
+  return perGram(Math.round(((inrPerOz / TROY_OUNCE_G) * fineness * (1 + IMPORT_DUTY[metal])) * 100));
 }
 
 function parse(json: unknown, source: string): LiveRates | null {
