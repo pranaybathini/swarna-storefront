@@ -65,7 +65,13 @@ export interface CatalogPage {
 
 const NEW_DAYS = 45;
 
-function card(p: Product, v: Variant, rates: RateSnapshot, s: StoreSettings, now: Date): ProductCard {
+function card(
+  p: Product,
+  v: Variant,
+  rates: RateSnapshot,
+  s: StoreSettings,
+  now: Date,
+): ProductCard {
   const b = quote({ product: p, variant: v, rates, gst: s.gst, supply: { storeState: s.state } });
   return {
     id: p.id,
@@ -94,7 +100,12 @@ function search(products: Product[], q: string, cats: Category[], cols: Collecti
   const colName = new Map(cols.map((c) => [c.id, c.name]));
   const ms = new MiniSearch({
     fields: ["name", "tagline", "story", "category", "collections", "stones", "purity", "craft"],
-    searchOptions: { prefix: true, fuzzy: 0.2, boost: { name: 3, category: 2 }, combineWith: "AND" },
+    searchOptions: {
+      prefix: true,
+      fuzzy: 0.2,
+      boost: { name: 3, category: 2 },
+      combineWith: "AND",
+    },
   });
   ms.addAll(
     products.map((p) => ({
@@ -106,7 +117,13 @@ function search(products: Product[], q: string, cats: Category[], cols: Collecti
       category: catName.get(p.categoryId) ?? "",
       collections: p.collectionIds.map((id) => colName.get(id) ?? "").join(" "),
       stones: [...new Set(p.variants.flatMap((v) => v.stones.map((s) => s.kind)))].join(" "),
-      purity: [...new Set(p.variants.map((v) => `${v.purity} ${PURITIES[v.purity].label} ${PURITIES[v.purity].metal}`))].join(" "),
+      purity: [
+        ...new Set(
+          p.variants.map(
+            (v) => `${v.purity} ${PURITIES[v.purity].label} ${PURITIES[v.purity].metal}`,
+          ),
+        ),
+      ].join(" "),
     })),
   );
   return new Set(ms.search(q).map((r) => String(r.id)));
@@ -115,7 +132,9 @@ function search(products: Product[], q: string, cats: Category[], cols: Collecti
 const count = <T extends string>(values: T[]): Facet<T>[] => {
   const m = new Map<T, number>();
   for (const v of values) m.set(v, (m.get(v) ?? 0) + 1);
-  return [...m.entries()].map(([value, c]) => ({ value, count: c })).sort((a, b) => b.count - a.count);
+  return [...m.entries()]
+    .map(([value, c]) => ({ value, count: c }))
+    .sort((a, b) => b.count - a.count);
 };
 
 export async function listProducts(ctx: Ctx, q: CatalogQuery): Promise<CatalogPage> {
@@ -182,13 +201,18 @@ export async function listProducts(ctx: Ctx, q: CatalogQuery): Promise<CatalogPa
     page: q.page,
     pageSize: q.pageSize,
     facets: {
-      category: count(cards.map((c) => cats.find((x) => x.id === c.categoryId)?.slug ?? c.categoryId)),
+      category: count(
+        cards.map((c) => cats.find((x) => x.id === c.categoryId)?.slug ?? c.categoryId),
+      ),
       metal: count(cards.map((c) => c.metal)),
       purity: count(scoped.flatMap((p) => [...new Set(p.variants.map((v) => v.purity))])),
       stone: count(cards.flatMap((c) => c.stoneKinds)),
       gender: count(scoped.map((p) => p.gender)),
       occasion: count(scoped.flatMap((p) => p.occasions)),
-      price: { min: (prices.length ? Math.min(...prices) : 0) as Paise, max: (prices.length ? Math.max(...prices) : 0) as Paise },
+      price: {
+        min: (prices.length ? Math.min(...prices) : 0) as Paise,
+        max: (prices.length ? Math.max(...prices) : 0) as Paise,
+      },
     },
     rates: { id: rates.current.id, at: rates.current.at },
   };

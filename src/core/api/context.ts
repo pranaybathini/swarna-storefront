@@ -2,7 +2,15 @@
  * Building a per-call context from long-lived parts. Shared by both transports, so the rules
  * for who the caller is and what time it is are identical in the browser and on the server.
  */
-import type { Clock, Ctx, MarketFeed, Notifier, PaymentGateway, Repos, SessionSink } from "../ports";
+import type {
+  Clock,
+  Ctx,
+  MarketFeed,
+  Notifier,
+  PaymentGateway,
+  Repos,
+  SessionSink,
+} from "../ports";
 import { resolveActor } from "../use-cases/auth";
 
 export interface Runtime {
@@ -20,7 +28,11 @@ async function storeClock(rt: Runtime): Promise<Clock> {
   return { now: () => new Date(Date.now() + days * 86_400_000) };
 }
 
-export async function contextFor(rt: Runtime, token: string | null | undefined, session?: SessionSink): Promise<Ctx> {
+export async function contextFor(
+  rt: Runtime,
+  token: string | null | undefined,
+  session?: SessionSink,
+): Promise<Ctx> {
   const [clock, who] = await Promise.all([storeClock(rt), resolveActor(rt, token)]);
   return {
     repos: rt.repos,
@@ -34,4 +46,3 @@ export async function contextFor(rt: Runtime, token: string | null | undefined, 
     ...(session ? { session } : {}),
   };
 }
-

@@ -33,12 +33,24 @@ const SORTS = [
 ] as const;
 const LIST_KEYS = ["metal", "purity", "stone", "gender", "occasion"] as const;
 type ListKey = (typeof LIST_KEYS)[number];
-const LABELS: Record<ListKey, string> = { metal: "Metal", purity: "Purity", stone: "Stone", gender: "For", occasion: "Occasion" };
-const pretty = (k: ListKey, v: string) => (k === "purity" ? PURITIES[v as Purity]?.label ?? v : k === "stone" ? stoneName(v as never) : v.charAt(0).toUpperCase() + v.slice(1));
+const LABELS: Record<ListKey, string> = {
+  metal: "Metal",
+  purity: "Purity",
+  stone: "Stone",
+  gender: "For",
+  occasion: "Occasion",
+};
+const pretty = (k: ListKey, v: string) =>
+  k === "purity"
+    ? (PURITIES[v as Purity]?.label ?? v)
+    : k === "stone"
+      ? stoneName(v as never)
+      : v.charAt(0).toUpperCase() + v.slice(1);
 
 function readQuery(sp: URLSearchParams, scope: ListingScope): CatalogQueryInput {
   const list = (k: string) => (sp.get(k) ? sp.get(k)!.split(",").filter(Boolean) : undefined);
-  const num = (k: string) => (sp.get(k) && /^\d+$/.test(sp.get(k)!) ? Number(sp.get(k)) : undefined);
+  const num = (k: string) =>
+    sp.get(k) && /^\d+$/.test(sp.get(k)!) ? Number(sp.get(k)) : undefined;
   const q: Record<string, unknown> = { ...scope };
   for (const k of LIST_KEYS) if (list(k)) q[k] = list(k);
   if (num("min") !== undefined) q.minPrice = num("min");
@@ -50,7 +62,11 @@ function readQuery(sp: URLSearchParams, scope: ListingScope): CatalogQueryInput 
   return q as CatalogQueryInput;
 }
 
-export type ListingScope = { category?: string; collection?: string; audience?: ("women" | "men" | "unisex" | "kids")[] };
+export type ListingScope = {
+  category?: string;
+  collection?: string;
+  audience?: ("women" | "men" | "unisex" | "kids")[];
+};
 
 export function Listing({
   scope,
@@ -92,15 +108,26 @@ export function Listing({
       if (cur.size) p.set(k, [...cur].join(","));
       else p.delete(k);
     });
-  const active = (k: ListKey, v: string) => (p => p.includes(v))((sp.get(k) ?? "").split(","));
-  const band = PRICE_BANDS.find((b) => String(b.min ?? "") === (sp.get("min") ?? "") && String(b.max ?? "") === (sp.get("max") ?? ""));
+  const active = (k: ListKey, v: string) => ((p) => p.includes(v))((sp.get(k) ?? "").split(","));
+  const band = PRICE_BANDS.find(
+    (b) =>
+      String(b.min ?? "") === (sp.get("min") ?? "") &&
+      String(b.max ?? "") === (sp.get("max") ?? ""),
+  );
 
   const chips: { label: string; clear: () => void }[] = [];
   for (const k of LIST_KEYS)
-    for (const v of (sp.get(k) ?? "").split(",").filter(Boolean)) chips.push({ label: pretty(k, v), clear: () => toggle(k, v) });
-  if (sp.get("min") || sp.get("max")) chips.push({ label: band?.label ?? "Price", clear: () => set((p) => (p.delete("min"), p.delete("max"))) });
-  if (sp.get("instock")) chips.push({ label: "In stock", clear: () => set((p) => p.delete("instock")) });
-  if (sp.get("q")) chips.push({ label: `“${sp.get("q")}”`, clear: () => set((p) => p.delete("q")) });
+    for (const v of (sp.get(k) ?? "").split(",").filter(Boolean))
+      chips.push({ label: pretty(k, v), clear: () => toggle(k, v) });
+  if (sp.get("min") || sp.get("max"))
+    chips.push({
+      label: band?.label ?? "Price",
+      clear: () => set((p) => (p.delete("min"), p.delete("max"))),
+    });
+  if (sp.get("instock"))
+    chips.push({ label: "In stock", clear: () => set((p) => p.delete("instock")) });
+  if (sp.get("q"))
+    chips.push({ label: `“${sp.get("q")}”`, clear: () => set((p) => p.delete("q")) });
 
   const filters = data ? (
     <div className="space-y-8">
@@ -115,7 +142,12 @@ export function Listing({
               {facet.map((f) => (
                 <li key={f.value}>
                   <label className="flex min-h-9 items-center gap-3 text-[0.9375rem]">
-                    <input type="checkbox" className="size-4" checked={active(k, f.value)} onChange={() => toggle(k, f.value)} />
+                    <input
+                      type="checkbox"
+                      className="size-4"
+                      checked={active(k, f.value)}
+                      onChange={() => toggle(k, f.value)}
+                    />
                     <span className="flex-1">{pretty(k, f.value)}</span>
                     <span className="num text-sm text-muted">{f.count}</span>
                   </label>
@@ -136,12 +168,14 @@ export function Listing({
                   name="price"
                   className="size-4"
                   checked={band === b}
-                  onChange={() => set((p) => {
-                    p.delete("min");
-                    p.delete("max");
-                    if (b.min) p.set("min", String(b.min));
-                    if (b.max) p.set("max", String(b.max));
-                  })}
+                  onChange={() =>
+                    set((p) => {
+                      p.delete("min");
+                      p.delete("max");
+                      if (b.min) p.set("min", String(b.min));
+                      if (b.max) p.set("max", String(b.max));
+                    })
+                  }
                 />
                 <span className="num">{b.label}</span>
               </label>
@@ -151,7 +185,14 @@ export function Listing({
         <p className="mt-2 text-xs text-muted">Prices move with today&apos;s rate.</p>
       </fieldset>
       <label className="flex min-h-9 items-center gap-3 text-[0.9375rem]">
-        <input type="checkbox" className="size-4" checked={sp.get("instock") === "1"} onChange={() => set((p) => (p.get("instock") ? p.delete("instock") : p.set("instock", "1")))} />
+        <input
+          type="checkbox"
+          className="size-4"
+          checked={sp.get("instock") === "1"}
+          onChange={() =>
+            set((p) => (p.get("instock") ? p.delete("instock") : p.set("instock", "1")))
+          }
+        />
         Ready to ship
       </label>
     </div>
@@ -161,24 +202,44 @@ export function Listing({
 
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside aria-label="Filters" className="hidden lg:block">{filters}</aside>
+      <aside aria-label="Filters" className="hidden lg:block">
+        {filters}
+      </aside>
       <div>
         <div className="flex flex-wrap items-center gap-3 border-b border-hairline pb-4">
           <button className="btn btn-secondary min-h-10 lg:hidden" onClick={() => setSheet(true)}>
-            <SlidersHorizontal className="size-4" /> Filters{chips.length ? ` (${chips.length})` : ""}
+            <SlidersHorizontal className="size-4" /> Filters
+            {chips.length ? ` (${chips.length})` : ""}
           </button>
           <p className="num text-muted" aria-live="polite">
             {data ? `${data.total} ${data.total === 1 ? "design" : "designs"}` : " "}
-            {data && data.total ? <span className="hidden sm:inline">, from {formatINR(Math.min(...(data.items.length ? data.items.map((i) => i.price) : [rupees(0)])) as never)}</span> : null}
+            {data && data.total ? (
+              <span className="hidden sm:inline">
+                , from{" "}
+                {formatINR(
+                  Math.min(
+                    ...(data.items.length ? data.items.map((i) => i.price) : [rupees(0)]),
+                  ) as never,
+                )}
+              </span>
+            ) : null}
           </p>
           <label className="ml-auto flex items-center gap-2 text-sm">
             <span className="text-muted">Sort</span>
             <select
               value={sp.get("sort") ?? "popular"}
-              onChange={(e) => set((p) => (e.target.value === "popular" ? p.delete("sort") : p.set("sort", e.target.value)))}
+              onChange={(e) =>
+                set((p) =>
+                  e.target.value === "popular" ? p.delete("sort") : p.set("sort", e.target.value),
+                )
+              }
               className="h-10 rounded-xs border border-hairline-strong bg-bg px-2"
             >
-              {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {SORTS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
             </select>
           </label>
         </div>
@@ -186,22 +247,43 @@ export function Listing({
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
             {chips.map((c) => (
               <li key={c.label}>
-                <button onClick={c.clear} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline-strong px-3 text-sm hover:border-ink" aria-label={`Remove filter ${c.label}`}>
+                <button
+                  onClick={c.clear}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline-strong px-3 text-sm hover:border-ink"
+                  aria-label={`Remove filter ${c.label}`}
+                >
                   {c.label} <X className="size-3.5" />
                 </button>
               </li>
             ))}
             <li>
-              <button onClick={() => router.replace(sp.get("q") ? `${pathname}?q=${encodeURIComponent(sp.get("q")!)}` : pathname, { scroll: false })} className="h-8 px-2 text-sm underline">Clear all</button>
+              <button
+                onClick={() =>
+                  router.replace(
+                    sp.get("q") ? `${pathname}?q=${encodeURIComponent(sp.get("q")!)}` : pathname,
+                    { scroll: false },
+                  )
+                }
+                className="h-8 px-2 text-sm underline"
+              >
+                Clear all
+              </button>
             </li>
           </ul>
         ) : null}
 
         {isError ? (
-          <p className="py-16 text-muted">We couldn&apos;t load these pieces. Check your connection and try again.</p>
+          <p className="py-16 text-muted">
+            We couldn&apos;t load these pieces. Check your connection and try again.
+          </p>
         ) : isPending && !data ? (
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }, (_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-surface" /><div className="mt-3 h-4 w-2/3 animate-pulse bg-surface" /></li>)}
+            {Array.from({ length: 8 }, (_, i) => (
+              <li key={i}>
+                <div className="aspect-[4/5] animate-pulse bg-surface" />
+                <div className="mt-3 h-4 w-2/3 animate-pulse bg-surface" />
+              </li>
+            ))}
           </ul>
         ) : data && data.items.length === 0 ? (
           <div className="py-16">
@@ -209,15 +291,36 @@ export function Listing({
             <p className="mt-2 text-muted">Try removing one, or widen the price band.</p>
           </div>
         ) : (
-          <ul className={cn("mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4 transition-opacity", isPending && "opacity-60")}>
-            {data?.items.map((c, i) => <li key={c.id}><ProductCard card={c} priority={i < 4} /></li>)}
+          <ul
+            className={cn(
+              "mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4 transition-opacity",
+              isPending && "opacity-60",
+            )}
+          >
+            {data?.items.map((c, i) => (
+              <li key={c.id}>
+                <ProductCard card={c} priority={i < 4} />
+              </li>
+            ))}
           </ul>
         )}
 
         {pages > 1 ? (
           <nav aria-label="Pages" className="mt-12 flex justify-center gap-2">
             {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-              <button key={n} aria-current={n === (data?.page ?? 1) ? "page" : undefined} onClick={() => { const p = new URLSearchParams(sp.toString()); p.set("page", String(n)); router.replace(`${pathname}?${p}`); }} className={cn("num size-10 rounded-xs border", n === data?.page ? "border-ink bg-ink text-bg" : "border-hairline-strong")}>
+              <button
+                key={n}
+                aria-current={n === (data?.page ?? 1) ? "page" : undefined}
+                onClick={() => {
+                  const p = new URLSearchParams(sp.toString());
+                  p.set("page", String(n));
+                  router.replace(`${pathname}?${p}`);
+                }}
+                className={cn(
+                  "num size-10 rounded-xs border",
+                  n === data?.page ? "border-ink bg-ink text-bg" : "border-hairline-strong",
+                )}
+              >
                 {n}
               </button>
             ))}
@@ -225,10 +328,21 @@ export function Listing({
         ) : null}
       </div>
 
-      <dialog ref={sheetRef} onClose={() => setSheet(false)} aria-label="Filters" className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto bg-bg p-6 text-ink backdrop:bg-[rgb(26_22_18/0.35)] lg:hidden">
+      <dialog
+        ref={sheetRef}
+        onClose={() => setSheet(false)}
+        aria-label="Filters"
+        className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto bg-bg p-6 text-ink backdrop:bg-[rgb(26_22_18/0.35)] lg:hidden"
+      >
         <div className="mb-6 flex items-center justify-between">
           <h2 className="font-display text-h3">Filters</h2>
-          <button onClick={() => setSheet(false)} className="grid size-10 place-items-center" aria-label="Close filters"><X className="size-5" /></button>
+          <button
+            onClick={() => setSheet(false)}
+            className="grid size-10 place-items-center"
+            aria-label="Close filters"
+          >
+            <X className="size-5" />
+          </button>
         </div>
         {filters}
         <button className="btn btn-primary mt-8 w-full" onClick={() => setSheet(false)}>

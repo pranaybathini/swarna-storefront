@@ -32,19 +32,42 @@ const memo = <T extends THREE.Material>(key: string, make: () => T): T => {
   if (hit) return hit;
   const m = make();
   const k = key.split(":")[0];
-  m.userData.role = (k === "m" ? "metal" : k === "g" ? "gem" : k === "me" ? "melee" : k === "p" ? "pearl" : k === "b" ? "bead" : "metal") satisfies PartRole;
+  m.userData.role = (
+    k === "m"
+      ? "metal"
+      : k === "g"
+        ? "gem"
+        : k === "me"
+          ? "melee"
+          : k === "p"
+            ? "pearl"
+            : k === "b"
+              ? "bead"
+              : "metal"
+  ) satisfies PartRole;
   cache.set(key, m);
   return m;
 };
 
-export function metalMaterial(purity: Purity, colour?: GoldColour, finish: "polish" | "satin" | "oxidised" = "polish") {
+export function metalMaterial(
+  purity: Purity,
+  colour?: GoldColour,
+  finish: "polish" | "satin" | "oxidised" = "polish",
+) {
   return memo(`m:${purity}:${colour}:${finish}`, () => {
     const metal = PURITIES[purity].metal;
     const base = finish === "oxidised" ? "#8d8c88" : metalColour(purity, colour);
     return new THREE.MeshPhysicalMaterial({
       color: base,
       metalness: 1,
-      roughness: finish === "satin" ? 0.32 : finish === "oxidised" ? 0.45 : metal === "platinum" ? 0.16 : 0.12,
+      roughness:
+        finish === "satin"
+          ? 0.32
+          : finish === "oxidised"
+            ? 0.45
+            : metal === "platinum"
+              ? 0.16
+              : 0.12,
       clearcoat: metal === "silver" ? 0.3 : 0,
       envMapIntensity: 1.15,
     });
@@ -88,31 +111,48 @@ export function gemMaterial(hex = "#ffffff") {
 
 /** Melee stones: cheap mirror-facet material that still sparkles under the studio lights. */
 export function meleeMaterial(hex = "#ffffff") {
-  return memo(`me:${hex}`, () =>
-    new THREE.MeshStandardMaterial({ color: hex === "#ffffff" ? "#f4f6f8" : hex, metalness: 0.4, roughness: 0.02, envMapIntensity: 3.4, flatShading: true }),
+  return memo(
+    `me:${hex}`,
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: hex === "#ffffff" ? "#f4f6f8" : hex,
+        metalness: 0.4,
+        roughness: 0.02,
+        envMapIntensity: 3.4,
+        flatShading: true,
+      }),
   );
 }
 
 export function pearlMaterial(hex = "#f3ece0") {
-  return memo(`p:${hex}`, () =>
-    new THREE.MeshPhysicalMaterial({
-      color: hex,
-      roughness: 0.28,
-      metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.15,
-      sheen: 1,
-      sheenColor: new THREE.Color("#fff3e6"),
-      iridescence: 0.55,
-      iridescenceIOR: 1.6,
-      envMapIntensity: 1.2,
-    }),
+  return memo(
+    `p:${hex}`,
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: hex,
+        roughness: 0.28,
+        metalness: 0,
+        clearcoat: 1,
+        clearcoatRoughness: 0.15,
+        sheen: 1,
+        sheenColor: new THREE.Color("#fff3e6"),
+        iridescence: 0.55,
+        iridescenceIOR: 1.6,
+        envMapIntensity: 1.2,
+      }),
   );
 }
 
 export function beadMaterial(hex = "#0d0c0b") {
-  return memo(`b:${hex}`, () =>
-    new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 }),
+  return memo(
+    `b:${hex}`,
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: hex,
+        roughness: 0.12,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        envMapIntensity: 1.4,
+      }),
   );
 }
-

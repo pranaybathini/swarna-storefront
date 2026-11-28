@@ -16,7 +16,13 @@
  * If the fetch fails, everything falls back to the simulation and says so ("Simulated").
  */
 import { deriveBoard, REFERENCE_PURITY, PURITIES, type Metal } from "@/core/domain/metal";
-import { istDate, simulatedHistory, simulatedSnapshot, type RatePoint, type RateSnapshot } from "@/core/domain/rates";
+import {
+  istDate,
+  simulatedHistory,
+  simulatedSnapshot,
+  type RatePoint,
+  type RateSnapshot,
+} from "@/core/domain/rates";
 import { perGram, type PaisePerGram } from "@/core/domain/units";
 import type { MarketFeed } from "@/core/ports";
 
@@ -64,7 +70,7 @@ export const liveRates = {
 /** Spot ₹/oz → board paise/g for the metal's reference purity. */
 export function boardFromSpot(metal: Metal, inrPerOz: number): PaisePerGram {
   const fineness = PURITIES[REFERENCE_PURITY[metal]].fineness / 1000;
-  return perGram(Math.round(((inrPerOz / TROY_OUNCE_G) * fineness * (1 + IMPORT_DUTY[metal])) * 100));
+  return perGram(Math.round((inrPerOz / TROY_OUNCE_G) * fineness * (1 + IMPORT_DUTY[metal]) * 100));
 }
 
 function parse(json: unknown, source: string): LiveRates | null {
@@ -83,12 +89,16 @@ function parse(json: unknown, source: string): LiveRates | null {
   return { date: d.date, fetchedAt: new Date().toISOString(), spot, ref, source };
 }
 
-const shift = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const shift = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** Yesterday's dataset is optional: without it the day's change falls back to the simulation. */
 async function fetchPrevious(date: string): Promise<LiveRates["prev"]> {
   const day = shift(date, -1);
-  const urls = [`https://${day}.currency-api.pages.dev/v1/currencies/inr.json`, `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${day}/v1/currencies/inr.json`];
+  const urls = [
+    `https://${day}.currency-api.pages.dev/v1/currencies/inr.json`,
+    `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${day}/v1/currencies/inr.json`,
+  ];
   for (const url of urls) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
@@ -172,9 +182,16 @@ export const liveMarket: MarketFeed = {
     const date = istDate(at);
     const ref = {} as Record<Metal, PaisePerGram>;
     for (const metal of Object.keys(CODES) as Metal[]) {
-      ref[metal] = perGram(Math.round(sim.board[REFERENCE_PURITY[metal]] * factorFor(metal, date, l)));
+      ref[metal] = perGram(
+        Math.round(sim.board[REFERENCE_PURITY[metal]] * factorFor(metal, date, l)),
+      );
     }
-    return { ...sim, id: sim.id.replace(/^sim-/, `live${l.date.replaceAll("-", "")}-`), source: "feed", board: deriveBoard(ref) };
+    return {
+      ...sim,
+      id: sim.id.replace(/^sim-/, `live${l.date.replaceAll("-", "")}-`),
+      source: "feed",
+      board: deriveBoard(ref),
+    };
   },
   history(metal: Metal, from: string, to: string): RatePoint[] {
     const pts = simulatedHistory(metal, from, to);
@@ -183,7 +200,10 @@ export const liveMarket: MarketFeed = {
     return pts.map((p) => ({
       date: p.date,
       // The day before the live date is a real closing rate when we have it; the rest is the scaled simulation.
-      value: l.prev && p.date === l.prev.date ? l.prev.ref[metal] : perGram(Math.round(p.value * factorFor(metal, p.date, l))),
+      value:
+        l.prev && p.date === l.prev.date
+          ? l.prev.ref[metal]
+          : perGram(Math.round(p.value * factorFor(metal, p.date, l))),
     }));
   },
 };

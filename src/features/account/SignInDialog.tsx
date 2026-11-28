@@ -88,12 +88,21 @@ function Flow({ reason }: { reason?: string | undefined }) {
     <div className="p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="signin-title" className="font-display text-h3">{step === "phone" ? "Sign in" : "Enter your code"}</h2>
+          <h2 id="signin-title" className="font-display text-h3">
+            {step === "phone" ? "Sign in" : "Enter your code"}
+          </h2>
           <p className="mt-1 text-sm text-muted">
-            {step === "phone" ? (reason ?? "With your mobile number. New here? This creates your account.") : `We sent a 6-digit code to +91 ${maskPhone(phone)}.`}
+            {step === "phone"
+              ? (reason ?? "With your mobile number. New here? This creates your account.")
+              : `We sent a 6-digit code to +91 ${maskPhone(phone)}.`}
           </p>
         </div>
-        <button type="button" onClick={() => signIn.close()} className="-mt-1 -mr-2 grid size-10 shrink-0 place-items-center" aria-label="Close">
+        <button
+          type="button"
+          onClick={() => signIn.close()}
+          className="-mt-1 -mr-2 grid size-10 shrink-0 place-items-center"
+          aria-label="Close"
+        >
           <X className="size-5" />
         </button>
       </div>
@@ -120,10 +129,17 @@ function Flow({ reason }: { reason?: string | undefined }) {
             required
             autoFocus
           />
-          <button type="submit" className="btn btn-primary mt-4 w-full" disabled={busy || phone.length !== 10}>
+          <button
+            type="submit"
+            className="btn btn-primary mt-4 w-full"
+            disabled={busy || phone.length !== 10}
+          >
             {busy ? "Sending…" : "Send code"}
           </button>
-          <p className="mt-3 text-xs text-muted">We use your number to sign you in and to send order and scheme updates. Never for marketing unless you say so.</p>
+          <p className="mt-3 text-xs text-muted">
+            We use your number to sign you in and to send order and scheme updates. Never for
+            marketing unless you say so.
+          </p>
         </form>
       ) : (
         <form
@@ -135,8 +151,15 @@ function Flow({ reason }: { reason?: string | undefined }) {
         >
           {devCode ? (
             <Notice className="mb-4">
-              <span className="font-medium">Demo:</span> no SMS is sent. Your code is <span className="num font-medium tracking-[0.15em]">{devCode}</span>.{" "}
-              <button type="button" className="link" onClick={() => (setCode(devCode), void verify(devCode))}>Use it</button>
+              <span className="font-medium">Demo:</span> no SMS is sent. Your code is{" "}
+              <span className="num font-medium tracking-[0.15em]">{devCode}</span>.{" "}
+              <button
+                type="button"
+                className="link"
+                onClick={() => (setCode(devCode), void verify(devCode))}
+              >
+                Use it
+              </button>
             </Notice>
           ) : null}
           <TextInput
@@ -155,12 +178,27 @@ function Flow({ reason }: { reason?: string | undefined }) {
             required
             autoFocus
           />
-          <button type="submit" className="btn btn-primary mt-4 w-full" disabled={busy || code.length !== 6}>
+          <button
+            type="submit"
+            className="btn btn-primary mt-4 w-full"
+            disabled={busy || code.length !== 6}
+          >
             {busy ? "Checking…" : "Sign in"}
           </button>
           <div className="mt-3 flex justify-between text-sm">
-            <button type="button" className="link text-muted" onClick={() => (setStep("phone"), setError(undefined))}>Change number</button>
-            <button type="button" className="link text-muted disabled:no-underline disabled:opacity-60" disabled={wait > 0 || busy} onClick={() => void send()}>
+            <button
+              type="button"
+              className="link text-muted"
+              onClick={() => (setStep("phone"), setError(undefined))}
+            >
+              Change number
+            </button>
+            <button
+              type="button"
+              className="link text-muted disabled:no-underline disabled:opacity-60"
+              disabled={wait > 0 || busy}
+              onClick={() => void send()}
+            >
               {wait > 0 ? <span className="num">Resend in {wait}s</span> : "Resend code"}
             </button>
           </div>
@@ -173,7 +211,12 @@ function Flow({ reason }: { reason?: string | undefined }) {
           <ul className="mt-3 grid grid-cols-2 gap-2">
             {(Object.keys(PERSONAS) as Persona[]).map((p) => (
               <li key={p}>
-                <button type="button" disabled={busy} onClick={() => void asPersona(p)} className="w-full rounded-xs border border-hairline px-3 py-2 text-left text-sm hover:border-ink">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void asPersona(p)}
+                  className="w-full rounded-xs border border-hairline px-3 py-2 text-left text-sm hover:border-ink"
+                >
                   {PERSONAS[p].label}
                 </button>
               </li>

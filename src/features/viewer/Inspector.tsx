@@ -8,7 +8,17 @@
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, useState, type ComponentRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type MutableRefObject,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Minus, Pause, Play, Plus, RotateCcw, Sparkle } from "lucide-react";
 import * as THREE from "three";
 import type { ModelRecipe } from "@/core/domain/catalog";
@@ -47,19 +57,30 @@ function findSpots(root: THREE.Object3D): Spot[] {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
-    const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.Material | undefined;
-    const role: HotspotRole = mesh.geometry.userData.role === "link" ? "chain" : ((mat?.userData.role as HotspotRole | undefined) ?? "metal");
+    const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as
+      THREE.Material | undefined;
+    const role: HotspotRole =
+      mesh.geometry.userData.role === "link"
+        ? "chain"
+        : ((mat?.userData.role as HotspotRole | undefined) ?? "metal");
     const inst = mesh as THREE.InstancedMesh;
     if (inst.isInstancedMesh) {
       for (let i = 0; i < inst.count; i++) {
         inst.getMatrixAt(i, m);
-        add(role, v.setFromMatrixPosition(m).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv).clone());
+        add(
+          role,
+          v.setFromMatrixPosition(m).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv).clone(),
+        );
       }
     } else {
       const pos = mesh.geometry.getAttribute("position");
       if (!pos) return;
       const step = Math.max(1, Math.floor(pos.count / 400));
-      for (let i = 0; i < pos.count; i += step) add(role, v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv).clone());
+      for (let i = 0; i < pos.count; i += step)
+        add(
+          role,
+          v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv).clone(),
+        );
     }
   });
   const R = box.getBoundingSphere(new THREE.Sphere()).radius || 1;
@@ -88,7 +109,15 @@ function findSpots(root: THREE.Object3D): Spot[] {
 type DotEls = MutableRefObject<Partial<Record<HotspotRole, HTMLDivElement | null>>>;
 
 /** In the scene: one anchor per part. Each frame it projects to the screen and moves its DOM dot. */
-function Anchor({ spot, elsRef, centerRef }: { spot: Spot; elsRef: DotEls; centerRef: RefObject<THREE.Vector3> }) {
+function Anchor({
+  spot,
+  elsRef,
+  centerRef,
+}: {
+  spot: Spot;
+  elsRef: DotEls;
+  centerRef: RefObject<THREE.Vector3>;
+}) {
   const anchor = useRef<THREE.Group>(null);
   const { camera, size } = useThree();
   const w = useMemo(() => new THREE.Vector3(), []);
@@ -102,7 +131,8 @@ function Anchor({ spot, elsRef, centerRef }: { spot: Spot; elsRef: DotEls; cente
     c.copy(centerRef.current ?? new THREE.Vector3());
     a.parent?.localToWorld(c);
     // Behind the piece: farther from the camera than the piece's centre (with a little slack).
-    d.dataset.back = w.distanceTo(camera.position) > c.distanceTo(camera.position) + 0.3 ? "1" : "0";
+    d.dataset.back =
+      w.distanceTo(camera.position) > c.distanceTo(camera.position) + 0.3 ? "1" : "0";
     p.copy(w).project(camera);
     d.style.transform = `translate3d(${((p.x + 1) / 2) * size.width}px, ${((1 - p.y) / 2) * size.height}px, 0)`;
   });
@@ -110,9 +140,31 @@ function Anchor({ spot, elsRef, centerRef }: { spot: Spot; elsRef: DotEls; cente
 }
 
 /** Outside the scene: the dot and its card, ordinary DOM. */
-function Dot({ role, n, note, open, onToggle, show, set }: { role: HotspotRole; n: number; note: PartNote; open: boolean; onToggle: () => void; show: boolean; set: (el: HTMLDivElement | null) => void }) {
+function Dot({
+  role,
+  n,
+  note,
+  open,
+  onToggle,
+  show,
+  set,
+}: {
+  role: HotspotRole;
+  n: number;
+  note: PartNote;
+  open: boolean;
+  onToggle: () => void;
+  show: boolean;
+  set: (el: HTMLDivElement | null) => void;
+}) {
   return (
-    <div ref={set} className={cn("hotspot absolute top-0 left-0", !show && "hotspot-hidden")} data-open={open ? "1" : "0"} data-role={role} style={{ zIndex: open ? 3 : 2 }}>
+    <div
+      ref={set}
+      className={cn("hotspot absolute top-0 left-0", !show && "hotspot-hidden")}
+      data-open={open ? "1" : "0"}
+      data-role={role}
+      style={{ zIndex: open ? 3 : 2 }}
+    >
       <div className="hotspot-inner">
         <button
           type="button"
@@ -138,7 +190,13 @@ interface RigApi {
   zoom: (f: number) => void;
   reset: () => void;
 }
-function Rig({ apiRef, controlsRef }: { apiRef: RefObject<RigApi | null>; controlsRef: RefObject<OrbitImpl | null> }) {
+function Rig({
+  apiRef,
+  controlsRef,
+}: {
+  apiRef: RefObject<RigApi | null>;
+  controlsRef: RefObject<OrbitImpl | null>;
+}) {
   const { camera, invalidate } = useThree();
   const want = useRef<number | null>(null);
   const home = useRef<THREE.Vector3 | null>(null);
@@ -184,7 +242,19 @@ function Turntable({ children, spin }: { children: ReactNode; spin: boolean }) {
   return <group ref={g}>{children}</group>;
 }
 
-function Model({ recipe, purity, colour, elsRef, onSpots }: { recipe: ModelRecipe; purity: Purity; colour?: GoldColour | undefined; elsRef: DotEls; onSpots: (s: Spot[]) => void }) {
+function Model({
+  recipe,
+  purity,
+  colour,
+  elsRef,
+  onSpots,
+}: {
+  recipe: ModelRecipe;
+  purity: Purity;
+  colour?: GoldColour | undefined;
+  elsRef: DotEls;
+  onSpots: (s: Spot[]) => void;
+}) {
   const wrap = useRef<THREE.Group>(null);
   const center = useRef(new THREE.Vector3());
   const [spots, setSpots] = useState<Spot[]>([]);
@@ -213,7 +283,21 @@ function Model({ recipe, purity, colour, elsRef, onSpots }: { recipe: ModelRecip
   );
 }
 
-export function Inspector({ recipe, purity, colour, label, notes, className }: { recipe: ModelRecipe; purity: Purity; colour?: GoldColour | undefined; label: string; notes: Record<HotspotRole, PartNote>; className?: string }) {
+export function Inspector({
+  recipe,
+  purity,
+  colour,
+  label,
+  notes,
+  className,
+}: {
+  recipe: ModelRecipe;
+  purity: Purity;
+  colour?: GoldColour | undefined;
+  label: string;
+  notes: Record<HotspotRole, PartNote>;
+  className?: string;
+}) {
   const reduced = useReducedMotion();
   const [spin, setSpin] = useState(true);
   const [show, setShow] = useState(true);
@@ -223,7 +307,8 @@ export function Inspector({ recipe, purity, colour, label, notes, className }: {
   const els: DotEls = useRef({});
   const [roles, setRoles] = useState<HotspotRole[]>([]);
   const turning = spin && !open && !reduced;
-  const btn = "grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/10 disabled:opacity-40";
+  const btn =
+    "grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/10 disabled:opacity-40";
 
   return (
     <div className={cn("relative", className)}>
@@ -231,7 +316,12 @@ export function Inspector({ recipe, purity, colour, label, notes, className }: {
         <Canvas
           dpr={[1, 2]}
           camera={{ position: HOME, fov: 32, near: 0.1, far: 50 }}
-          gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+          gl={{
+            antialias: true,
+            alpha: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.05,
+          }}
           onPointerMissed={() => setOpen(null)}
         >
           <Suspense fallback={null}>
@@ -239,33 +329,90 @@ export function Inspector({ recipe, purity, colour, label, notes, className }: {
             <ambientLight intensity={0.25} />
             <directionalLight position={[3, 5, 4]} intensity={1.1} />
             <Turntable spin={turning}>
-              <Model recipe={recipe} purity={purity} colour={colour} elsRef={els} onSpots={(found) => setRoles(found.map((f) => f.role))} />
+              <Model
+                recipe={recipe}
+                purity={purity}
+                colour={colour}
+                elsRef={els}
+                onSpots={(found) => setRoles(found.map((f) => f.role))}
+              />
             </Turntable>
-            <ContactShadows position={[0, -1.3, 0]} opacity={0.3} scale={6} blur={2.6} far={2.2} resolution={512} color="#1a1612" />
+            <ContactShadows
+              position={[0, -1.3, 0]}
+              opacity={0.3}
+              scale={6}
+              blur={2.6}
+              far={2.2}
+              resolution={512}
+              color="#1a1612"
+            />
           </Suspense>
-          <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom minDistance={MIN} maxDistance={MAX} enableDamping dampingFactor={0.08} onStart={() => setSpin(false)} />
+          <OrbitControls
+            ref={controls}
+            makeDefault
+            enablePan={false}
+            enableZoom
+            minDistance={MIN}
+            maxDistance={MAX}
+            enableDamping
+            dampingFactor={0.08}
+            onStart={() => setSpin(false)}
+          />
           <Rig apiRef={api} controlsRef={controls} />
         </Canvas>
       </div>
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {roles.map((r, i) => (
-          <Dot key={r} role={r} n={i} note={notes[r]} show={show} open={open === r} onToggle={() => setOpen(open === r ? null : r)} set={(el) => void (els.current[r] = el)} />
+          <Dot
+            key={r}
+            role={r}
+            n={i}
+            note={notes[r]}
+            show={show}
+            open={open === r}
+            onToggle={() => setOpen(open === r ? null : r)}
+            set={(el) => void (els.current[r] = el)}
+          />
         ))}
       </div>
 
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
-        <p className="pointer-events-none hidden max-w-[22ch] text-xs text-muted sm:block">Drag to turn · pinch or scroll to zoom · tap a dot</p>
-        <div role="toolbar" aria-label="3D controls" className="pointer-events-auto ml-auto flex items-center gap-0.5 rounded-full border border-hairline bg-bg/85 p-1 shadow-soft backdrop-blur-md">
-          <button className={btn} onClick={() => api.current?.zoom(0.75)} aria-label="Zoom in"><Plus className="size-4" /></button>
-          <button className={btn} onClick={() => api.current?.zoom(1.33)} aria-label="Zoom out"><Minus className="size-4" /></button>
-          <span aria-hidden className="mx-0.5 h-5 w-px bg-hairline-strong" />
-          <button className={btn} onClick={() => setSpin((s) => !s)} aria-pressed={spin} aria-label={spin ? "Stop turning" : "Turn slowly"}>
-            {spin ? <Pause className="size-4" /> : <Play className="size-4" />}
+        <p className="pointer-events-none hidden max-w-[22ch] text-xs text-muted sm:block">
+          Drag to turn · pinch or scroll to zoom · tap a dot
+        </p>
+        <div
+          role="toolbar"
+          aria-label="3D controls"
+          className="pointer-events-auto ml-auto flex items-center gap-0.5 rounded-full border border-hairline bg-bg/85 p-1 shadow-soft backdrop-blur-md"
+        >
+          <button className={btn} onClick={() => api.current?.zoom(0.75)} aria-label="Zoom in">
+            <Plus className="size-4" />
           </button>
-          <button className={btn} onClick={() => (api.current?.reset(), setOpen(null))} aria-label="Reset view"><RotateCcw className="size-4" /></button>
+          <button className={btn} onClick={() => api.current?.zoom(1.33)} aria-label="Zoom out">
+            <Minus className="size-4" />
+          </button>
           <span aria-hidden className="mx-0.5 h-5 w-px bg-hairline-strong" />
           <button
-            className={cn("flex h-10 items-center gap-1.5 rounded-full px-3 text-sm transition-colors", show ? "bg-ink text-bg" : "hover:bg-ink/10")}
+            className={btn}
+            onClick={() => setSpin((s) => !s)}
+            aria-pressed={spin}
+            aria-label={spin ? "Stop turning" : "Turn slowly"}
+          >
+            {spin ? <Pause className="size-4" /> : <Play className="size-4" />}
+          </button>
+          <button
+            className={btn}
+            onClick={() => (api.current?.reset(), setOpen(null))}
+            aria-label="Reset view"
+          >
+            <RotateCcw className="size-4" />
+          </button>
+          <span aria-hidden className="mx-0.5 h-5 w-px bg-hairline-strong" />
+          <button
+            className={cn(
+              "flex h-10 items-center gap-1.5 rounded-full px-3 text-sm transition-colors",
+              show ? "bg-ink text-bg" : "hover:bg-ink/10",
+            )}
             onClick={() => (setShow((s) => !s), setOpen(null))}
             aria-pressed={show}
           >

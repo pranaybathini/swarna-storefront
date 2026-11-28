@@ -33,14 +33,19 @@ export function createMemoryRepos(): Repos {
       categories: async () => [...categories.values()].map(clone),
       collections: async () => [...collections.values()].map(clone),
       products: async () => [...products.values()].map(clone),
-      productBySlug: async (slug) => clone([...products.values()].find((p) => p.slug === slug) ?? null),
+      productBySlug: async (slug) =>
+        clone([...products.values()].find((p) => p.slug === slug) ?? null),
       productById: async (id) => clone(products.get(id) ?? null),
       saveProduct: async (p) => void products.set(p.id, clone(p)),
       saveCategory: async (c) => void categories.set(c.id, clone(c)),
       saveCollection: async (c) => void collections.set(c.id, clone(c)),
     },
     rates: {
-      boards: async (limit) => [...boards].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit).map(clone),
+      boards: async (limit) =>
+        [...boards]
+          .sort((a, b) => b.at.localeCompare(a.at))
+          .slice(0, limit)
+          .map(clone),
       remove: async (id) => {
         const i = boards.findIndex((b) => b.id === id);
         if (i >= 0) boards.splice(i, 1);
@@ -59,7 +64,8 @@ export function createMemoryRepos(): Repos {
       byId: async (id) => clone(users.get(id) ?? null),
       byPhone: async (phone) => clone([...users.values()].find((u) => u.phone === phone) ?? null),
       save: async (u) => void users.set(u.id, clone(u)),
-      list: async () => [...users.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(clone),
+      list: async () =>
+        [...users.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(clone),
       remove: async (id) => void users.delete(id),
     },
     sessions: {
@@ -78,24 +84,42 @@ export function createMemoryRepos(): Repos {
     orders: {
       save: async (o) => void orders.set(o.id, clone(o)),
       byId: async (id) => clone(orders.get(id) ?? null),
-      byIdempotencyKey: async (k) => clone([...orders.values()].find((o) => o.idempotencyKey === k) ?? null),
-      byUser: async (userId) => [...orders.values()].filter((o) => o.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(clone),
-      list: async () => [...orders.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(clone),
+      byIdempotencyKey: async (k) =>
+        clone([...orders.values()].find((o) => o.idempotencyKey === k) ?? null),
+      byUser: async (userId) =>
+        [...orders.values()]
+          .filter((o) => o.userId === userId)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .map(clone),
+      list: async () =>
+        [...orders.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(clone),
     },
     schemes: {
       plans: async () => [...plans.values()].map(clone),
       savePlan: async (x) => void plans.set(x.id, clone(x)),
-      enrolments: async (f) => [...enrolments.values()].filter((e) => !f?.userId || e.userId === f.userId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(clone),
+      enrolments: async (f) =>
+        [...enrolments.values()]
+          .filter((e) => !f?.userId || e.userId === f.userId)
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+          .map(clone),
       enrolment: async (id) => clone(enrolments.get(id) ?? null),
       saveEnrolment: async (e) => void enrolments.set(e.id, clone(e)),
-      entries: async (ids) => ledger.filter((x) => !ids || ids.includes(x.enrolmentId)).sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)).map(clone),
+      entries: async (ids) =>
+        ledger
+          .filter((x) => !ids || ids.includes(x.enrolmentId))
+          .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))
+          .map(clone),
       append: async (e) => {
         if (!ledger.some((x) => x.id === e.id)) ledger.push(clone(e));
       },
     },
     audit: {
       append: async (e) => void audit.push(clone(e)),
-      list: async (limit) => [...audit].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit).map(clone),
+      list: async (limit) =>
+        [...audit]
+          .sort((a, b) => b.at.localeCompare(a.at))
+          .slice(0, limit)
+          .map(clone),
     },
     counters: {
       next: async (name) => {

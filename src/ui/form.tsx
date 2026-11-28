@@ -4,22 +4,59 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { DomainException, type DomainError } from "@/core/domain/result";
 import { cn } from "@/lib/cn";
 
-const control = "h-11 w-full rounded-xs border border-hairline-strong bg-bg px-3 text-[0.9375rem] placeholder:text-muted/70 focus:border-ink focus:outline-none aria-[invalid=true]:border-kumkum";
+const control =
+  "h-11 w-full rounded-xs border border-hairline-strong bg-bg px-3 text-[0.9375rem] placeholder:text-muted/70 focus:border-ink focus:outline-none aria-[invalid=true]:border-kumkum";
 
-export function Field({ label, hint, error, children, className }: { label: string; hint?: ReactNode; error?: string | undefined; children: (p: { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) => ReactNode; className?: string }) {
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+  className,
+}: {
+  label: string;
+  hint?: ReactNode;
+  error?: string | undefined;
+  children: (p: { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) => ReactNode;
+  className?: string;
+}) {
   const id = useId();
   const desc = [hint ? `${id}-h` : "", error ? `${id}-e` : ""].filter(Boolean).join(" ");
   return (
     <div className={cn("min-w-0", className)}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
-      {children({ id, ...(desc ? { "aria-describedby": desc } : {}), ...(error ? { "aria-invalid": true } : {}) })}
-      {hint ? <p id={`${id}-h`} className="mt-1 text-sm text-muted">{hint}</p> : null}
-      {error ? <p id={`${id}-e`} className="mt-1 text-sm text-kumkum">{error}</p> : null}
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
+        {label}
+      </label>
+      {children({
+        id,
+        ...(desc ? { "aria-describedby": desc } : {}),
+        ...(error ? { "aria-invalid": true } : {}),
+      })}
+      {hint ? (
+        <p id={`${id}-h`} className="mt-1 text-sm text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-e`} className="mt-1 text-sm text-kumkum">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export function TextInput({ label, hint, error, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: string | undefined }) {
+export function TextInput({
+  label,
+  hint,
+  error,
+  className,
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  hint?: ReactNode;
+  error?: string | undefined;
+}) {
   return (
     <Field label={label} hint={hint} error={error} className={className}>
       {(a) => <input {...a} {...rest} className={control} />}
@@ -27,11 +64,33 @@ export function TextInput({ label, hint, error, className, ...rest }: InputHTMLA
   );
 }
 
-export function SelectInput({ label, hint, error, className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: ReactNode; error?: string | undefined }) {
+export function SelectInput({
+  label,
+  hint,
+  error,
+  className,
+  children,
+  ...rest
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string;
+  hint?: ReactNode;
+  error?: string | undefined;
+}) {
   return (
     <Field label={label} hint={hint} error={error} className={className}>
       {(a) => (
-        <select {...a} {...rest} className={cn(control, "appearance-none bg-[length:12px] bg-[right_0.75rem_center] bg-no-repeat pr-8")} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%236b6259' stroke-width='1.5'/%3E%3C/svg%3E\")" }}>
+        <select
+          {...a}
+          {...rest}
+          className={cn(
+            control,
+            "appearance-none bg-[length:12px] bg-[right_0.75rem_center] bg-no-repeat pr-8",
+          )}
+          style={{
+            backgroundImage:
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%236b6259' stroke-width='1.5'/%3E%3C/svg%3E\")",
+          }}
+        >
           {children}
         </select>
       )}
@@ -79,9 +138,28 @@ export function fieldErrors(e: unknown): Record<string, string> {
   return out;
 }
 
-export function Notice({ tone = "info", children, className }: { tone?: "info" | "error" | "success"; children: ReactNode; className?: string }) {
+export function Notice({
+  tone = "info",
+  children,
+  className,
+}: {
+  tone?: "info" | "error" | "success";
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("rounded-xs border px-4 py-3 text-sm", tone === "error" ? "border-kumkum/40 bg-kumkum/5 text-kumkum" : tone === "success" ? "border-panna/40 bg-panna/5" : "border-hairline-strong bg-surface", className)}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cn(
+        "rounded-xs border px-4 py-3 text-sm",
+        tone === "error"
+          ? "border-kumkum/40 bg-kumkum/5 text-kumkum"
+          : tone === "success"
+            ? "border-panna/40 bg-panna/5"
+            : "border-hairline-strong bg-surface",
+        className,
+      )}
+    >
       {children}
     </div>
   );

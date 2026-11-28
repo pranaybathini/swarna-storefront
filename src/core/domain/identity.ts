@@ -26,12 +26,32 @@ export type Permission =
   | "audit.view"
   | "settings.edit";
 
-const SALES: Permission[] = ["orders.view", "orders.advance", "customers.view", "products.view", "schemes.view", "payments.view"];
-const MANAGER: Permission[] = [...SALES, "orders.refund", "products.edit", "inventory.adjust", "rates.publish", "schemes.plans", "reports.view"];
+const SALES: Permission[] = [
+  "orders.view",
+  "orders.advance",
+  "customers.view",
+  "products.view",
+  "schemes.view",
+  "payments.view",
+];
+const MANAGER: Permission[] = [
+  ...SALES,
+  "orders.refund",
+  "products.edit",
+  "inventory.adjust",
+  "rates.publish",
+  "schemes.plans",
+  "reports.view",
+];
 const OWNER: Permission[] = [...MANAGER, "pii.reveal", "audit.view", "settings.edit"];
-export const GRANTS: Record<StaffRole, readonly Permission[]> = { staff: SALES, manager: MANAGER, owner: OWNER };
+export const GRANTS: Record<StaffRole, readonly Permission[]> = {
+  staff: SALES,
+  manager: MANAGER,
+  owner: OWNER,
+};
 
-export const can = (role: Role | undefined | null, p: Permission): boolean => !!role && role !== "customer" && GRANTS[role].includes(p);
+export const can = (role: Role | undefined | null, p: Permission): boolean =>
+  !!role && role !== "customer" && GRANTS[role].includes(p);
 
 export interface Address {
   name: string;
@@ -102,9 +122,15 @@ export const OTP = { length: 6, ttlMs: 5 * 60_000, resendAfterMs: 30_000, maxAtt
 export const SESSION_TTL_MS = 30 * 86_400_000;
 
 /** PII as staff see it (owners see it in full, and every reveal is audited). */
-export const maskPhone = (p: string) => (p.length === 10 ? `${p.slice(0, 2)}${"•".repeat(5)}${p.slice(7)}` : "••••••••••");
-export const maskPan = (p: string) => (p.length === 10 ? `${p.slice(0, 5)}••••${p.slice(9)}` : "••••••••••");
-export const maskEmail = (e: string) => e.replace(/^(.)(.*)(@.*)$/, (_, a: string, mid: string, d: string) => `${a}${"•".repeat(Math.max(2, mid.length))}${d}`);
+export const maskPhone = (p: string) =>
+  p.length === 10 ? `${p.slice(0, 2)}${"•".repeat(5)}${p.slice(7)}` : "••••••••••";
+export const maskPan = (p: string) =>
+  p.length === 10 ? `${p.slice(0, 5)}••••${p.slice(9)}` : "••••••••••";
+export const maskEmail = (e: string) =>
+  e.replace(
+    /^(.)(.*)(@.*)$/,
+    (_, a: string, mid: string, d: string) => `${a}${"•".repeat(Math.max(2, mid.length))}${d}`,
+  );
 
 export function ageOn(dob: string, today: string): number {
   const [y, m, d] = dob.split("-").map(Number) as [number, number, number];
@@ -112,4 +138,5 @@ export function ageOn(dob: string, today: string): number {
   return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
 }
 
-export const displayName = (u: Pick<User, "name" | "kyc" | "phone">) => u.kyc?.fullName ?? u.name ?? `+91 ${u.phone.slice(0, 5)} ${u.phone.slice(5)}`;
+export const displayName = (u: Pick<User, "name" | "kyc" | "phone">) =>
+  u.kyc?.fullName ?? u.name ?? `+91 ${u.phone.slice(0, 5)} ${u.phone.slice(5)}`;

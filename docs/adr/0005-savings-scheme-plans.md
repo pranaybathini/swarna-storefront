@@ -27,11 +27,11 @@ cash are deposits, and we don't model them.
 
 Plans are **data**, created and edited in admin, and each plan has a `kind`:
 
-| kind | conversion | store benefit | maturity value |
-|---|---|---|---|
-| `value` | none, held as ₹ | waive making charges (cap: % of paid) | paid ₹ + making waiver at redemption |
+| kind     | conversion                                    | store benefit                                            | maturity value                       |
+| -------- | --------------------------------------------- | -------------------------------------------------------- | ------------------------------------ |
+| `value`  | none, held as ₹                               | waive making charges (cap: % of paid)                    | paid ₹ + making waiver at redemption |
 | `weight` | each instalment → mg at that day's board rate | one bonus instalment, converted at the bonus date's rate | accumulated mg × redemption-day rate |
-| `flexi` | entire balance → mg at the maturity-date rate | optional % bonus on the balance | (paid + bonus) / maturity rate |
+| `flexi`  | entire balance → mg at the maturity-date rate | optional % bonus on the balance                          | (paid + bonus) / maturity rate       |
 
 Shared parameters: `tenureMonths` (≤ 11 so redemption stays within 365 days),
 `minInstalment`, `fixedAmount` (value/weight) or a min/max per month (flexi), `purity` for

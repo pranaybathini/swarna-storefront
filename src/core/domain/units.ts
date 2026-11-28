@@ -26,7 +26,10 @@ export const mg = (n: number): Milligrams => (assertSafeInt(n, "Milligrams"), n 
 export const grams = (n: number): Milligrams => mg(Math.round(n * 1000));
 export const bp = (n: number): BasisPoints => (assertSafeInt(n, "BasisPoints"), n as BasisPoints);
 export const percent = (n: number): BasisPoints => bp(Math.round(n * 100));
-export const perGram = (n: number): PaisePerGram => (assertSafeInt(n, "PaisePerGram"), n as PaisePerGram);
+export const perGram = (n: number): PaisePerGram => (
+  assertSafeInt(n, "PaisePerGram"),
+  n as PaisePerGram
+);
 export const cct = (n: number): CentiCarats => (assertSafeInt(n, "CentiCarats"), n as CentiCarats);
 
 export const ZERO = 0 as Paise;

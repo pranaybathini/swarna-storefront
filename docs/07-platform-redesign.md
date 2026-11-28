@@ -5,6 +5,7 @@ Written 2026-11-28, before the redesign. This document records what was found, w
 ## 1. Audit: what exists
 
 **Core (strong).**
+
 - A pure pricing engine works in integer paise, with GST splits and round-off (`core/domain/pricing.ts`).
 - Quotes are held, and checkout is idempotent.
 - The scheme ledger and passbook are append-only.
@@ -15,6 +16,7 @@ Written 2026-11-28, before the redesign. This document records what was found, w
 The engine is the right foundation for a "Price Studio". It is pure, so the browser can run exactly the code the server charges with.
 
 **Storefront (good, but narrow).**
+
 - Home is a scroll story that takes the price apart.
 - Listings have URL facets.
 - The product page has a 3D viewer and a live breakup.
@@ -24,6 +26,7 @@ The engine is the right foundation for a "Price Studio". It is pure, so the brow
 **Schemes (functional, but they look like the store).** Plans, a calculator, a KYC-gated join flow and a passbook all exist. Visually they are the storefront with a different headline. Nothing says "this is your money".
 
 **Admin (thin).**
+
 - It covers orders, masked customers, a rate board form, a schemes overview, plan editing, audit and settings.
 - It has no product management, inventory, payments or reports.
 - The rate board has no impact preview and no scheduling.
@@ -46,15 +49,16 @@ The engine is the right foundation for a "Price Studio". It is pure, so the brow
 
 One brand, three registers. They share the tokens, the wordmark, the integer engine and the voice. Each register changes density, type lead, accent and shape.
 
-| | **Atelier** (store) | **Savings** (schemes) | **Counter** (ops) |
-|---|---|---|---|
-| Job | Discover and trust a piece | Know where your money is | Do the day's work fast |
-| Type lead | Bodoni Moda display, generous | Instrument Sans, large tabular figures | Instrument Sans 13–14px, mono for IDs |
-| Accent | Champagne gold, used rarely | Neelam (deep indigo): ledgers and progress | Kajal ink; gold only for the live rate |
-| Density | Editorial, image-led | Structured: balances, timelines | Dense tables, 36px rows |
-| Surface | Ivory and sandal | Paper white, ruled like a passbook | Neutral greige, graphite sidebar |
+|           | **Atelier** (store)           | **Savings** (schemes)                      | **Counter** (ops)                      |
+| --------- | ----------------------------- | ------------------------------------------ | -------------------------------------- |
+| Job       | Discover and trust a piece    | Know where your money is                   | Do the day's work fast                 |
+| Type lead | Bodoni Moda display, generous | Instrument Sans, large tabular figures     | Instrument Sans 13–14px, mono for IDs  |
+| Accent    | Champagne gold, used rarely   | Neelam (deep indigo): ledgers and progress | Kajal ink; gold only for the live rate |
+| Density   | Editorial, image-led          | Structured: balances, timelines            | Dense tables, 36px rows                |
+| Surface   | Ivory and sandal              | Paper white, ruled like a passbook         | Neutral greige, graphite sidebar       |
 
 **Opinions this plan takes:**
+
 - **The Price Studio is the hero feature,** not decoration. The same engine powers the buyer's breakdown, the staff editor's live preview and the rate-impact table. One function, three surfaces.
 - **No faked photography.** Product imagery stays procedural 3D. "Multiple angles" come from the real model, through camera presets (front, side, top, macro), not stock images. Staff can upload their own images.
 - **Nothing in a scheme is a return.** Copy never implies interest or growth. Simulated terms are always labelled.

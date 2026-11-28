@@ -48,7 +48,9 @@ export const products = mysqlTable(
     tagline: varchar("tagline", { length: 255 }).notNull(),
     story: text("story").notNull(),
     craft: text("craft"),
-    categoryId: varchar("category_id", { length: 64 }).notNull().references(() => categories.id),
+    categoryId: varchar("category_id", { length: 64 })
+      .notNull()
+      .references(() => categories.id),
     gender: varchar("gender", { length: 16 }).notNull(),
     occasions: json("occasions").$type<Occasion[]>().notNull(),
     making: json("making").$type<MakingRule>().notNull(),
@@ -65,8 +67,12 @@ export const products = mysqlTable(
 export const productCollections = mysqlTable(
   "product_collections",
   {
-    productId: varchar("product_id", { length: 64 }).notNull().references(() => products.id, { onDelete: "cascade" }),
-    collectionId: varchar("collection_id", { length: 64 }).notNull().references(() => collections.id),
+    productId: varchar("product_id", { length: 64 })
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    collectionId: varchar("collection_id", { length: 64 })
+      .notNull()
+      .references(() => collections.id),
     position: int("position").notNull(),
   },
   (t) => [primaryKey({ columns: [t.productId, t.collectionId] })],
@@ -76,7 +82,9 @@ export const variants = mysqlTable(
   "variants",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
-    productId: varchar("product_id", { length: 64 }).notNull().references(() => products.id, { onDelete: "cascade" }),
+    productId: varchar("product_id", { length: 64 })
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
     position: int("position").notNull(),
     sku: varchar("sku", { length: 64 }).notNull().unique(),
     purity: varchar("purity", { length: 8 }).notNull(),
@@ -153,7 +161,11 @@ export const orders = mysqlTable(
     createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
     doc: json("doc").$type<Order>().notNull(),
   },
-  (t) => [index("orders_user_idx").on(t.userId), index("orders_created_idx").on(t.createdAt), index("orders_status_idx").on(t.status)],
+  (t) => [
+    index("orders_user_idx").on(t.userId),
+    index("orders_created_idx").on(t.createdAt),
+    index("orders_status_idx").on(t.status),
+  ],
 );
 
 export const schemePlans = mysqlTable("scheme_plans", {

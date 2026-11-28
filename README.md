@@ -10,16 +10,16 @@ Swarna is a fictional store and a reference build. Every price is `weight × tod
 
 ## What's in it
 
-| | |
-|---|---|
-| **Transparent pricing** | Live board rate for 24K/22K/18K gold, silver and platinum. Metal, making, stones, hallmark and GST shown line by line, and on the homepage a ring comes apart into those lines as you scroll. |
-| **Live gold rates** | Fetched from the browser on every visit (open [currency-api](https://github.com/fawazahmed0/exchange-api) dataset, no key), converted to an Indian board rate with India's 15% gold import duty. One feed prices everything on the site. Falls back to a labelled simulation if offline. |
-| **3D jewellery** | Procedural three.js pieces: drag to rotate, zoom, and tap white dots to learn what each part of a piece is. Stock photographs are used where a close match exists. |
-| **Catalogue** | 36 designs across rings, earrings, necklaces, chains, bangles, mangalsutra, coins and more, with Women, Men and Collections views, faceted filters and fast fuzzy search. |
-| **Gold savings schemes** | *Swarna Tola* (weight-based) and *Swarna Nidhi* (value-based): instalments, a passbook with gold-price and accumulation charts, and what the balance buys at today's rate. |
-| **India-correct checkout** | CGST + SGST vs IGST, PAN gate above ₹2 lakh, cash-limit guard, price quotes that expire, GST tax invoice. |
-| **Accounts and admin** | Sign-in with roles and KYC, wishlist, orders, plus an admin site for the rate board, catalogue, inventory (HUID), orders, schemes, reports and an audit log. |
-| **Accessible by default** | Reduced-motion layouts, keyboard paths for every 3D interaction, contrast-tested colour tokens. |
+|                            |                                                                                                                                                                                                                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Transparent pricing**    | Live board rate for 24K/22K/18K gold, silver and platinum. Metal, making, stones, hallmark and GST shown line by line, and on the homepage a ring comes apart into those lines as you scroll.                                                                                            |
+| **Live gold rates**        | Fetched from the browser on every visit (open [currency-api](https://github.com/fawazahmed0/exchange-api) dataset, no key), converted to an Indian board rate with India's 15% gold import duty. One feed prices everything on the site. Falls back to a labelled simulation if offline. |
+| **3D jewellery**           | Procedural three.js pieces: drag to rotate, zoom, and tap white dots to learn what each part of a piece is. Stock photographs are used where a close match exists.                                                                                                                       |
+| **Catalogue**              | 36 designs across rings, earrings, necklaces, chains, bangles, mangalsutra, coins and more, with Women, Men and Collections views, faceted filters and fast fuzzy search.                                                                                                                |
+| **Gold savings schemes**   | _Swarna Tola_ (weight-based) and _Swarna Nidhi_ (value-based): instalments, a passbook with gold-price and accumulation charts, and what the balance buys at today's rate.                                                                                                               |
+| **India-correct checkout** | CGST + SGST vs IGST, PAN gate above ₹2 lakh, cash-limit guard, price quotes that expire, GST tax invoice.                                                                                                                                                                                |
+| **Accounts and admin**     | Sign-in with roles and KYC, wishlist, orders, plus an admin site for the rate board, catalogue, inventory (HUID), orders, schemes, reports and an audit log.                                                                                                                             |
+| **Accessible by default**  | Reduced-motion layouts, keyboard paths for every 3D interaction, contrast-tested colour tokens.                                                                                                                                                                                          |
 
 ## Quick start
 
@@ -81,10 +81,10 @@ The same engine prices the catalogue, the bag, the invoice and the homepage anim
 
 One codebase, two data modes, chosen by `NEXT_PUBLIC_DATA_MODE`:
 
-| Mode | Backend | Use |
-|---|---|---|
+| Mode      | Backend                                                          | Use                             |
+| --------- | ---------------------------------------------------------------- | ------------------------------- |
 | `browser` | None. Procedures run in the visitor's browser against IndexedDB. | Free static-style demo (Vercel) |
-| `mysql` | Next.js server + MySQL 8 behind an RPC endpoint | Local full stack, self-hosting |
+| `mysql`   | Next.js server + MySQL 8 behind an RPC endpoint                  | Local full stack, self-hosting  |
 
 The domain core (`src/core`) is framework-free and talks to the world through ports (repositories, market feed, payments, notifications). Both modes implement the same ports, and a shared contract suite keeps them honest. Read the [architecture](docs/03-architecture.md) and the [decision records](docs/adr/).
 
@@ -107,14 +107,14 @@ docs            research, PRD, architecture, ADRs, brand guidelines
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server, browser mode |
-| `npm run check` | Lint, typecheck, tests, production build (what CI runs) |
-| `npm test` | Unit and contract tests (MySQL contract suite needs Docker) |
-| `npm run smoke` | Playwright walk through 16 user flows against a running dev server |
-| `npm run render:thumbs` | Regenerate product thumbnails from the 3D recipes |
-| `node scripts/make-brand-assets.mjs` | Regenerate the favicon, touch icon and social share image |
+| Command                              | What it does                                                       |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `npm run dev`                        | Dev server, browser mode                                           |
+| `npm run check`                      | Lint, typecheck, tests, production build (what CI runs)            |
+| `npm test`                           | Unit and contract tests (MySQL contract suite needs Docker)        |
+| `npm run smoke`                      | Playwright walk through 16 user flows against a running dev server |
+| `npm run render:thumbs`              | Regenerate product thumbnails from the 3D recipes                  |
+| `node scripts/make-brand-assets.mjs` | Regenerate the favicon, touch icon and social share image          |
 
 ## Security
 

@@ -12,7 +12,15 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import type { MotionValue } from "motion/react";
-import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
 import * as THREE from "three";
 import type { ModelRecipe } from "@/core/domain/catalog";
 import type { GoldColour, Purity } from "@/core/domain/metal";
@@ -51,15 +59,51 @@ const POSES: Record<Exclude<PieceKey, "ruby" | "reward">, Pose[]> = {
     OFF([0, 0.9, -2.6]),
     OFF([0, 0.9, -2.6]),
   ],
-  halo: [OFF([-2.2, -1.2, 1.2]), { p: [-1.05, -0.62, 0.35], s: 0.46, t: [0.25, 0.1] }, OFF([-1.4, -0.8, -1.6]), OFF([-1.4, -0.8, -1.6]), OFF([-1.4, -0.8, -1.6])],
-  jhumka: [OFF([2.3, 1.1, 0.6]), { p: [1.06, -0.12, 0.5], s: 0.48, t: [0, -0.12] }, OFF([1.4, 0.4, -1.6]), OFF([1.4, 0.4, -1.6]), OFF([1.4, 0.4, -1.6])],
-  kada: [OFF([0.8, -2.4, 1.6]), { p: [0.18, -0.95, 0.95], s: 0.5, t: [0.55, 0.15] }, OFF([0.4, -1.2, -1.6]), OFF([0.4, -1.2, -1.6]), OFF([0.4, -1.2, -1.6])],
-  pendant: [OFF([-1.9, 1.9, -0.6]), { p: [-1.0, 0.72, -0.35], s: 0.42 }, OFF([-1.3, 1.1, -2]), OFF([-1.3, 1.1, -2]), OFF([-1.3, 1.1, -2])],
+  halo: [
+    OFF([-2.2, -1.2, 1.2]),
+    { p: [-1.05, -0.62, 0.35], s: 0.46, t: [0.25, 0.1] },
+    OFF([-1.4, -0.8, -1.6]),
+    OFF([-1.4, -0.8, -1.6]),
+    OFF([-1.4, -0.8, -1.6]),
+  ],
+  jhumka: [
+    OFF([2.3, 1.1, 0.6]),
+    { p: [1.06, -0.12, 0.5], s: 0.48, t: [0, -0.12] },
+    OFF([1.4, 0.4, -1.6]),
+    OFF([1.4, 0.4, -1.6]),
+    OFF([1.4, 0.4, -1.6]),
+  ],
+  kada: [
+    OFF([0.8, -2.4, 1.6]),
+    { p: [0.18, -0.95, 0.95], s: 0.5, t: [0.55, 0.15] },
+    OFF([0.4, -1.2, -1.6]),
+    OFF([0.4, -1.2, -1.6]),
+    OFF([0.4, -1.2, -1.6]),
+  ],
+  pendant: [
+    OFF([-1.9, 1.9, -0.6]),
+    { p: [-1.0, 0.72, -0.35], s: 0.42 },
+    OFF([-1.3, 1.1, -2]),
+    OFF([-1.3, 1.1, -2]),
+    OFF([-1.3, 1.1, -2]),
+  ],
 };
 // Arrives and leaves through depth, close to centre, so it overlaps the piece it replaces.
-const RUBY: Pose[] = [OFF([0, -0.7, -2.2]), OFF([0, -0.7, -2.2]), OFF([0, -0.7, -2.2]), { p: [-0.1, -0.02, 0], s: 1.12 }, OFF([0, 0.9, -2.6])];
+const RUBY: Pose[] = [
+  OFF([0, -0.7, -2.2]),
+  OFF([0, -0.7, -2.2]),
+  OFF([0, -0.7, -2.2]),
+  { p: [-0.1, -0.02, 0], s: 1.12 },
+  OFF([0, 0.9, -2.6]),
+];
 /** The piece the savings buy: it only grows in as the passbook is spent (see rewardGain). */
-const REWARD: Pose[] = [OFF([0, 0, 0]), OFF([0, 0, 0]), OFF([0, 0, 0]), OFF([0, 0, 0]), { p: [0, 0.02, 0], s: 1.05, t: [0.3, 0] }];
+const REWARD: Pose[] = [
+  OFF([0, 0, 0]),
+  OFF([0, 0, 0]),
+  OFF([0, 0, 0]),
+  OFF([0, 0, 0]),
+  { p: [0, 0.02, 0], s: 1.05, t: [0.3, 0] },
+];
 
 /** Camera per chapter state: position and look-at. Chapter 3 is the macro dolly. */
 const CAMS: { pos: V3; look: V3 }[] = [
@@ -70,7 +114,8 @@ const CAMS: { pos: V3; look: V3 }[] = [
   { pos: [0, 0.7, 6.2], look: [0, -0.1, 0] },
 ];
 
-const lerp3 = (a: V3, b: V3, t: number, out: THREE.Vector3) => out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+const lerp3 = (a: V3, b: V3, t: number, out: THREE.Vector3) =>
+  out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
 
 /** The shared scroll coordinate, eased. One instance per scene; pieces read it every frame
  *  without re-rendering, and only the Director advances it. */
@@ -91,7 +136,15 @@ class Clock {
 /** Visitor-driven turn, added on top of the scroll-driven spin: drag the stage to rotate every piece. */
 const drag = { yaw: 0, pitch: 0, vel: 0, velPitch: 0, down: false, x: 0, y: 0 };
 
-function Director({ chapter, clock, reduced }: { chapter: MotionValue<number>; clock: Clock; reduced: boolean }) {
+function Director({
+  chapter,
+  clock,
+  reduced,
+}: {
+  chapter: MotionValue<number>;
+  clock: Clock;
+  reduced: boolean;
+}) {
   const { camera, size } = useThree();
   const pos = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
@@ -117,14 +170,31 @@ function Director({ chapter, clock, reduced }: { chapter: MotionValue<number>; c
     a.copy(pos).sub(look).multiplyScalar(back).add(look);
     // The opening reveal: a slow push in.
     const r = 1 - (1 - k.reveal) ** 3;
-    b.copy(a).sub(look).multiplyScalar(1 + (1 - r) * 0.22).add(look);
+    b.copy(a)
+      .sub(look)
+      .multiplyScalar(1 + (1 - r) * 0.22)
+      .add(look);
     camera.position.copy(b);
     camera.lookAt(look);
   });
   return null;
 }
 
-function Placed({ pose, clock, spin = 1, children, sway = 0, gain }: { pose: Pose[]; clock: Clock; spin?: number; sway?: number; gain?: (c: number) => number; children: ReactNode }) {
+function Placed({
+  pose,
+  clock,
+  spin = 1,
+  children,
+  sway = 0,
+  gain,
+}: {
+  pose: Pose[];
+  clock: Clock;
+  spin?: number;
+  sway?: number;
+  gain?: (c: number) => number;
+  children: ReactNode;
+}) {
   const g = useRef<THREE.Group>(null);
   const v = useMemo(() => new THREE.Vector3(), []);
   useFrame((st) => {
@@ -136,12 +206,19 @@ function Placed({ pose, clock, spin = 1, children, sway = 0, gain }: { pose: Pos
     const B = pose[i + 1]!;
     lerp3(A.p, B.p, t, v);
     const s = (A.s + (B.s - A.s) * t) * (gain ? gain(k.c) : 1);
-    const tilt = [(A.t?.[0] ?? 0) * (1 - t) + (B.t?.[0] ?? 0) * t, (A.t?.[1] ?? 0) * (1 - t) + (B.t?.[1] ?? 0) * t];
+    const tilt = [
+      (A.t?.[0] ?? 0) * (1 - t) + (B.t?.[0] ?? 0) * t,
+      (A.t?.[1] ?? 0) * (1 - t) + (B.t?.[1] ?? 0) * t,
+    ];
     o.position.copy(v);
     o.scale.setScalar(Math.max(0.0001, s));
     o.visible = s > 0.002;
     // Turned by the scroll, not by a timer: stop scrolling and the piece stops too.
-    o.rotation.set(tilt[0]! + drag.pitch, spin * k.c + drag.yaw + Math.sin(st.clock.elapsedTime * 0.35) * sway, tilt[1]!);
+    o.rotation.set(
+      tilt[0]! + drag.pitch,
+      spin * k.c + drag.yaw + Math.sin(st.clock.elapsedTime * 0.35) * sway,
+      tilt[1]!,
+    );
   });
   return <group ref={g}>{children}</group>;
 }
@@ -154,7 +231,17 @@ function Placed({ pose, clock, spin = 1, children, sway = 0, gain }: { pose: Pos
  */
 type LabelEls = MutableRefObject<Partial<Record<PieceKey, HTMLDivElement | null>>>;
 
-function LabelAnchor({ id, elsRef, clock, y }: { id: PieceKey; elsRef: LabelEls; clock: Clock; y: number }) {
+function LabelAnchor({
+  id,
+  elsRef,
+  clock,
+  y,
+}: {
+  id: PieceKey;
+  elsRef: LabelEls;
+  clock: Clock;
+  y: number;
+}) {
   const anchor = useRef<THREE.Group>(null);
   const v = useMemo(() => new THREE.Vector3(), []);
   const { camera, size } = useThree();
@@ -173,20 +260,45 @@ function LabelAnchor({ id, elsRef, clock, y }: { id: PieceKey; elsRef: LabelEls;
   return <group ref={anchor} position={[0, y, 0]} />;
 }
 
-function LabelCard({ piece, set }: { piece: ScenePiece; set: (el: HTMLDivElement | null) => void }) {
+function LabelCard({
+  piece,
+  set,
+}: {
+  piece: ScenePiece;
+  set: (el: HTMLDivElement | null) => void;
+}) {
   if (!piece.name) return null;
   return (
-    <div ref={set} className="absolute top-0 left-0 w-44 text-center text-ivory will-change-transform" style={{ opacity: 0, visibility: "hidden" }}>
+    <div
+      ref={set}
+      className="absolute top-0 left-0 w-44 text-center text-ivory will-change-transform"
+      style={{ opacity: 0, visibility: "hidden" }}
+    >
       <a href={piece.slug ? `/p/${piece.slug}` : "#"} tabIndex={-1} className="group block">
-        <span className="block font-display text-[0.95rem] leading-tight whitespace-nowrap group-hover:text-champagne">{piece.name}</span>
-        {piece.note ? <span className="mt-0.5 block text-[0.6875rem] leading-snug text-ivory/55">{piece.note}</span> : null}
-        {piece.price ? <span className="num mt-1 block text-[0.6875rem] tracking-[0.08em] text-champagne">{piece.price}</span> : null}
+        <span className="block font-display text-[0.95rem] leading-tight whitespace-nowrap group-hover:text-champagne">
+          {piece.name}
+        </span>
+        {piece.note ? (
+          <span className="mt-0.5 block text-[0.6875rem] leading-snug text-ivory/55">
+            {piece.note}
+          </span>
+        ) : null}
+        {piece.price ? (
+          <span className="num mt-1 block text-[0.6875rem] tracking-[0.08em] text-champagne">
+            {piece.price}
+          </span>
+        ) : null}
       </a>
     </div>
   );
 }
 
-const LABELLED: [PieceKey, number][] = [["halo", -1.25], ["jhumka", -1.3], ["kada", -1.6], ["pendant", 1.3]];
+const LABELLED: [PieceKey, number][] = [
+  ["halo", -1.25],
+  ["jhumka", -1.3],
+  ["kada", -1.6],
+  ["pendant", 1.3],
+];
 
 function Hero({ piece, clock }: { piece: ScenePiece; clock: Clock }) {
   const g = useRef<THREE.Group>(null);
@@ -201,7 +313,6 @@ function Hero({ piece, clock }: { piece: ScenePiece; clock: Clock }) {
   });
   return (
     <Placed pose={POSES.choker} clock={clock} spin={0}>
-      
       <group ref={g}>
         <Fit deps={[piece.recipe]} radius={1}>
           <Jewel recipe={piece.recipe} purity={piece.purity} colour={piece.colour} />
@@ -220,7 +331,12 @@ function Ruby({ piece, clock }: { piece: ScenePiece; clock: Clock }) {
   return (
     <Placed pose={RUBY} clock={clock} spin={0.7}>
       <Fit deps={[piece.recipe]} radius={1}>
-        <ExplodedJewel recipe={piece.recipe} purity={piece.purity} colour={piece.colour} cursor={cursor} />
+        <ExplodedJewel
+          recipe={piece.recipe}
+          purity={piece.purity}
+          colour={piece.colour}
+          cursor={cursor}
+        />
       </Fit>
     </Placed>
   );
@@ -266,12 +382,43 @@ function Studio() {
   return (
     <Environment resolution={256} frames={1}>
       <color attach="background" args={["#6f675c"]} />
-      <Lightformer form="rect" intensity={3.2} position={[0, 4, 2]} scale={[8, 2, 1]} rotation-x={Math.PI / 2.4} />
-      <Lightformer form="rect" intensity={2} position={[-4, 1, 1]} scale={[3, 6, 1]} rotation-y={Math.PI / 2} />
-      <Lightformer form="rect" intensity={2.4} position={[4, 1.5, -1]} scale={[3, 6, 1]} rotation-y={-Math.PI / 2} />
+      <Lightformer
+        form="rect"
+        intensity={3.2}
+        position={[0, 4, 2]}
+        scale={[8, 2, 1]}
+        rotation-x={Math.PI / 2.4}
+      />
+      <Lightformer
+        form="rect"
+        intensity={2}
+        position={[-4, 1, 1]}
+        scale={[3, 6, 1]}
+        rotation-y={Math.PI / 2}
+      />
+      <Lightformer
+        form="rect"
+        intensity={2.4}
+        position={[4, 1.5, -1]}
+        scale={[3, 6, 1]}
+        rotation-y={-Math.PI / 2}
+      />
       <Lightformer form="ring" intensity={4} position={[2, 3, 4]} scale={1.6} />
-      <Lightformer form="rect" intensity={1.4} position={[0, -2.5, 2]} scale={[8, 2, 1]} rotation-x={-Math.PI / 2.6} color="#f6e7cc" />
-      <Lightformer form="rect" intensity={1.6} position={[0, 1, -5]} scale={[10, 4, 1]} color="#fff8ee" />
+      <Lightformer
+        form="rect"
+        intensity={1.4}
+        position={[0, -2.5, 2]}
+        scale={[8, 2, 1]}
+        rotation-x={-Math.PI / 2.6}
+        color="#f6e7cc"
+      />
+      <Lightformer
+        form="rect"
+        intensity={1.6}
+        position={[0, 1, -5]}
+        scale={[10, 4, 1]}
+        color="#fff8ee"
+      />
     </Environment>
   );
 }
@@ -304,7 +451,9 @@ export default function Scene({
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { rootMargin: "200px" });
+    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), {
+      rootMargin: "200px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -342,7 +491,13 @@ export default function Scene({
         dpr={[1, lite ? 1.5 : 2]}
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 0.3, 5.6], fov: 30, near: 0.1, far: 60 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener("webglcontextlost", (e) => {
             e.preventDefault();
@@ -359,32 +514,57 @@ export default function Scene({
           <Hero piece={pieces.choker} clock={clock} />
           <Placed pose={POSES.halo} clock={clock} spin={0.9}>
             <Fit deps={[pieces.halo.recipe]} radius={1}>
-              <Jewel recipe={pieces.halo.recipe} purity={pieces.halo.purity} colour={pieces.halo.colour} quality={lite ? "low" : "high"} />
+              <Jewel
+                recipe={pieces.halo.recipe}
+                purity={pieces.halo.purity}
+                colour={pieces.halo.colour}
+                quality={lite ? "low" : "high"}
+              />
             </Fit>
             <LabelAnchor id="halo" elsRef={labels} clock={clock} y={-1.25} />
           </Placed>
           <Placed pose={POSES.jhumka} clock={clock} spin={0.6}>
             <Fit deps={[pieces.jhumka.recipe]} radius={1}>
-              <Jewel recipe={pieces.jhumka.recipe} purity={pieces.jhumka.purity} colour={pieces.jhumka.colour} quality="low" />
+              <Jewel
+                recipe={pieces.jhumka.recipe}
+                purity={pieces.jhumka.purity}
+                colour={pieces.jhumka.colour}
+                quality="low"
+              />
             </Fit>
             <LabelAnchor id="jhumka" elsRef={labels} clock={clock} y={-1.3} />
           </Placed>
           <Placed pose={POSES.kada} clock={clock} spin={0.8}>
             <Fit deps={[pieces.kada.recipe]} radius={1}>
-              <Jewel recipe={pieces.kada.recipe} purity={pieces.kada.purity} colour={pieces.kada.colour} quality="low" />
+              <Jewel
+                recipe={pieces.kada.recipe}
+                purity={pieces.kada.purity}
+                colour={pieces.kada.colour}
+                quality="low"
+              />
             </Fit>
             <LabelAnchor id="kada" elsRef={labels} clock={clock} y={-1.6} />
           </Placed>
           <Placed pose={POSES.pendant} clock={clock} spin={0.5}>
             <Fit deps={[pieces.pendant.recipe]} radius={1}>
-              <Jewel recipe={pieces.pendant.recipe} purity={pieces.pendant.purity} colour={pieces.pendant.colour} quality="low" />
+              <Jewel
+                recipe={pieces.pendant.recipe}
+                purity={pieces.pendant.purity}
+                colour={pieces.pendant.colour}
+                quality="low"
+              />
             </Fit>
             <LabelAnchor id="pendant" elsRef={labels} clock={clock} y={1.3} />
           </Placed>
           <Ruby piece={pieces.ruby} clock={clock} />
           <Placed pose={REWARD} clock={clock} spin={0.8} gain={rewardGain}>
             <Fit deps={[pieces.reward.recipe]} radius={1}>
-              <Jewel recipe={pieces.reward.recipe} purity={pieces.reward.purity} colour={pieces.reward.colour} quality="low" />
+              <Jewel
+                recipe={pieces.reward.recipe}
+                purity={pieces.reward.purity}
+                colour={pieces.reward.colour}
+                quality="low"
+              />
             </Fit>
           </Placed>
           <Coins coin={coin} count={coins} clock={clock} />

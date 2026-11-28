@@ -41,7 +41,11 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   const [cursor, setCursor] = useState(-1);
   const term = useDeferredValue(q.trim());
   const searching = term.length >= 2;
-  const { data, isPending } = useRpc("catalog.list", { q: term, pageSize: 6 }, { enabled: open && searching, staleTime: 30_000 });
+  const { data, isPending } = useRpc(
+    "catalog.list",
+    { q: term, pageSize: 6 },
+    { enabled: open && searching, staleTime: 30_000 },
+  );
   const items = searching ? (data?.items ?? []) : [];
 
   useEffect(() => {
@@ -80,8 +84,14 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             }}
             className="group relative flex items-center gap-4 border-b border-hairline-strong pb-3 transition-colors focus-within:border-accent"
           >
-            <Search className="size-6 shrink-0 text-muted transition-colors group-focus-within:text-accent" strokeWidth={1.25} aria-hidden />
-            <label htmlFor="sheet-search" className="sr-only">Search jewellery</label>
+            <Search
+              className="size-6 shrink-0 text-muted transition-colors group-focus-within:text-accent"
+              strokeWidth={1.25}
+              aria-hidden
+            />
+            <label htmlFor="sheet-search" className="sr-only">
+              Search jewellery
+            </label>
             <input
               ref={input}
               id="sheet-search"
@@ -107,12 +117,23 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               className="min-w-0 flex-1 bg-transparent font-display text-[clamp(1.6rem,1rem+2.6vw,2.75rem)] leading-tight tracking-[-0.01em] placeholder:text-muted/50 focus:outline-none"
             />
             {q ? (
-              <button type="button" onClick={() => (setQ(""), input.current?.focus())} className="text-sm text-muted hover:text-ink">
+              <button
+                type="button"
+                onClick={() => (setQ(""), input.current?.focus())}
+                className="text-sm text-muted hover:text-ink"
+              >
                 Clear
               </button>
             ) : null}
-            <kbd className="hidden rounded-xs border border-hairline px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted sm:inline">Esc</kbd>
-            <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-surface" aria-label="Close search">
+            <kbd className="hidden rounded-xs border border-hairline px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted sm:inline">
+              Esc
+            </kbd>
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid size-10 place-items-center rounded-full hover:bg-surface"
+              aria-label="Close search"
+            >
               <X className="size-5" strokeWidth={1.5} />
             </button>
           </form>
@@ -121,31 +142,55 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             <div id="sheet-results" className="mt-8">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="text-[0.75rem] tracking-[0.18em] text-muted uppercase">
-                  {isPending && !data ? "Searching…" : data?.total ? `${data.total} ${data.total === 1 ? "piece" : "pieces"}` : "No pieces"}
+                  {isPending && !data
+                    ? "Searching…"
+                    : data?.total
+                      ? `${data.total} ${data.total === 1 ? "piece" : "pieces"}`
+                      : "No pieces"}
                 </p>
                 {data?.total ? (
-                  <button onClick={() => go(`/jewellery?q=${encodeURIComponent(term)}`)} className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-accent-text">
+                  <button
+                    onClick={() => go(`/jewellery?q=${encodeURIComponent(term)}`)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-accent-text"
+                  >
                     See all results <ArrowRight className="size-4" />
                   </button>
                 ) : null}
               </div>
               {items.length ? (
-                <ul role="listbox" aria-label="Results" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <ul
+                  role="listbox"
+                  aria-label="Results"
+                  className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3"
+                >
                   {items.map((it, i) => (
                     <li key={it.id} id={`hit-${i}`} role="option" aria-selected={i === cursor}>
                       <Link
                         href={`/p/${it.slug}`}
                         onClick={onClose}
                         onMouseEnter={() => setCursor(i)}
-                        className={cn("search-hit group flex items-center gap-3 rounded-xs border p-2 transition-colors", i === cursor ? "border-accent bg-surface" : "border-hairline hover:border-hairline-strong")}
+                        className={cn(
+                          "search-hit group flex items-center gap-3 rounded-xs border p-2 transition-colors",
+                          i === cursor
+                            ? "border-accent bg-surface"
+                            : "border-hairline hover:border-hairline-strong",
+                        )}
                         style={{ animationDelay: `${i * 40}ms` }}
                       >
                         <span className="relative size-16 shrink-0 overflow-hidden rounded-xs bg-surface sm:size-20">
-                          <Image src={`/renders/${it.id}.webp`} alt="" fill sizes="80px" className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105" />
+                          <Image
+                            src={`/renders/${it.id}.webp`}
+                            alt=""
+                            fill
+                            sizes="80px"
+                            className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                          />
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">{it.name}</span>
-                          <span className="block truncate text-xs text-muted">{PURITIES[it.purity].label}</span>
+                          <span className="block truncate text-xs text-muted">
+                            {PURITIES[it.purity].label}
+                          </span>
                           <span className="num mt-1 block text-sm">{formatINR(it.price)}</span>
                         </span>
                       </Link>
@@ -154,7 +199,8 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                 </ul>
               ) : !isPending ? (
                 <p className="mt-6 text-body-l text-muted">
-                  Nothing matches &ldquo;{term}&rdquo;. Try a stone (ruby, polki), a purity (22K) or a piece (kada, hoops).
+                  Nothing matches &ldquo;{term}&rdquo;. Try a stone (ruby, polki), a purity (22K) or
+                  a piece (kada, hoops).
                 </p>
               ) : null}
             </div>
@@ -165,7 +211,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {TRY.map(([label, href]) => (
                     <li key={label}>
-                      <button onClick={() => go(href)} className="inline-flex h-10 items-center rounded-full border border-hairline-strong px-4 text-sm transition-colors hover:border-accent hover:text-accent-text">
+                      <button
+                        onClick={() => go(href)}
+                        className="inline-flex h-10 items-center rounded-full border border-hairline-strong px-4 text-sm transition-colors hover:border-accent hover:text-accent-text"
+                      >
                         {label}
                       </button>
                     </li>
@@ -177,7 +226,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                 <ul className="mt-2 divide-y divide-hairline">
                   {SHOP.map(([label, href, note]) => (
                     <li key={label}>
-                      <button onClick={() => go(href)} className="group flex w-full items-center justify-between gap-4 py-3 text-left">
+                      <button
+                        onClick={() => go(href)}
+                        className="group flex w-full items-center justify-between gap-4 py-3 text-left"
+                      >
                         <span>
                           <span className="font-display text-xl">{label}</span>
                           <span className="ml-3 text-sm text-muted">{note}</span>

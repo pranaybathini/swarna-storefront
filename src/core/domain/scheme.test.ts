@@ -22,7 +22,12 @@ const plan = (kind: SchemePlan["kind"], over: Partial<SchemePlan> = {}): SchemeP
   tagline: "",
   kind,
   purity: "22K",
-  benefit: kind === "value" ? { kind: "making-waiver" } : kind === "weight" ? { kind: "bonus-instalment", count: 1 } : { kind: "none" },
+  benefit:
+    kind === "value"
+      ? { kind: "making-waiver" }
+      : kind === "weight"
+        ? { kind: "bonus-instalment", count: 1 }
+        : { kind: "none" },
   graceDays: 7,
   maxLate: 1,
   redeemWindowDays: 60,
@@ -36,13 +41,26 @@ const plan = (kind: SchemePlan["kind"], over: Partial<SchemePlan> = {}): SchemeP
   ...over,
 });
 
-const enrol = (p: SchemePlan, tenure: number, start = "2026-01-10", instalment = rupees(5000)): Enrolment => ({
+const enrol = (
+  p: SchemePlan,
+  tenure: number,
+  start = "2026-01-10",
+  instalment = rupees(5000),
+): Enrolment => ({
   id: "e1",
   number: "SW-1",
   planId: p.id,
   planName: p.name,
   userId: "u1",
-  terms: { kind: p.kind, purity: p.purity, benefit: p.benefit, graceDays: p.graceDays, maxLate: p.maxLate, redeemWindowDays: p.redeemWindowDays, earlyClosureAfter: p.earlyClosureAfter },
+  terms: {
+    kind: p.kind,
+    purity: p.purity,
+    benefit: p.benefit,
+    graceDays: p.graceDays,
+    maxLate: p.maxLate,
+    redeemWindowDays: p.redeemWindowDays,
+    earlyClosureAfter: p.earlyClosureAfter,
+  },
   instalment,
   tenureMonths: tenure,
   startDate: start,
@@ -51,8 +69,22 @@ const enrol = (p: SchemePlan, tenure: number, start = "2026-01-10", instalment =
 });
 
 let seq = 0;
-const pay = (e: Enrolment, month: number, date: string, amount: Paise = e.instalment, rate?: number): LedgerEntry => {
-  const base = { id: `l${seq++}`, enrolmentId: e.id, at: `${date}T06:00:00.000Z`, kind: "instalment" as const, month, amount, ref: "pay" };
+const pay = (
+  e: Enrolment,
+  month: number,
+  date: string,
+  amount: Paise = e.instalment,
+  rate?: number,
+): LedgerEntry => {
+  const base = {
+    id: `l${seq++}`,
+    enrolmentId: e.id,
+    at: `${date}T06:00:00.000Z`,
+    kind: "instalment" as const,
+    month,
+    amount,
+    ref: "pay",
+  };
   if (!rate) return base;
   const c = convert(amount, perGram(rate));
   return { ...base, rateSnapshotId: "r", rate: perGram(rate), mg: c.mg, residual: c.residual };
@@ -68,12 +100,16 @@ describe("conversion", () => {
   });
   it("never credits more than was paid (property)", () => {
     fc.assert(
-      fc.property(fc.integer({ min: 1, max: 1e9 }), fc.integer({ min: 1000, max: 5e6 }), (amt, rate) => {
-        const c = convert(amt as Paise, perGram(rate));
-        expect(c.cost).toBeLessThanOrEqual(amt);
-        expect(gramsValue(c.mg, perGram(rate))).toBe(c.cost);
-        expect(c.residual).toBeLessThan(rate / 1000 + 1);
-      }),
+      fc.property(
+        fc.integer({ min: 1, max: 1e9 }),
+        fc.integer({ min: 1000, max: 5e6 }),
+        (amt, rate) => {
+          const c = convert(amt as Paise, perGram(rate));
+          expect(c.cost).toBeLessThanOrEqual(amt);
+          expect(gramsValue(c.mg, perGram(rate))).toBe(c.cost);
+          expect(c.residual).toBeLessThan(rate / 1000 + 1);
+        },
+      ),
     );
   });
 });
@@ -107,7 +143,11 @@ describe("value plan: 9 months, collect later with making waived", () => {
   });
 
   it("forfeits the benefit after too many late instalments", () => {
-    const late = entries.map((x, i) => (i < 2 && x.kind === "instalment" ? { ...x, at: `${addMonths(e.startDate, i)}`.replace(/-(\d\d)$/, "-28") + "T06:00:00.000Z" } : x));
+    const late = entries.map((x, i) =>
+      i < 2 && x.kind === "instalment"
+        ? { ...x, at: `${addMonths(e.startDate, i)}`.replace(/-(\d\d)$/, "-28") + "T06:00:00.000Z" }
+        : x,
+    );
     expect(passbook(e, late, "2026-06-01").lateCount).toBe(2);
     expect(passbook(e, late, "2026-06-01").benefitForfeited).toBe(true);
   });
@@ -116,7 +156,10 @@ describe("value plan: 9 months, collect later with making waived", () => {
 describe("weight plan: 10 months at each day's rate, the 11th month from the store", () => {
   const p = plan("weight");
   const e = enrol(p, 10);
-  const rates = [1_250_000, 1_262_000, 1_240_000, 1_255_000, 1_270_000, 1_281_000, 1_275_000, 1_290_000, 1_300_000, 1_296_000];
+  const rates = [
+    1_250_000, 1_262_000, 1_240_000, 1_255_000, 1_270_000, 1_281_000, 1_275_000, 1_290_000,
+    1_300_000, 1_296_000,
+  ];
   const entries = rates.map((r, i) => pay(e, i + 1, addMonths(e.startDate, i), e.instalment, r));
 
   it("accumulates grams instalment by instalment", () => {
@@ -136,7 +179,14 @@ describe("weight plan: 10 months at each day's rate, the 11th month from the sto
 describe("flexi plan: any amount, gold fixed at maturity", () => {
   const p = plan("flexi");
   const e = enrol(p, 6, "2026-01-10", rupees(1000));
-  const amounts = [rupees(2000), rupees(5000), rupees(1000), rupees(10_000), rupees(3000), rupees(4000)];
+  const amounts = [
+    rupees(2000),
+    rupees(5000),
+    rupees(1000),
+    rupees(10_000),
+    rupees(3000),
+    rupees(4000),
+  ];
   const entries = amounts.map((a, i) => pay(e, i + 1, addMonths(e.startDate, i), a));
 
   it("holds rupees until maturity, then asks for one conversion", () => {
@@ -147,7 +197,10 @@ describe("flexi plan: any amount, gold fixed at maturity", () => {
 
   it("validates flexible amounts against the plan", () => {
     const fresh = passbook(e, [], "2026-01-10");
-    expect(checkInstalment(e, p, fresh, rupees(1500), "2026-01-10")).toEqual({ ok: true, month: 1 });
+    expect(checkInstalment(e, p, fresh, rupees(1500), "2026-01-10")).toEqual({
+      ok: true,
+      month: 1,
+    });
     expect(checkInstalment(e, p, fresh, rupees(1200), "2026-01-10").ok).toBe(false);
     expect(checkInstalment(e, p, fresh, rupees(500), "2026-01-10").ok).toBe(false);
   });

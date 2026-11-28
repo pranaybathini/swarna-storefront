@@ -21,7 +21,11 @@ interface Row {
   sign?: "−" | "";
 }
 
-export function ledgerRows(b: Breakup, product: Pick<Product, "making">, variant: Pick<Variant, "stones" | "purity">): Row[] {
+export function ledgerRows(
+  b: Breakup,
+  product: Pick<Product, "making">,
+  variant: Pick<Variant, "stones" | "purity">,
+): Row[] {
   const qty = b.qty > 1 ? ` × ${b.qty}` : "";
   const rows: Row[] = [
     {
@@ -30,19 +34,51 @@ export function ledgerRows(b: Breakup, product: Pick<Product, "making">, variant
       working: `${formatGrams((b.netWeight / b.qty) as Milligrams)} × ${formatRate(b.rate)}${qty}`,
       amount: b.components.metal,
     },
-    { key: "making", label: "Making charges", working: describeMaking(product.making), amount: b.components.making },
+    {
+      key: "making",
+      label: "Making charges",
+      working: describeMaking(product.making),
+      amount: b.components.making,
+    },
   ];
-  if (b.components.stones > 0) rows.push({ key: "stones", label: "Stones", working: describeStones(variant.stones), amount: b.components.stones });
-  if (b.components.other > 0) rows.push({ key: "other", label: "Hallmarking", working: "BIS hallmark & HUID", amount: b.components.other });
-  for (const d of b.discounts) rows.push({ key: `d-${d.id}`, label: d.label, working: `off ${d.component}`, amount: d.amount, sign: "−" });
+  if (b.components.stones > 0)
+    rows.push({
+      key: "stones",
+      label: "Stones",
+      working: describeStones(variant.stones),
+      amount: b.components.stones,
+    });
+  if (b.components.other > 0)
+    rows.push({
+      key: "other",
+      label: "Hallmarking",
+      working: "BIS hallmark & HUID",
+      amount: b.components.other,
+    });
+  for (const d of b.discounts)
+    rows.push({
+      key: `d-${d.id}`,
+      label: d.label,
+      working: `off ${d.component}`,
+      amount: d.amount,
+      sign: "−",
+    });
   const gstRates = [...new Set(b.taxes.map((t) => (t.kind === "IGST" ? t.rate : t.rate * 2)))];
   rows.push({
     key: "gst",
     label: `GST ${gstRates.map((r) => formatBp(r as never)).join(" + ")}`,
-    working: b.interState ? "IGST, inter-state" : `CGST + SGST, ${formatINR(b.taxes.find((t) => t.kind === "CGST")?.amount ?? (0 as Paise), { paise: true })} each`,
+    working: b.interState
+      ? "IGST, inter-state"
+      : `CGST + SGST, ${formatINR(b.taxes.find((t) => t.kind === "CGST")?.amount ?? (0 as Paise), { paise: true })} each`,
     amount: b.taxTotal,
   });
-  if (b.roundOff !== 0) rows.push({ key: "round", label: "Round off", amount: Math.abs(b.roundOff) as Paise, sign: b.roundOff < 0 ? "−" : "" });
+  if (b.roundOff !== 0)
+    rows.push({
+      key: "round",
+      label: "Round off",
+      amount: Math.abs(b.roundOff) as Paise,
+      sign: b.roundOff < 0 ? "−" : "",
+    });
   return rows;
 }
 
@@ -73,16 +109,26 @@ export function Ledger({
         {rows.map((r, i) => (
           <div
             key={r.key}
-            className={cn("grid grid-cols-[1fr_auto] items-baseline gap-x-6", compact ? "py-2" : "py-2.5", stagger && "ledger-row")}
+            className={cn(
+              "grid grid-cols-[1fr_auto] items-baseline gap-x-6",
+              compact ? "py-2" : "py-2.5",
+              stagger && "ledger-row",
+            )}
             style={stagger ? ({ "--i": i } as CSSProperties) : undefined}
           >
             <dt className={cn(compact && "min-w-0 truncate")}>
               <span>{r.label}</span>
-              {r.working ? <span className={cn("num text-sm text-muted", compact ? "ml-2" : "block")}>{r.working}</span> : null}
+              {r.working ? (
+                <span className={cn("num text-sm text-muted", compact ? "ml-2" : "block")}>
+                  {r.working}
+                </span>
+              ) : null}
             </dt>
             <dd className="num text-right">
               {r.sign === "−" ? "−" : r.key === "round" ? "+" : ""}
-              {r.key === "round" ? formatINR(r.amount, { paise: true }) : formatINR(r.amount, { paise: r.key === "gst" })}
+              {r.key === "round"
+                ? formatINR(r.amount, { paise: true })
+                : formatINR(r.amount, { paise: r.key === "gst" })}
             </dd>
           </div>
         ))}
@@ -90,9 +136,16 @@ export function Ledger({
       <div className={cn("flex items-baseline justify-between gap-6", compact ? "pt-3" : "pt-4")}>
         <span className="text-muted">
           {totalLabel}
-          <span className="block text-sm">incl. GST{breakup.savings > 0 ? ` · you save ${formatINR(breakup.savings)}` : ""}</span>
+          <span className="block text-sm">
+            incl. GST{breakup.savings > 0 ? ` · you save ${formatINR(breakup.savings)}` : ""}
+          </span>
         </span>
-        <span className={cn("num font-medium leading-none tracking-[-0.02em]", compact ? "text-[2.25rem]" : "text-[2.5rem]")}>
+        <span
+          className={cn(
+            "num font-medium leading-none tracking-[-0.02em]",
+            compact ? "text-[2.25rem]" : "text-[2.5rem]",
+          )}
+        >
           <Rolling value={breakup.total} format={(v) => formatINR(v as Paise)} />
         </span>
       </div>

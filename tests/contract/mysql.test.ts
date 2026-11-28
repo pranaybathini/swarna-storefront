@@ -19,7 +19,8 @@ const dockerUp = (() => {
   }
 })();
 
-if (!dockerUp && process.env.REQUIRE_DOCKER) throw new Error("Docker is required for the MySQL contract tests");
+if (!dockerUp && process.env.REQUIRE_DOCKER)
+  throw new Error("Docker is required for the MySQL contract tests");
 
 if (dockerUp) {
   let container: StartedMySqlContainer;

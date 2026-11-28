@@ -29,19 +29,66 @@ interface Chapter {
   rows: ReturnType<typeof ledgerRows>;
 }
 
-const ROW_STEP: Record<string, StoryStep> = { metal: "metal", making: "making", stones: "stones", other: "hallmark", gst: "gst", round: "total" };
+const ROW_STEP: Record<string, StoryStep> = {
+  metal: "metal",
+  making: "making",
+  stones: "stones",
+  other: "hallmark",
+  gst: "gst",
+  round: "total",
+};
 
-function chapters(b: Breakup, product: Pick<Product, "making">, variant: Pick<Variant, "stones" | "purity">, metalWord: string): Chapter[] {
+function chapters(
+  b: Breakup,
+  product: Pick<Product, "making">,
+  variant: Pick<Variant, "stones" | "purity">,
+  metalWord: string,
+): Chapter[] {
   const rows = ledgerRows(b, product, variant);
-  const at = (s: StoryStep) => rows.filter((r) => (ROW_STEP[r.key] ?? (r.key.startsWith("d-") ? "gst" : "total")) === s);
+  const at = (s: StoryStep) =>
+    rows.filter((r) => (ROW_STEP[r.key] ?? (r.key.startsWith("d-") ? "gst" : "total")) === s);
   const out: Chapter[] = [
-    { step: "metal", title: "The metal", says: `You pay for the ${metalWord} by its net weight, at today's rate. Stones are weighed and priced separately.`, rows: at("metal") },
-    { step: "making", title: "The making", says: "Design, casting, setting and hand-finishing. Charged openly, as a share of the metal or per gram.", rows: at("making") },
+    {
+      step: "metal",
+      title: "The metal",
+      says: `You pay for the ${metalWord} by its net weight, at today's rate. Stones are weighed and priced separately.`,
+      rows: at("metal"),
+    },
+    {
+      step: "making",
+      title: "The making",
+      says: "Design, casting, setting and hand-finishing. Charged openly, as a share of the metal or per gram.",
+      rows: at("making"),
+    },
   ];
-  if (at("stones").length) out.push({ step: "stones", title: "The stones", says: "Priced stone by stone, by their own weight and grade, never by the weight of the gold.", rows: at("stones") });
-  if (at("hallmark").length) out.push({ step: "hallmark", title: "The hallmark", says: "A BIS hallmark with a unique HUID, which you can verify yourself in the BIS Care app.", rows: at("hallmark") });
-  out.push({ step: "gst", title: "The tax", says: b.interState ? "GST on everything above, as IGST for delivery outside our state." : "GST on everything above: half to the centre, half to the state.", rows: at("gst") });
-  out.push({ step: "total", title: "Your price", says: "Nothing else is added at checkout.", rows: at("total") });
+  if (at("stones").length)
+    out.push({
+      step: "stones",
+      title: "The stones",
+      says: "Priced stone by stone, by their own weight and grade, never by the weight of the gold.",
+      rows: at("stones"),
+    });
+  if (at("hallmark").length)
+    out.push({
+      step: "hallmark",
+      title: "The hallmark",
+      says: "A BIS hallmark with a unique HUID, which you can verify yourself in the BIS Care app.",
+      rows: at("hallmark"),
+    });
+  out.push({
+    step: "gst",
+    title: "The tax",
+    says: b.interState
+      ? "GST on everything above, as IGST for delivery outside our state."
+      : "GST on everything above: half to the centre, half to the state.",
+    rows: at("gst"),
+  });
+  out.push({
+    step: "total",
+    title: "Your price",
+    says: "Nothing else is added at checkout.",
+    rows: at("total"),
+  });
   return out;
 }
 
@@ -89,12 +136,21 @@ export function PriceStory({
     </ViewTransition>
   ) : null;
   const section = useRef<HTMLElement>(null);
-  const list = useMemo(() => (breakup ? chapters(breakup, product, variant, metalWord) : []), [breakup, product, variant, metalWord]);
+  const list = useMemo(
+    () => (breakup ? chapters(breakup, product, variant, metalWord) : []),
+    [breakup, product, variant, metalWord],
+  );
   const n = list.length + 1; // + the intro
   const [active, setActive] = useState(0);
   const cursor = useRef<StoryCursor>({ step: "whole" });
   const { turnRef, bind } = useTurn();
-  const step: StoryStep = reduced ? (list.some((c) => c.step === "stones") ? "stones" : "making") : active === 0 ? "whole" : (list[active - 1]?.step ?? "whole");
+  const step: StoryStep = reduced
+    ? list.some((c) => c.step === "stones")
+      ? "stones"
+      : "making"
+    : active === 0
+      ? "whole"
+      : (list[active - 1]?.step ?? "whole");
   useEffect(() => {
     cursor.current.step = step;
   }, [step]);
@@ -111,7 +167,10 @@ export function PriceStory({
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (span * (i + 0.15)) / (n - 0.15), behavior: reduced ? "auto" : "smooth" });
+    window.scrollTo({
+      top: top + (span * (i + 0.15)) / (n - 0.15),
+      behavior: reduced ? "auto" : "smooth",
+    });
   };
 
   const total = breakup?.total ?? (0 as Paise);
@@ -125,13 +184,27 @@ export function PriceStory({
     <dl className="divide-y divide-hairline border-y border-hairline">
       {list.flatMap((c, ci) =>
         c.rows.map((r) => {
-          const state = all ? "past" : ci + 1 < active ? "past" : ci + 1 === active ? "now" : "next";
+          const state = all
+            ? "past"
+            : ci + 1 < active
+              ? "past"
+              : ci + 1 === active
+                ? "now"
+                : "next";
           if (state === "next") return null;
           return (
-            <div key={r.key} className={cn("grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-2 transition-colors duration-[240ms]", state === "now" ? "text-ink" : "text-muted")}>
+            <div
+              key={r.key}
+              className={cn(
+                "grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-2 transition-colors duration-[240ms]",
+                state === "now" ? "text-ink" : "text-muted",
+              )}
+            >
               <dt className="min-w-0">
                 <span>{r.label}</span>
-                {r.working ? <span className="num block text-sm text-muted">{r.working}</span> : null}
+                {r.working ? (
+                  <span className="num block text-sm text-muted">{r.working}</span>
+                ) : null}
               </dt>
               <dd className={cn("num text-right", state === "now" && "font-medium")}>
                 {r.sign === "−" ? "−" : r.key === "round" ? "+" : ""}
@@ -148,9 +221,20 @@ export function PriceStory({
     return (
       <section aria-label="Price, taken apart" className="jaali relative bg-surface">
         <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,20rem)]">
-          <div>{intro}<div className="mt-8">{ledger(true)}</div>{finale}</div>
+          <div>
+            {intro}
+            <div className="mt-8">{ledger(true)}</div>
+            {finale}
+          </div>
           <div className="aspect-square lg:aspect-auto lg:min-h-[32rem]">
-            <StoryCanvas recipe={product.model} purity={variant.purity} colour={variant.colour} cursor={cursor} turnRef={turnRef} label={label} />
+            <StoryCanvas
+              recipe={product.model}
+              purity={variant.purity}
+              colour={variant.colour}
+              cursor={cursor}
+              turnRef={turnRef}
+              label={label}
+            />
           </div>
           {aside ? <div className="hidden lg:block">{aside}</div> : null}
         </div>
@@ -159,8 +243,16 @@ export function PriceStory({
   }
 
   return (
-    <section ref={section} aria-label="Price, taken apart" className="relative" style={{ height: `${60 + n * 62}svh` }}>
-      <div {...bind} className="jaali sticky top-16 h-[calc(100svh-4rem)] cursor-grab touch-pan-y overflow-hidden bg-surface active:cursor-grabbing">
+    <section
+      ref={section}
+      aria-label="Price, taken apart"
+      className="relative"
+      style={{ height: `${60 + n * 62}svh` }}
+    >
+      <div
+        {...bind}
+        className="jaali sticky top-16 h-[calc(100svh-4rem)] cursor-grab touch-pan-y overflow-hidden bg-surface active:cursor-grabbing"
+      >
         {posterEl}
         <StoryCanvas
           onReady={onReady}
@@ -178,7 +270,10 @@ export function PriceStory({
             {active === 0 ? (
               <div key="intro" className="story-in">
                 {intro}
-                <button onClick={() => go(1)} className="mt-6 inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
+                <button
+                  onClick={() => go(1)}
+                  className="mt-6 inline-flex items-center gap-2 text-sm text-muted hover:text-ink"
+                >
                   <ArrowDown className="size-4" /> Scroll, and we&apos;ll take the price apart
                 </button>
               </div>
@@ -193,14 +288,31 @@ export function PriceStory({
                   {chapter?.rows.map((r) => (
                     <p key={r.key} className="num flex items-baseline justify-between gap-4">
                       <span className="text-sm text-muted">{r.working ?? r.label}</span>
-                      <span className="font-medium">{r.sign === "−" ? "−" : ""}{formatINR(r.amount, { paise: r.key === "gst" || r.key === "round" })}</span>
+                      <span className="font-medium">
+                        {r.sign === "−" ? "−" : ""}
+                        {formatINR(r.amount, { paise: r.key === "gst" || r.key === "round" })}
+                      </span>
                     </p>
                   ))}
                 </div>
-                <div className={cn("mt-auto flex items-baseline justify-between gap-6 pt-4 lg:mt-0", atTotal ? "" : "text-muted")}>
+                <div
+                  className={cn(
+                    "mt-auto flex items-baseline justify-between gap-6 pt-4 lg:mt-0",
+                    atTotal ? "" : "text-muted",
+                  )}
+                >
                   <span>{atTotal ? "Total, incl. GST" : "So far"}</span>
-                  <span className={cn("num font-medium leading-none tracking-[-0.02em] text-ink", atTotal ? "text-[2.5rem]" : "text-[1.5rem]")}>
-                    <Rolling value={atTotal ? total : running} format={(v) => formatINR(v as Paise)} ms={420} />
+                  <span
+                    className={cn(
+                      "num font-medium leading-none tracking-[-0.02em] text-ink",
+                      atTotal ? "text-[2.5rem]" : "text-[1.5rem]",
+                    )}
+                  >
+                    <Rolling
+                      value={atTotal ? total : running}
+                      format={(v) => formatINR(v as Paise)}
+                      ms={420}
+                    />
                   </span>
                 </div>
                 {atTotal ? <div className="story-in mt-5">{finale}</div> : null}
@@ -208,17 +320,31 @@ export function PriceStory({
             )}
           </div>
           <div className="hidden lg:block" />
-          {aside ? <div className="hidden min-h-0 overflow-y-auto lg:flex lg:flex-col lg:justify-center">{aside}</div> : null}
+          {aside ? (
+            <div className="hidden min-h-0 overflow-y-auto lg:flex lg:flex-col lg:justify-center">
+              {aside}
+            </div>
+          ) : null}
         </div>
 
-        <nav aria-label="Parts of the price" className="absolute inset-x-0 top-3 lg:top-auto lg:bottom-6">
+        <nav
+          aria-label="Parts of the price"
+          className="absolute inset-x-0 top-3 lg:top-auto lg:bottom-6"
+        >
           <ol className="flex justify-center px-2 text-[0.8125rem] sm:gap-1 sm:text-sm">
             {list.map((c, i) => (
               <li key={c.step}>
                 <button
                   onClick={() => go(i + 1)}
                   aria-current={active === i + 1 ? "step" : undefined}
-                  className={cn("h-9 rounded-full px-2.5 transition-colors sm:px-3 duration-[240ms]", active === i + 1 ? "bg-ink text-bg" : active > i + 1 ? "text-ink hover:bg-ink/5" : "text-muted hover:text-ink")}
+                  className={cn(
+                    "h-9 rounded-full px-2.5 transition-colors sm:px-3 duration-[240ms]",
+                    active === i + 1
+                      ? "bg-ink text-bg"
+                      : active > i + 1
+                        ? "text-ink hover:bg-ink/5"
+                        : "text-muted hover:text-ink",
+                  )}
                 >
                   {c.title.replace(/^The |^Your /, "").replace(/^./, (x) => x.toUpperCase())}
                 </button>

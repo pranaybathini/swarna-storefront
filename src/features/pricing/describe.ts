@@ -28,7 +28,10 @@ const STONE_NAMES: Record<Stone["kind"], string> = {
 export function describeStones(stones: Stone[]): string {
   if (!stones.length) return "";
   return stones
-    .map((s) => `${STONE_NAMES[s.kind]}${s.labGrown ? " (lab-grown)" : ""} ${s.count > 1 ? `×${s.count}, ` : ""}${formatCarats(s.weight as CentiCarats)}`)
+    .map(
+      (s) =>
+        `${STONE_NAMES[s.kind]}${s.labGrown ? " (lab-grown)" : ""} ${s.count > 1 ? `×${s.count}, ` : ""}${formatCarats(s.weight as CentiCarats)}`,
+    )
     .join(" · ");
 }
 

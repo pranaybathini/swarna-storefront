@@ -20,7 +20,12 @@ import { HOW } from "./copy";
 import { MonthStrip } from "./MonthStrip";
 
 const inr = (r: number) => formatINR((r * 100) as Paise);
-const fmt = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const fmt = (d: string) =>
+  new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 export function Join({ planId }: { planId: string }) {
   const sp = useSearchParams();
@@ -39,7 +44,12 @@ export function Join({ planId }: { planId: string }) {
   const [error, setError] = useState<string>();
 
   if (plans.isPending || loading) return <div className="min-h-[70vh]" aria-busy />;
-  if (!plan) return <div className="mx-auto max-w-xl px-4 py-24"><Notice tone="error">That plan isn&apos;t open for new members.</Notice></div>;
+  if (!plan)
+    return (
+      <div className="mx-auto max-w-xl px-4 py-24">
+        <Notice tone="error">That plan isn&apos;t open for new members.</Notice>
+      </div>
+    );
 
   const t = tenure ?? (plan.tenures.includes(tenureQ) ? tenureQ : plan.tenures.at(-1)!);
   const min = plan.minInstalment / 100;
@@ -66,7 +76,9 @@ export function Join({ planId }: { planId: string }) {
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 pt-10 pb-24 sm:px-6">
-      <Link href="/schemes" className="text-sm text-muted hover:text-ink">← All schemes</Link>
+      <Link href="/schemes" className="text-sm text-muted hover:text-ink">
+        ← All schemes
+      </Link>
       <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
         <div className="min-w-0 space-y-10">
           <h1 className="font-display text-display-l">Join {plan.name}</h1>
@@ -76,25 +88,48 @@ export function Join({ planId }: { planId: string }) {
               <p className="num text-muted">Signed in as +91 {user.phone}</p>
             ) : (
               <>
-                <p className="text-muted">Your passbook lives in your account, so start with your mobile number.</p>
-                <button className="btn btn-primary mt-4" onClick={() => signIn.open(`Sign in to join ${plan.name}. New here? This creates your account.`)}>Sign in with mobile</button>
+                <p className="text-muted">
+                  Your passbook lives in your account, so start with your mobile number.
+                </p>
+                <button
+                  className="btn btn-primary mt-4"
+                  onClick={() =>
+                    signIn.open(
+                      `Sign in to join ${plan.name}. New here? This creates your account.`,
+                    )
+                  }
+                >
+                  Sign in with mobile
+                </button>
               </>
             )}
           </Step>
 
           <Step n={2} title="Your details" done={kycDone} active={stage === 2}>
             {!user ? (
-              <p className="text-muted">Name as on PAN, date of birth, PAN, address and a nominee. No Aadhaar.</p>
+              <p className="text-muted">
+                Name as on PAN, date of birth, PAN, address and a nominee. No Aadhaar.
+              </p>
             ) : kycDone ? (
               <div className="text-sm">
                 <p className="font-medium">{user.kyc!.fullName}</p>
-                <p className="num text-muted">PAN {maskPan(user.kyc!.pan)} · born {fmt(user.kyc!.dob)}</p>
+                <p className="num text-muted">
+                  PAN {maskPan(user.kyc!.pan)} · born {fmt(user.kyc!.dob)}
+                </p>
                 <p className="text-muted">{addressLine(user.kyc!.address)}</p>
-                <p className="text-muted">Nominee: {user.kyc!.nominee.name} ({user.kyc!.nominee.relation})</p>
-                <button className="link mt-2" onClick={() => setEditKyc(true)}>Change details</button>
+                <p className="text-muted">
+                  Nominee: {user.kyc!.nominee.name} ({user.kyc!.nominee.relation})
+                </p>
+                <button className="link mt-2" onClick={() => setEditKyc(true)}>
+                  Change details
+                </button>
               </div>
             ) : (
-              <KycForm user={user} submitLabel="Save and continue" onSaved={(u) => (qc.setQueryData(["auth.me", {}], u), setEditKyc(false))} />
+              <KycForm
+                user={user}
+                submitLabel="Save and continue"
+                onSaved={(u) => (qc.setQueryData(["auth.me", {}], u), setEditKyc(false))}
+              />
             )}
           </Step>
 
@@ -112,14 +147,27 @@ export function Join({ planId }: { planId: string }) {
                     value={amount}
                     onChange={(e) => setAmount(Number(e.target.value))}
                     hint={`${inr(min)} to ${inr(max)}, in steps of ${inr(step)}.${plan.fixedInstalment ? " The same every month." : " Change it any month."}`}
-                    error={amountOk ? undefined : `Choose an amount from ${inr(min)} to ${inr(max)}, in steps of ${inr(step)}.`}
+                    error={
+                      amountOk
+                        ? undefined
+                        : `Choose an amount from ${inr(min)} to ${inr(max)}, in steps of ${inr(step)}.`
+                    }
                   />
                   {plan.tenures.length > 1 ? (
                     <div>
                       <p className="mb-1.5 text-sm font-medium">For</p>
                       <div className="flex flex-wrap gap-2">
                         {plan.tenures.map((x) => (
-                          <button key={x} type="button" aria-pressed={x === t} onClick={() => setTenure(x)} className={cn("num min-h-11 min-w-11 rounded-xs border px-3 text-sm", x === t ? "border-ink bg-ink text-bg" : "border-hairline-strong")}>
+                          <button
+                            key={x}
+                            type="button"
+                            aria-pressed={x === t}
+                            onClick={() => setTenure(x)}
+                            className={cn(
+                              "num min-h-11 min-w-11 rounded-xs border px-3 text-sm",
+                              x === t ? "border-ink bg-ink text-bg" : "border-hairline-strong",
+                            )}
+                          >
                             {x} mo
                           </button>
                         ))}
@@ -135,24 +183,48 @@ export function Join({ planId }: { planId: string }) {
                   <Term k="Redeem until" v={fmt(addDays(maturity, plan.redeemWindowDays))} />
                   <Term k="Late payments allowed" v={`${plan.maxLate}`} />
                   <Term k="Close early after" v={`${plan.earlyClosureAfter} instalments`} />
-                  <Term k="Benefit" v={plan.benefit.kind === "making-waiver" ? "0% making" : plan.benefit.kind === "bonus-instalment" ? "Month 11 on us" : "None"} />
+                  <Term
+                    k="Benefit"
+                    v={
+                      plan.benefit.kind === "making-waiver"
+                        ? "0% making"
+                        : plan.benefit.kind === "bonus-instalment"
+                          ? "Month 11 on us"
+                          : "None"
+                    }
+                  />
                 </dl>
                 <p className="text-sm text-muted">{HOW[plan.kind].risk}</p>
                 <label className="flex gap-3 text-sm">
-                  <input type="checkbox" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                  <span>I understand these terms are fixed for my enrolment, and that the scheme is redeemed in jewellery, not cash.</span>
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={agree}
+                    onChange={(e) => setAgree(e.target.checked)}
+                  />
+                  <span>
+                    I understand these terms are fixed for my enrolment, and that the scheme is
+                    redeemed in jewellery, not cash.
+                  </span>
                 </label>
                 <div>
                   <h3 className="mb-3 font-medium">First instalment</h3>
                   <PaymentPicker value={pay} onChange={setPay} />
                 </div>
                 {error ? <Notice tone="error">{error}</Notice> : null}
-                <button className="btn btn-primary w-full sm:w-auto" disabled={!amountOk || !agree || !payReady(pay) || busy} onClick={() => void join()}>
+                <button
+                  className="btn btn-primary w-full sm:w-auto"
+                  disabled={!amountOk || !agree || !payReady(pay) || busy}
+                  onClick={() => void join()}
+                >
                   {busy ? "Working…" : `Pay ${inr(amount)} and join`}
                 </button>
               </div>
             ) : (
-              <p className="text-muted">Choose your monthly amount{plan.tenures.length > 1 ? " and how long" : ""}, then pay the first instalment.</p>
+              <p className="text-muted">
+                Choose your monthly amount{plan.tenures.length > 1 ? " and how long" : ""}, then pay
+                the first instalment.
+              </p>
             )}
           </Step>
         </div>
@@ -161,10 +233,15 @@ export function Join({ planId }: { planId: string }) {
           <div className="rounded-xs border border-hairline p-6">
             <p className="micro text-muted">{plan.name}</p>
             <p className="mt-2 text-muted">{plan.tagline}</p>
-            <div className="mt-5"><MonthStrip kind={plan.kind} months={t} /></div>
+            <div className="mt-5">
+              <MonthStrip kind={plan.kind} months={t} />
+            </div>
             <ol className="mt-5 space-y-2 text-sm">
               {HOW[plan.kind].steps.map((s, i) => (
-                <li key={i} className="grid grid-cols-[1.25rem_1fr]"><span className="num text-accent-text">{i + 1}</span><span>{s}</span></li>
+                <li key={i} className="grid grid-cols-[1.25rem_1fr]">
+                  <span className="num text-accent-text">{i + 1}</span>
+                  <span>{s}</span>
+                </li>
               ))}
             </ol>
           </div>
@@ -174,7 +251,8 @@ export function Join({ planId }: { planId: string }) {
   );
 }
 
-const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+const ordinal = (n: number) =>
+  `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
 
 function Term({ k, v }: { k: string; v: string }) {
   return (
@@ -185,11 +263,34 @@ function Term({ k, v }: { k: string; v: string }) {
   );
 }
 
-function Step({ n, title, done, active, children }: { n: number; title: string; done: boolean; active: boolean; children: React.ReactNode }) {
+function Step({
+  n,
+  title,
+  done,
+  active,
+  children,
+}: {
+  n: number;
+  title: string;
+  done: boolean;
+  active: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <section aria-labelledby={`js-${n}`} className={cn(!active && !done && "opacity-60")}>
-      <h2 id={`js-${n}`} className="mb-4 flex items-center gap-3 border-b border-hairline pb-3 text-h3">
-        <span aria-hidden className={cn("num grid size-7 place-items-center rounded-full text-sm", done ? "bg-ink text-bg" : "border border-hairline-strong text-muted")}>{done ? <Check className="size-4" /> : n}</span>
+      <h2
+        id={`js-${n}`}
+        className="mb-4 flex items-center gap-3 border-b border-hairline pb-3 text-h3"
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "num grid size-7 place-items-center rounded-full text-sm",
+            done ? "bg-ink text-bg" : "border border-hairline-strong text-muted",
+          )}
+        >
+          {done ? <Check className="size-4" /> : n}
+        </span>
         <span className="font-display">{title}</span>
       </h2>
       {children}

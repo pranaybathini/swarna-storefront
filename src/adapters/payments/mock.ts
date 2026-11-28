@@ -17,17 +17,33 @@ export function createMockGateway(): PaymentGateway {
   return {
     async charge({ method, instrument, idempotencyKey }) {
       // The reference carries the rail (upi_…, card_…, nb_…) so statements can name it.
-      const ref = () => `${method === "netbanking" ? "nb" : method}_${Math.random().toString(36).slice(2, 12)}`;
+      const ref = () =>
+        `${method === "netbanking" ? "nb" : method}_${Math.random().toString(36).slice(2, 12)}`;
       const seen = byKey.get(idempotencyKey);
       if (seen) return seen;
       const i = instrument.trim().toLowerCase();
       let r: ChargeResult;
       if (method === "upi") {
-        r = i.startsWith("failure") ? { status: "failed", ref: ref(), failure: "Declined in the UPI app." } : i.startsWith("pending") ? { status: "pending", ref: ref() } : { status: "succeeded", ref: ref() };
+        r = i.startsWith("failure")
+          ? { status: "failed", ref: ref(), failure: "Declined in the UPI app." }
+          : i.startsWith("pending")
+            ? { status: "pending", ref: ref() }
+            : { status: "succeeded", ref: ref() };
       } else if (method === "card") {
-        r = i.endsWith("0002") ? { status: "failed", ref: ref(), failure: "Your bank declined the card. No money was taken." } : i.endsWith("0069") ? { status: "pending", ref: ref() } : { status: "succeeded", ref: ref() };
+        r = i.endsWith("0002")
+          ? {
+              status: "failed",
+              ref: ref(),
+              failure: "Your bank declined the card. No money was taken.",
+            }
+          : i.endsWith("0069")
+            ? { status: "pending", ref: ref() }
+            : { status: "succeeded", ref: ref() };
       } else {
-        r = i === "fail" ? { status: "failed", ref: ref(), failure: "The bank couldn't complete the transfer." } : { status: "succeeded", ref: ref() };
+        r =
+          i === "fail"
+            ? { status: "failed", ref: ref(), failure: "The bank couldn't complete the transfer." }
+            : { status: "succeeded", ref: ref() };
       }
       byKey.set(idempotencyKey, r);
       if (r.status === "pending") pending.set(r.ref, r);

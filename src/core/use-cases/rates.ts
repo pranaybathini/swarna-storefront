@@ -1,4 +1,11 @@
-import { PURITIES, REFERENCE_PURITY, deriveBoard, type Metal, type Purity, type RateBoard } from "../domain/metal";
+import {
+  PURITIES,
+  REFERENCE_PURITY,
+  deriveBoard,
+  type Metal,
+  type Purity,
+  type RateBoard,
+} from "../domain/metal";
 import { istDate, simulatedSnapshot, type RateSnapshot } from "../domain/rates";
 import { perGram, type PaisePerGram } from "../domain/units";
 import type { Ctx } from "../ports";
@@ -41,10 +48,18 @@ export interface HistoryPoint {
   value: PaisePerGram;
 }
 
-const RANGE_DAYS: Record<Exclude<Range, "1D">, number> = { "1W": 7, "1M": 30, "1Y": 365, "5Y": 365 * 5 };
+const RANGE_DAYS: Record<Exclude<Range, "1D">, number> = {
+  "1W": 7,
+  "1M": 30,
+  "1Y": 365,
+  "5Y": 365 * 5,
+};
 
 /** Rate history for one purity, scaled from its metal's reference series by fineness. */
-export async function rateHistory(ctx: Ctx, input: { purity: Purity; range: Range }): Promise<HistoryPoint[]> {
+export async function rateHistory(
+  ctx: Ctx,
+  input: { purity: Purity; range: Range },
+): Promise<HistoryPoint[]> {
   const { metal, fineness } = PURITIES[input.purity];
   const refFineness = PURITIES[REFERENCE_PURITY[metal]].fineness;
   const scale = (v: number) => perGram(Math.round((v * fineness) / refFineness / 100) * 100);
@@ -88,7 +103,9 @@ function dedupe(pts: HistoryPoint[]): HistoryPoint[] {
 export async function rateAt(ctx: Ctx, at: Date): Promise<RateSnapshot> {
   const day = istDate(at);
   const boards = await ctx.repos.rates.boards(400);
-  const board = boards.find((b) => istDate(new Date(b.at)) === day && Date.parse(b.at) <= at.getTime());
+  const board = boards.find(
+    (b) => istDate(new Date(b.at)) === day && Date.parse(b.at) <= at.getTime(),
+  );
   return board ?? ctx.market.snapshot(at);
 }
 

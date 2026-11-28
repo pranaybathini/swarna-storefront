@@ -15,7 +15,9 @@ function shelf(key: string, max: number) {
     loaded = true;
     try {
       const v: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
-      ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, max) : [];
+      ids = Array.isArray(v)
+        ? v.filter((x): x is string => typeof x === "string").slice(0, max)
+        : [];
     } catch {
       ids = [];
     }
@@ -31,7 +33,10 @@ function shelf(key: string, max: number) {
   };
   const api = {
     has: (id: string) => (load(), ids.includes(id)),
-    toggle: (id: string) => (load(), set(ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids])),
+    toggle: (id: string) => (
+      load(),
+      set(ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids])
+    ),
     add: (id: string) => (load(), set([id, ...ids.filter((x) => x !== id)])),
     remove: (id: string) => (load(), set(ids.filter((x) => x !== id))),
     clear: () => set([]),
@@ -47,4 +52,5 @@ export const recent = shelf("swarna.recent.v1", 12);
 /** Up to three pieces side by side. */
 export const compare = shelf("swarna.compare.v1", 3);
 
-export const useShelf = (s: typeof wishlist) => useSyncExternalStore(s.subscribe, s.snapshot, s.server);
+export const useShelf = (s: typeof wishlist) =>
+  useSyncExternalStore(s.subscribe, s.snapshot, s.server);

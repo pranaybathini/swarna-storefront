@@ -6,7 +6,12 @@ import * as schema from "./schema";
 export type DB = ReturnType<typeof createDb>;
 
 export function createDb(url: string) {
-  const pool = mysql.createPool({ uri: url, connectionLimit: 10, timezone: "Z", dateStrings: false });
+  const pool = mysql.createPool({
+    uri: url,
+    connectionLimit: 10,
+    timezone: "Z",
+    dateStrings: false,
+  });
   return Object.assign(drizzle(pool, { schema, mode: "default" }), { $pool: pool });
 }
 

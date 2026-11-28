@@ -87,7 +87,14 @@ export type LedgerEntry = { id: string; enrolmentId: string; at: string } & (
   | ({ kind: "instalment"; month: number; amount: Paise; ref: string } & Partial<Conversion>)
   | ({ kind: "bonus"; amount: Paise; note: string } & Partial<Conversion>)
   | ({ kind: "conversion"; amount: Paise } & Conversion)
-  | { kind: "redemption"; orderId: string; cash: Paise; mg: Milligrams; value: Paise; waiver: Paise }
+  | {
+      kind: "redemption";
+      orderId: string;
+      cash: Paise;
+      mg: Milligrams;
+      value: Paise;
+      waiver: Paise;
+    }
   | { kind: "closure"; reason: string }
 );
 
@@ -101,7 +108,9 @@ export function addDays(date: string, days: number): string {
 export function addMonths(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   const target = new Date(Date.UTC(y, m - 1 + months, 1));
-  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const last = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
   target.setUTCDate(Math.min(d, last));
   return target.toISOString().slice(0, 10);
 }
@@ -109,7 +118,10 @@ export function addMonths(date: string, months: number): string {
 // ── conversion ───────────────────────────────────────────────────────────────
 
 /** Grams an amount buys at a per-gram rate, rounded down to the milligram. */
-export function convert(amount: Paise, rate: PaisePerGram): { mg: Milligrams; cost: Paise; residual: Paise } {
+export function convert(
+  amount: Paise,
+  rate: PaisePerGram,
+): { mg: Milligrams; cost: Paise; residual: Paise } {
   if (rate <= 0) throw new RangeError("rate must be positive");
   const mg = Number((BigInt(amount) * 1000n) / BigInt(rate));
   const cost = Number((BigInt(mg) * BigInt(rate)) / 1000n);
@@ -117,7 +129,8 @@ export function convert(amount: Paise, rate: PaisePerGram): { mg: Milligrams; co
 }
 
 /** Value of grams at a rate, rounded down to the paisa (what the store will credit). */
-export const gramsValue = (m: Milligrams, rate: PaisePerGram): Paise => Number((BigInt(m) * BigInt(rate)) / 1000n) as Paise;
+export const gramsValue = (m: Milligrams, rate: PaisePerGram): Paise =>
+  Number((BigInt(m) * BigInt(rate)) / 1000n) as Paise;
 
 // ── the passbook ─────────────────────────────────────────────────────────────
 
@@ -155,7 +168,9 @@ export interface Passbook {
 }
 
 export function passbook(e: Enrolment, entries: readonly LedgerEntry[], today: string): Passbook {
-  const own = entries.filter((x) => x.enrolmentId === e.id).sort((a, b) => a.at.localeCompare(b.at));
+  const own = entries
+    .filter((x) => x.enrolmentId === e.id)
+    .sort((a, b) => a.at.localeCompare(b.at));
   const paid = new Map<number, Extract<LedgerEntry, { kind: "instalment" }>>();
   let cash = 0;
   let mg = 0;
@@ -214,7 +229,8 @@ export function passbook(e: Enrolment, entries: readonly LedgerEntry[], today: s
       status = "missed";
       lateCount++;
     }
-    if (!entry && !nextDue && e.status === "active") nextDue = { month: k, due, amount: e.instalment };
+    if (!entry && !nextDue && e.status === "active")
+      nextDue = { month: k, due, amount: e.instalment };
     months.push({ month: k, due, graceEnd, status, ...(entry ? { entry } : {}) });
   }
   const paidCount = paid.size;
@@ -224,7 +240,10 @@ export function passbook(e: Enrolment, entries: readonly LedgerEntry[], today: s
   const closedOn = e.status === "closed-early" && e.closedAt ? e.closedAt.slice(0, 10) : undefined;
   const redeemFrom = closedOn ?? maturityDate;
   const redeemUntil = addDays(redeemFrom, e.terms.redeemWindowDays);
-  const benefitForfeited = e.status === "closed-early" || lateCount > e.terms.maxLate || (today >= maturityDate && paidCount < e.tenureMonths);
+  const benefitForfeited =
+    e.status === "closed-early" ||
+    lateCount > e.terms.maxLate ||
+    (today >= maturityDate && paidCount < e.tenureMonths);
 
   let phase: Phase;
   if (e.status === "redeemed" || (redeemed && cash <= 0 && mg <= 0)) phase = "redeemed";
@@ -235,8 +254,17 @@ export function passbook(e: Enrolment, entries: readonly LedgerEntry[], today: s
 
   const reachedMaturity = today >= maturityDate && e.status === "active";
   const pending = {
-    bonus: reachedMaturity && !bonused && !benefitForfeited && e.terms.benefit.kind !== "none" && e.terms.benefit.kind !== "making-waiver",
-    conversion: e.terms.kind === "flexi" && !converted && (reachedMaturity || e.status === "closed-early") && cash > 0,
+    bonus:
+      reachedMaturity &&
+      !bonused &&
+      !benefitForfeited &&
+      e.terms.benefit.kind !== "none" &&
+      e.terms.benefit.kind !== "making-waiver",
+    conversion:
+      e.terms.kind === "flexi" &&
+      !converted &&
+      (reachedMaturity || e.status === "closed-early") &&
+      cash > 0,
   };
 
   return {
@@ -265,24 +293,66 @@ export type SchemeRuleError =
   | { code: "NOT_CLOSABLE"; reason: string };
 
 /** Validate an instalment; returns the month it pays for. */
-export function checkInstalment(e: Enrolment, plan: Pick<SchemePlan, "minInstalment" | "maxInstalment" | "step" | "fixedInstalment">, pb: Passbook, amount: Paise, today: string): { ok: true; month: number } | { ok: false; error: SchemeRuleError } {
-  if (e.status !== "active") return { ok: false, error: { code: "NOT_PAYABLE", reason: "This scheme is no longer active." } };
-  if (!pb.nextDue) return { ok: false, error: { code: "NOT_PAYABLE", reason: "Every instalment is already paid." } };
-  if (today >= pb.maturityDate) return { ok: false, error: { code: "NOT_PAYABLE", reason: "The scheme has matured; no more instalments can be paid." } };
-  if (pb.nextDue.due > addDays(today, 31)) return { ok: false, error: { code: "NOT_PAYABLE", reason: "The next instalment isn't open yet." } };
+export function checkInstalment(
+  e: Enrolment,
+  plan: Pick<SchemePlan, "minInstalment" | "maxInstalment" | "step" | "fixedInstalment">,
+  pb: Passbook,
+  amount: Paise,
+  today: string,
+): { ok: true; month: number } | { ok: false; error: SchemeRuleError } {
+  if (e.status !== "active")
+    return {
+      ok: false,
+      error: { code: "NOT_PAYABLE", reason: "This scheme is no longer active." },
+    };
+  if (!pb.nextDue)
+    return {
+      ok: false,
+      error: { code: "NOT_PAYABLE", reason: "Every instalment is already paid." },
+    };
+  if (today >= pb.maturityDate)
+    return {
+      ok: false,
+      error: {
+        code: "NOT_PAYABLE",
+        reason: "The scheme has matured; no more instalments can be paid.",
+      },
+    };
+  if (pb.nextDue.due > addDays(today, 31))
+    return {
+      ok: false,
+      error: { code: "NOT_PAYABLE", reason: "The next instalment isn't open yet." },
+    };
   if (plan.fixedInstalment) {
-    if (amount !== e.instalment) return { ok: false, error: { code: "AMOUNT", reason: "This plan takes the same amount every month." } };
+    if (amount !== e.instalment)
+      return {
+        ok: false,
+        error: { code: "AMOUNT", reason: "This plan takes the same amount every month." },
+      };
   } else {
-    if (amount < plan.minInstalment || amount > plan.maxInstalment) return { ok: false, error: { code: "AMOUNT", reason: "Outside this plan's monthly range." } };
-    if (amount % plan.step !== 0) return { ok: false, error: { code: "AMOUNT", reason: "Amounts move in fixed steps on this plan." } };
+    if (amount < plan.minInstalment || amount > plan.maxInstalment)
+      return { ok: false, error: { code: "AMOUNT", reason: "Outside this plan's monthly range." } };
+    if (amount % plan.step !== 0)
+      return {
+        ok: false,
+        error: { code: "AMOUNT", reason: "Amounts move in fixed steps on this plan." },
+      };
   }
   return { ok: true, month: pb.nextDue.month };
 }
 
 export function checkClosure(e: Enrolment, pb: Passbook): SchemeRuleError | null {
   if (e.status !== "active") return { code: "NOT_CLOSABLE", reason: "This scheme is not active." };
-  if (pb.phase !== "paying") return { code: "NOT_CLOSABLE", reason: "All instalments are paid; wait for maturity to keep the benefit." };
-  if (pb.paidCount < e.terms.earlyClosureAfter) return { code: "NOT_CLOSABLE", reason: `Early closure opens after ${e.terms.earlyClosureAfter} instalments.` };
+  if (pb.phase !== "paying")
+    return {
+      code: "NOT_CLOSABLE",
+      reason: "All instalments are paid; wait for maturity to keep the benefit.",
+    };
+  if (pb.paidCount < e.terms.earlyClosureAfter)
+    return {
+      code: "NOT_CLOSABLE",
+      reason: `Early closure opens after ${e.terms.earlyClosureAfter} instalments.`,
+    };
   return null;
 }
 
@@ -290,18 +360,24 @@ export function checkClosure(e: Enrolment, pb: Passbook): SchemeRuleError | null
 export function bonusAmount(e: Enrolment, pb: Passbook): Paise {
   const b = e.terms.benefit;
   if (b.kind === "bonus-instalment") return (e.instalment * b.count) as Paise;
-  if (b.kind === "bonus-percent") return Number((BigInt(pb.paidTotal) * BigInt(b.rate) + 5000n) / 10000n) as Paise;
+  if (b.kind === "bonus-percent")
+    return Number((BigInt(pb.paidTotal) * BigInt(b.rate) + 5000n) / 10000n) as Paise;
   return 0 as Paise;
 }
 
 /** What the passbook is worth today. */
-export const valueToday = (pb: Pick<Passbook, "cash" | "mg">, rate: PaisePerGram): Paise => (pb.cash + gramsValue(pb.mg, rate)) as Paise;
+export const valueToday = (pb: Pick<Passbook, "cash" | "mg">, rate: PaisePerGram): Paise =>
+  (pb.cash + gramsValue(pb.mg, rate)) as Paise;
 
 /**
  * Spend up to `need` from the passbook: rupees first, then grams (rounded up to the milligram
  * so the order is fully covered, but never more than is held).
  */
-export function drawDown(pb: Pick<Passbook, "cash" | "mg">, need: Paise, rate: PaisePerGram): { cash: Paise; mg: Milligrams; value: Paise } {
+export function drawDown(
+  pb: Pick<Passbook, "cash" | "mg">,
+  need: Paise,
+  rate: PaisePerGram,
+): { cash: Paise; mg: Milligrams; value: Paise } {
   const cash = Math.min(pb.cash, need);
   const rest = need - cash;
   if (rest <= 0) return { cash: cash as Paise, mg: 0 as Milligrams, value: cash as Paise };

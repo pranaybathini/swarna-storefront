@@ -10,7 +10,10 @@ import { getRuntime } from "./context";
  * Prices move with rates, so the lifetime is short; the client re-fetches live data through
  * the same procedures right after hydration.
  */
-export async function serverCall<N extends ProcName>(name: N, input: ProcInput<N>): Promise<Result<ProcOutput<N>>> {
+export async function serverCall<N extends ProcName>(
+  name: N,
+  input: ProcInput<N>,
+): Promise<Result<ProcOutput<N>>> {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog", `rpc:${name}`);

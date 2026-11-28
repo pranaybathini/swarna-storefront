@@ -221,7 +221,9 @@
   /* Numbers that are compared must align (OJS-A2). */
   .num {
     font-variant-numeric: tabular-nums lining-nums;
-    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1;
   }
   .micro {
     font-size: var(--text-micro);
@@ -347,14 +349,22 @@
   transform-origin: left;
 }
 @keyframes live-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); }
-  50% { box-shadow: 0 0 0 4px transparent; }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px transparent;
+  }
 }
 .live-dot {
   animation: live-pulse 2.4s ease-in-out infinite;
 }
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 .pop-in {
   animation: pop-in var(--dur-quick) var(--ease-settle) both;
@@ -363,10 +373,15 @@
 
 /* ── Search sheet ────────────────────────────────────────────────────────────────────────── */
 @keyframes sheet-down {
-  from { opacity: 0; transform: translateY(-16px); }
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
 }
 @keyframes fade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 .search-sheet[open] > div {
   animation: sheet-down var(--dur-slow) var(--ease-settle) both;
@@ -396,8 +411,13 @@
   pointer-events: none;
 }
 @keyframes dot-ping {
-  0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.65); }
-  70%, 100% { box-shadow: 0 0 0 12px rgb(255 255 255 / 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.65);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgb(255 255 255 / 0);
+  }
 }
 .hotspot-dot {
   pointer-events: auto;
@@ -439,16 +459,40 @@
   animation: card-in var(--dur-base) var(--ease-settle) both;
 }
 @keyframes card-in {
-  from { opacity: 0; transform: translate(-6px, -50%); }
+  from {
+    opacity: 0;
+    transform: translate(-6px, -50%);
+  }
 }
 @media (max-width: 639px) {
-  .hotspot-card { width: 12rem; }
+  .hotspot-card {
+    width: 12rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hotspot-dot, .live-dot { animation: none; }
+  .hotspot-dot,
+  .live-dot {
+    animation: none;
+  }
 }
 
 /* Controls keep the default arrow: a button needs no pointing hand. Draggable 3D stages use grab. */
-button, [role="button"], [role="tab"], [role="radio"], [role="option"], [role="switch"], [role="menuitem"],
-summary, label, select, .btn, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="submit"], input[type="button"],
-input[type="file"]::file-selector-button { cursor: default; }
+button,
+[role="button"],
+[role="tab"],
+[role="radio"],
+[role="option"],
+[role="switch"],
+[role="menuitem"],
+summary,
+label,
+select,
+.btn,
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+input[type="submit"],
+input[type="button"],
+input[type="file"]::file-selector-button {
+  cursor: default;
+}

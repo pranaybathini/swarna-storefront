@@ -7,7 +7,10 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();
 let errs = [];
-page.on("console", (m) => m.type() === "error" && !/hydrat/i.test(m.text()) && errs.push(m.text().slice(0, 200)));
+page.on(
+  "console",
+  (m) => m.type() === "error" && !/hydrat/i.test(m.text()) && errs.push(m.text().slice(0, 200)),
+);
 page.on("pageerror", (e) => errs.push("PAGEERROR " + e.message.slice(0, 200)));
 page.on("dialog", (d) => d.accept());
 async function step(name, fn) {
@@ -19,7 +22,11 @@ async function step(name, fn) {
   } catch (e) {
     results.push({ name, ok: false, errs: [String(e.message).split("\n")[0], ...errs] });
   }
-  await page.screenshot({ path: `${OUT}${results.length.toString().padStart(2, "0")}-${name.replace(/\W+/g, "-")}.png` }).catch(() => {});
+  await page
+    .screenshot({
+      path: `${OUT}${results.length.toString().padStart(2, "0")}-${name.replace(/\W+/g, "-")}.png`,
+    })
+    .catch(() => {});
 }
 const persona = async (p) => {
   await page.getByRole("button", { name: "Demo store" }).first().click();
@@ -36,11 +43,20 @@ await step("home loads", async () => {
 });
 await step("listing + filter", async () => {
   await page.goto(BASE + "/jewellery");
-  await page.getByText(/designs, from/).first().waitFor();
+  await page
+    .getByText(/designs, from/)
+    .first()
+    .waitFor();
   await page.waitForTimeout(1500);
-  await page.getByRole("checkbox", { name: /Platinum/ }).first().click();
+  await page
+    .getByRole("checkbox", { name: /Platinum/ })
+    .first()
+    .click();
   await page.waitForURL(/metal=platinum/);
-  await page.getByText(/designs, from/).first().waitFor();
+  await page
+    .getByText(/designs, from/)
+    .first()
+    .waitFor();
 });
 await step("women/men/collections", async () => {
   for (const p of ["/women", "/men", "/collections", "/collections/utsav", "/jewellery/rings"]) {
@@ -70,7 +86,10 @@ await step("product: price story + inspector", async () => {
 });
 await step("wishlist", async () => {
   await page.goto(BASE + "/jewellery/rings");
-  await page.getByRole("button", { name: /wishlist/i }).first().click();
+  await page
+    .getByRole("button", { name: /wishlist/i })
+    .first()
+    .click();
   await page.goto(BASE + "/wishlist");
   await page.getByRole("heading", { level: 1 }).waitFor();
 });
@@ -88,7 +107,11 @@ await step("checkout as shopper", async () => {
   await page.waitForTimeout(1500);
   const pay = page.getByRole("button", { name: /^Pay|Place order/ }).last();
   await pay.waitFor();
-  if (await pay.isDisabled()) throw new Error("Pay button disabled: " + (await page.locator("main").innerText()).slice(0, 300).replace(/\n/g, " | "));
+  if (await pay.isDisabled())
+    throw new Error(
+      "Pay button disabled: " +
+        (await page.locator("main").innerText()).slice(0, 300).replace(/\n/g, " | "),
+    );
   await pay.click();
   await page.waitForURL(/\/orders\//, { timeout: 15000 });
 });
@@ -109,7 +132,11 @@ await step("schemes: join Tola", async () => {
   await page.waitForTimeout(1500);
   await page.getByRole("checkbox", { name: /I understand/ }).check();
   const join = page.getByRole("button", { name: /^Join|Pay/ }).last();
-  if (await join.isDisabled()) throw new Error("Join disabled: " + (await page.locator("main").innerText()).slice(0, 400).replace(/\n/g, " | "));
+  if (await join.isDisabled())
+    throw new Error(
+      "Join disabled: " +
+        (await page.locator("main").innerText()).slice(0, 400).replace(/\n/g, " | "),
+    );
   await join.click();
   await page.waitForURL(/\/schemes\/my\//, { timeout: 15000 });
 });
@@ -126,11 +153,21 @@ await step("Nidhi value panel", async () => {
 });
 await step("admin pages as owner", async () => {
   await persona("owner");
-  for (const p of ["/admin", "/admin/orders", "/admin/customers", "/admin/rates", "/admin/schemes", "/admin/schemes/plans", "/admin/settings", "/admin/audit"]) {
+  for (const p of [
+    "/admin",
+    "/admin/orders",
+    "/admin/customers",
+    "/admin/rates",
+    "/admin/schemes",
+    "/admin/schemes/plans",
+    "/admin/settings",
+    "/admin/audit",
+  ]) {
     await page.goto(BASE + p);
     await page.waitForTimeout(1200);
     const t = await page.locator("body").innerText();
-    if (/forbidden|not allowed|error/i.test(t.slice(0, 400))) throw new Error(p + ": " + t.slice(0, 200));
+    if (/forbidden|not allowed|error/i.test(t.slice(0, 400)))
+      throw new Error(p + ": " + t.slice(0, 200));
   }
 });
 await step("help + 404", async () => {
@@ -147,4 +184,9 @@ await step("phone layout", async () => {
   if (over) throw new Error("horizontal overflow on phone");
 });
 await browser.close();
-for (const r of results) console.log(r.ok ? "PASS" : "FAIL", r.name, r.errs.length ? JSON.stringify(r.errs.slice(0, 3)) : "");
+for (const r of results)
+  console.log(
+    r.ok ? "PASS" : "FAIL",
+    r.name,
+    r.errs.length ? JSON.stringify(r.errs.slice(0, 3)) : "",
+  );

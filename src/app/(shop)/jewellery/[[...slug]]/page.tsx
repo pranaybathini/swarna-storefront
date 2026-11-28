@@ -9,10 +9,15 @@ export function generateStaticParams() {
   return [{ slug: [] }, ...categories.map((c) => ({ slug: [c.slug] }))];
 }
 
-export async function generateMetadata({ params }: PageProps<"/jewellery/[[...slug]]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/jewellery/[[...slug]]">): Promise<Metadata> {
   const { slug } = await params;
   const c = slug?.[0] ? categories.find((x) => x.slug === slug[0]) : undefined;
-  return { title: c ? `${c.title}` : "All jewellery", description: c?.blurb ?? "Every Swarna design, priced live from today's rate." };
+  return {
+    title: c ? `${c.title}` : "All jewellery",
+    description: c?.blurb ?? "Every Swarna design, priced live from today's rate.",
+  };
 }
 
 export default function Page({ params }: PageProps<"/jewellery/[[...slug]]">) {
@@ -32,7 +37,11 @@ function Head({ title, blurb }: { title: string; blurb: string }) {
   );
 }
 
-async function CategoryListing({ params }: { params: PageProps<"/jewellery/[[...slug]]">["params"] }) {
+async function CategoryListing({
+  params,
+}: {
+  params: PageProps<"/jewellery/[[...slug]]">["params"];
+}) {
   const { slug } = await params;
   if (slug && slug.length > 1) notFound();
   const category = slug?.[0] ? categories.find((c) => c.slug === slug[0]) : undefined;
@@ -41,7 +50,10 @@ async function CategoryListing({ params }: { params: PageProps<"/jewellery/[[...
   const initial = await serverCall("catalog.list", scope);
   return (
     <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-      <Head title={category?.title ?? "All jewellery"} blurb={category?.blurb ?? "Every design, priced live from today's rate."} />
+      <Head
+        title={category?.title ?? "All jewellery"}
+        blurb={category?.blurb ?? "Every design, priced live from today's rate."}
+      />
       <Suspense>
         <Listing scope={scope} initial={initial.ok ? initial.value : undefined} />
       </Suspense>

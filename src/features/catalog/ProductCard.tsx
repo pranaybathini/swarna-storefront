@@ -25,7 +25,23 @@ export function badgesFor(card: Card, hideNew = false): { label: string; tone: "
  * `morph` names the image for the card-to-product View Transition: only one card per page may
  * carry a given name, so rails that repeat products pass `morph={false}`.
  */
-export function ProductCard({ card, priority = false, className, morph = true, tone = "light", sizes, hideNew = false }: { card: Card; priority?: boolean; className?: string; morph?: boolean; tone?: "light" | "dark"; sizes?: string; hideNew?: boolean }) {
+export function ProductCard({
+  card,
+  priority = false,
+  className,
+  morph = true,
+  tone = "light",
+  sizes,
+  hideNew = false,
+}: {
+  card: Card;
+  priority?: boolean;
+  className?: string;
+  morph?: boolean;
+  tone?: "light" | "dark";
+  sizes?: string;
+  hideNew?: boolean;
+}) {
   const saved = useShelf(wishlist).includes(card.id);
   const [alt, setAlt] = useState(true);
   const label = `${card.name}, ${PURITIES[card.purity].label}${card.colour ? ` ${card.colour} gold` : ""}`;
@@ -48,7 +64,11 @@ export function ProductCard({ card, priority = false, className, morph = true, t
         fill
         sizes={sizes ?? "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
         loading={priority ? "eager" : "lazy"}
-        className={cn("object-contain p-[9%] transition-[opacity,scale] duration-[480ms] ease-[var(--ease-settle)]", alt && "group-hover:opacity-0", "group-hover:scale-[1.03]")}
+        className={cn(
+          "object-contain p-[9%] transition-[opacity,scale] duration-[480ms] ease-[var(--ease-settle)]",
+          alt && "group-hover:opacity-0",
+          "group-hover:scale-[1.03]",
+        )}
       />
       {alt ? (
         <Image
@@ -67,7 +87,14 @@ export function ProductCard({ card, priority = false, className, morph = true, t
   return (
     <div className={cn("group relative", className)}>
       <Link href={`/p/${card.slug}`} className="block focus-visible:outline-offset-4">
-        <div className={cn("relative aspect-[4/5] overflow-hidden", tone === "dark" ? "bg-[radial-gradient(120%_90%_at_50%_35%,#3b3229,#1e1a16)]" : "bg-surface")}>
+        <div
+          className={cn(
+            "relative aspect-[4/5] overflow-hidden",
+            tone === "dark"
+              ? "bg-[radial-gradient(120%_90%_at_50%_35%,#3b3229,#1e1a16)]"
+              : "bg-surface",
+          )}
+        >
           {morph ? (
             <ViewTransition name={`piece-${card.id}`} share="morph" default="none">
               {img}
@@ -77,16 +104,29 @@ export function ProductCard({ card, priority = false, className, morph = true, t
           )}
           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
             {badgesFor(card, hideNew).map((b) => (
-              <span key={b.label} className={cn("micro px-1.5 py-0.5", b.tone === "ink" ? "bg-ink text-bg" : "bg-bg/90 text-ink")}>
+              <span
+                key={b.label}
+                className={cn(
+                  "micro px-1.5 py-0.5",
+                  b.tone === "ink" ? "bg-ink text-bg" : "bg-bg/90 text-ink",
+                )}
+              >
                 {b.label}
               </span>
             ))}
           </div>
         </div>
-        <div className={cn("mt-3 flex items-start justify-between gap-3", tone === "dark" && "text-ivory")}>
+        <div
+          className={cn(
+            "mt-3 flex items-start justify-between gap-3",
+            tone === "dark" && "text-ivory",
+          )}
+        >
           <div className="min-w-0">
             <h3 className="truncate">{card.name}</h3>
-            <p className={cn("num mt-0.5 text-sm", tone === "dark" ? "text-ivory/65" : "text-muted")}>
+            <p
+              className={cn("num mt-0.5 text-sm", tone === "dark" ? "text-ivory/65" : "text-muted")}
+            >
               {PURITIES[card.purity].label} · {formatGrams(card.netWeight)}
             </p>
           </div>
@@ -98,10 +138,18 @@ export function ProductCard({ card, priority = false, className, morph = true, t
           type="button"
           onClick={() => wishlist.toggle(card.id)}
           aria-pressed={saved}
-          aria-label={saved ? `Remove ${card.name} from your wishlist` : `Save ${card.name} to your wishlist`}
+          aria-label={
+            saved ? `Remove ${card.name} from your wishlist` : `Save ${card.name} to your wishlist`
+          }
           className="grid size-9 place-items-center rounded-full bg-bg/85 text-ink backdrop-blur-sm transition-colors hover:bg-bg"
         >
-          <Heart className={cn("size-[1.05rem] transition-[fill,color] duration-[240ms]", saved ? "fill-kumkum text-kumkum" : "fill-transparent")} strokeWidth={1.6} />
+          <Heart
+            className={cn(
+              "size-[1.05rem] transition-[fill,color] duration-[240ms]",
+              saved ? "fill-kumkum text-kumkum" : "fill-transparent",
+            )}
+            strokeWidth={1.6}
+          />
         </button>
         <button
           type="button"

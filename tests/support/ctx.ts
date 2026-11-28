@@ -32,7 +32,8 @@ export function client(rt: Runtime, now: Date) {
     return { ...c, clock: { now: () => new Date(now.getTime() + offset) } };
   };
   return {
-    call: async <N extends ProcName>(name: N, input: ProcInput<N>) => invoke(await ctx(), name, input),
+    call: async <N extends ProcName>(name: N, input: ProcInput<N>) =>
+      invoke(await ctx(), name, input),
     ctx,
     signedIn: () => token !== null,
   };

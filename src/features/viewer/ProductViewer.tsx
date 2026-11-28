@@ -27,7 +27,19 @@ export const VIEWS = {
 } as const satisfies Record<string, [number, number, number]>;
 export type View = keyof typeof VIEWS;
 
-export function ProductViewer({ recipe, purity, colour, label, className, interactive = true, spin, still, shadow, camera, onReady }: ProductViewerProps) {
+export function ProductViewer({
+  recipe,
+  purity,
+  colour,
+  label,
+  className,
+  interactive = true,
+  spin,
+  still,
+  shadow,
+  camera,
+  onReady,
+}: ProductViewerProps) {
   return (
     <Stage
       label={label}

@@ -6,7 +6,10 @@ import { call } from "./transport";
 
 export const rpcKey = <N extends ProcName>(name: N, input: ProcInput<N>) => [name, input] as const;
 
-export async function rpc<N extends ProcName>(name: N, input: ProcInput<N>): Promise<ProcOutput<N>> {
+export async function rpc<N extends ProcName>(
+  name: N,
+  input: ProcInput<N>,
+): Promise<ProcOutput<N>> {
   const r = await call(name, input);
   if (!r.ok) throw new DomainException(r.error);
   return r.value;
@@ -26,10 +29,23 @@ export function useRpc<N extends ProcName>(
   name: N,
   input: ProcInput<N>,
   opts: Omit<UseQueryOptions<ProcOutput<N>>, "queryKey" | "queryFn"> = {},
-): Pick<UseQueryResult<ProcOutput<N>>, "data" | "isError" | "isPending" | "error" | "dataUpdatedAt" | "refetch"> {
+): Pick<
+  UseQueryResult<ProcOutput<N>>,
+  "data" | "isError" | "isPending" | "error" | "dataUpdatedAt" | "refetch"
+> {
   if (isServer) {
-    const data = typeof opts.initialData === "function" ? undefined : (opts.initialData as ProcOutput<N> | undefined);
-    return { data, isError: false, isPending: data === undefined, error: null, dataUpdatedAt: 0, refetch: async () => ({}) } as never;
+    const data =
+      typeof opts.initialData === "function"
+        ? undefined
+        : (opts.initialData as ProcOutput<N> | undefined);
+    return {
+      data,
+      isError: false,
+      isPending: data === undefined,
+      error: null,
+      dataUpdatedAt: 0,
+      refetch: async () => ({}),
+    } as never;
   }
   // eslint-disable-next-line react-hooks/rules-of-hooks -- see the note above: constant per environment.
   return useQuery<ProcOutput<N>>({

@@ -7,7 +7,9 @@ import type { Notifier } from "@/core/ports";
  */
 export const unconfiguredNotifier: Notifier = {
   async sendOtp() {
-    console.warn("[otp] no SMS provider is configured, so no code was delivered. See src/adapters/notify/unconfigured.ts");
+    console.warn(
+      "[otp] no SMS provider is configured, so no code was delivered. See src/adapters/notify/unconfigured.ts",
+    );
     return {};
   },
 };

@@ -10,7 +10,12 @@ import type { Persona } from "@/core/use-cases/auth";
 
 const noop = () => () => {};
 /** False while hydrating (the server always renders as a guest), true after. */
-const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
+const useHydrated = () =>
+  useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
 
 export function useMe() {
   const hydrated = useHydrated();
@@ -52,4 +57,9 @@ export const signIn = {
     ls.forEach((l) => l());
   },
 };
-export const useSignInState = () => useSyncExternalStore(sub, () => state, () => CLOSED);
+export const useSignInState = () =>
+  useSyncExternalStore(
+    sub,
+    () => state,
+    () => CLOSED,
+  );

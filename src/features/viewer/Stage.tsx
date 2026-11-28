@@ -9,11 +9,27 @@ import type { MutableRefObject } from "react";
 import { stepTurn, type Turn } from "./turn";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  useSyncExternalStore,
+} from "react";
 import * as THREE from "three";
 
 /** Scale and centre children so their bounding sphere has radius `radius`. */
-export function Fit({ children, radius = 1.15, deps }: { children: ReactNode; radius?: number; deps: unknown[] }) {
+export function Fit({
+  children,
+  radius = 1.15,
+  deps,
+}: {
+  children: ReactNode;
+  radius?: number;
+  deps: unknown[];
+}) {
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
@@ -43,17 +59,58 @@ export function Studio({ intensity = 1 }: { intensity?: number }) {
   return (
     <Environment resolution={256} frames={1}>
       <color attach="background" args={["#6f675c"]} />
-      <Lightformer form="rect" intensity={3.2 * intensity} position={[0, 4, 2]} scale={[8, 2, 1]} rotation-x={Math.PI / 2.4} />
-      <Lightformer form="rect" intensity={2 * intensity} position={[-4, 1, 1]} scale={[3, 6, 1]} rotation-y={Math.PI / 2} />
-      <Lightformer form="rect" intensity={2.4 * intensity} position={[4, 1.5, -1]} scale={[3, 6, 1]} rotation-y={-Math.PI / 2} />
+      <Lightformer
+        form="rect"
+        intensity={3.2 * intensity}
+        position={[0, 4, 2]}
+        scale={[8, 2, 1]}
+        rotation-x={Math.PI / 2.4}
+      />
+      <Lightformer
+        form="rect"
+        intensity={2 * intensity}
+        position={[-4, 1, 1]}
+        scale={[3, 6, 1]}
+        rotation-y={Math.PI / 2}
+      />
+      <Lightformer
+        form="rect"
+        intensity={2.4 * intensity}
+        position={[4, 1.5, -1]}
+        scale={[3, 6, 1]}
+        rotation-y={-Math.PI / 2}
+      />
       <Lightformer form="ring" intensity={4 * intensity} position={[2, 3, 4]} scale={1.6} />
-      <Lightformer form="rect" intensity={1.4 * intensity} position={[0, -2.5, 2]} scale={[8, 2, 1]} rotation-x={-Math.PI / 2.6} color="#f6e7cc" />
-      <Lightformer form="rect" intensity={1.6 * intensity} position={[0, 1, -5]} scale={[10, 4, 1]} color="#fff8ee" />
+      <Lightformer
+        form="rect"
+        intensity={1.4 * intensity}
+        position={[0, -2.5, 2]}
+        scale={[8, 2, 1]}
+        rotation-x={-Math.PI / 2.6}
+        color="#f6e7cc"
+      />
+      <Lightformer
+        form="rect"
+        intensity={1.6 * intensity}
+        position={[0, 1, -5]}
+        scale={[10, 4, 1]}
+        color="#fff8ee"
+      />
     </Environment>
   );
 }
 
-function Spin({ children, speed, still, turnRef }: { children: ReactNode; speed: number; still: boolean; turnRef?: MutableRefObject<Turn> | undefined }) {
+function Spin({
+  children,
+  speed,
+  still,
+  turnRef,
+}: {
+  children: ReactNode;
+  speed: number;
+  still: boolean;
+  turnRef?: MutableRefObject<Turn> | undefined;
+}) {
   const g = useRef<THREE.Group>(null);
   const auto = useRef(0);
   useFrame((_, dt) => {
@@ -95,25 +152,50 @@ export function useReducedMotion() {
   );
 }
 
-export function Stage({ children, spin = 0.35, interactive = true, turnRef, shadow = true, className, camera = [0, 0.35, 4.2], still = false, onReady, extra, label }: StageProps) {
+export function Stage({
+  children,
+  spin = 0.35,
+  interactive = true,
+  turnRef,
+  shadow = true,
+  className,
+  camera = [0, 0.35, 4.2],
+  still = false,
+  onReady,
+  extra,
+  label,
+}: StageProps) {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const reduced = useReducedMotion();
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { rootMargin: "120px" });
+    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), {
+      rootMargin: "120px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
   const animate = !still && visible;
   return (
-    <div ref={host} className={cn(className, interactive && "cursor-grab active:cursor-grabbing")} role="img" aria-label={label}>
+    <div
+      ref={host}
+      className={cn(className, interactive && "cursor-grab active:cursor-grabbing")}
+      role="img"
+      aria-label={label}
+    >
       <Canvas
         dpr={[1, 2]}
         frameloop={animate ? "always" : "demand"}
         camera={{ position: camera, fov: 32, near: 0.1, far: 50 }}
-        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: still, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          preserveDrawingBuffer: still,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
         onCreated={() => onReady?.()}
       >
         <Suspense fallback={null}>
@@ -124,10 +206,29 @@ export function Stage({ children, spin = 0.35, interactive = true, turnRef, shad
             {children}
           </Spin>
           {extra}
-          {shadow ? <ContactShadows position={[0, -1.3, 0]} opacity={0.32} scale={6} blur={2.6} far={2.2} resolution={512} color="#1a1612" /> : null}
+          {shadow ? (
+            <ContactShadows
+              position={[0, -1.3, 0]}
+              opacity={0.32}
+              scale={6}
+              blur={2.6}
+              far={2.2}
+              resolution={512}
+              color="#1a1612"
+            />
+          ) : null}
         </Suspense>
         {interactive ? (
-          <OrbitControls enablePan={false} enableZoom minDistance={2.6} maxDistance={7} minPolarAngle={0} maxPolarAngle={Math.PI} enableDamping dampingFactor={0.08} />
+          <OrbitControls
+            enablePan={false}
+            enableZoom
+            minDistance={2.6}
+            maxDistance={7}
+            minPolarAngle={0}
+            maxPolarAngle={Math.PI}
+            enableDamping
+            dampingFactor={0.08}
+          />
         ) : null}
       </Canvas>
     </div>

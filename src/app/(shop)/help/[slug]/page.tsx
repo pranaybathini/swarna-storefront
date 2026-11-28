@@ -27,7 +27,11 @@ export default async function Page({ params }: PageProps<"/help/[slug]">) {
         <ul className="mt-3 space-y-1 border-l border-hairline">
           {siblings.map((h) => (
             <li key={h.slug}>
-              <Link href={`/help/${h.slug}`} aria-current={h.slug === page.slug ? "page" : undefined} className="-ml-px block border-l border-transparent py-1 pl-4 text-[0.9375rem] text-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink">
+              <Link
+                href={`/help/${h.slug}`}
+                aria-current={h.slug === page.slug ? "page" : undefined}
+                className="-ml-px block border-l border-transparent py-1 pl-4 text-[0.9375rem] text-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink"
+              >
                 {h.title}
               </Link>
             </li>
@@ -38,10 +42,19 @@ export default async function Page({ params }: PageProps<"/help/[slug]">) {
         <h1 className="font-display text-display-l">{page.title}</h1>
         <p className="mt-4 text-body-l text-muted">{page.lede}</p>
         {page.sections.map((s) => (
-          <section key={s.h} id={s.h.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")} className="mt-10 scroll-mt-28">
+          <section
+            key={s.h}
+            id={s.h
+              .toLowerCase()
+              .replace(/[^a-z]+/g, "-")
+              .replace(/^-|-$/g, "")}
+            className="mt-10 scroll-mt-28"
+          >
             <h2 className="text-h3 font-display">{s.h}</h2>
             {s.p.map((p) => (
-              <p key={p} className="mt-3 leading-relaxed">{p}</p>
+              <p key={p} className="mt-3 leading-relaxed">
+                {p}
+              </p>
             ))}
           </section>
         ))}
@@ -49,7 +62,9 @@ export default async function Page({ params }: PageProps<"/help/[slug]">) {
           <ul className="mt-12 flex flex-wrap gap-3 border-t border-hairline pt-6">
             {page.links.map(([l, h]) => (
               <li key={h}>
-                <Link href={h} className="btn btn-secondary">{l} <ArrowRight className="size-4" /></Link>
+                <Link href={h} className="btn btn-secondary">
+                  {l} <ArrowRight className="size-4" />
+                </Link>
               </li>
             ))}
           </ul>

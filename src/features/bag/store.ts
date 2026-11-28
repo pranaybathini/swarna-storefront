@@ -32,7 +32,14 @@ function load() {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (Array.isArray(parsed))
       lines = parsed.filter(
-        (l): l is BagLine => typeof l?.productId === "string" && typeof l?.variantId === "string" && typeof l?.name === "string" && typeof l?.slug === "string" && Number.isInteger(l?.qty) && l.qty > 0 && l.qty <= 10,
+        (l): l is BagLine =>
+          typeof l?.productId === "string" &&
+          typeof l?.variantId === "string" &&
+          typeof l?.name === "string" &&
+          typeof l?.slug === "string" &&
+          Number.isInteger(l?.qty) &&
+          l.qty > 0 &&
+          l.qty <= 10,
       );
   } catch {
     lines = [];
@@ -58,12 +65,26 @@ export const bag = {
   add(line: Omit<BagLine, "qty">, qty = 1) {
     load();
     const i = lines.findIndex((l) => l.variantId === line.variantId);
-    lines = i >= 0 ? lines.map((l, j) => (j === i ? { ...l, ...(line.quoteId ? { quoteId: line.quoteId } : {}), qty: Math.min(10, l.qty + qty) } : l)) : [...lines, { ...line, qty }];
+    lines =
+      i >= 0
+        ? lines.map((l, j) =>
+            j === i
+              ? {
+                  ...l,
+                  ...(line.quoteId ? { quoteId: line.quoteId } : {}),
+                  qty: Math.min(10, l.qty + qty),
+                }
+              : l,
+          )
+        : [...lines, { ...line, qty }];
     open = true;
     emit();
   },
   setQty(variantId: string, qty: number) {
-    lines = qty <= 0 ? lines.filter((l) => l.variantId !== variantId) : lines.map((l) => (l.variantId === variantId ? { ...l, qty: Math.min(10, qty) } : l));
+    lines =
+      qty <= 0
+        ? lines.filter((l) => l.variantId !== variantId)
+        : lines.map((l) => (l.variantId === variantId ? { ...l, qty: Math.min(10, qty) } : l));
     emit();
   },
   /** Remember the quote a line is priced on, so the price stays held through checkout. */
@@ -89,6 +110,10 @@ export function useBag() {
     () => (load(), lines),
     () => EMPTY,
   );
-  const isOpen = useSyncExternalStore(subscribe, () => open, () => false);
+  const isOpen = useSyncExternalStore(
+    subscribe,
+    () => open,
+    () => false,
+  );
   return { lines: snapshot, count: snapshot.reduce((s, l) => s + l.qty, 0), isOpen };
 }

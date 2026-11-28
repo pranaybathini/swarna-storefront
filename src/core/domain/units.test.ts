@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { applyBp, bp, grams, metalValue, mulDivHalfUp, paise, perGram, roundToRupee, rupees } from "./units";
+import {
+  applyBp,
+  bp,
+  grams,
+  metalValue,
+  mulDivHalfUp,
+  paise,
+  perGram,
+  roundToRupee,
+  rupees,
+} from "./units";
 import { formatGrams, formatINR, formatINRWords } from "./format";
 
 describe("mulDivHalfUp", () => {

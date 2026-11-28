@@ -5,7 +5,8 @@ import { serverCall } from "@/server/data";
 
 export const metadata: Metadata = {
   title: "Gold savings schemes",
-  description: "Save towards jewellery from ₹1,000 a month: making charges waived, gold bought at each day's rate with month 11 on us, or a flexible plan.",
+  description:
+    "Save towards jewellery from ₹1,000 a month: making charges waived, gold bought at each day's rate with month 11 on us, or a flexible plan.",
 };
 
 async function Plans() {

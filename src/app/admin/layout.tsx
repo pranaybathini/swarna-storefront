@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminShell } from "@/features/admin/Shell";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Swarna admin" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: { default: "Admin", template: "%s · Swarna admin" },
+  robots: { index: false, follow: false },
+};
 
 /** Per-visitor throughout, so no instant (prefetched) shell to validate. */
 export const instant = false;

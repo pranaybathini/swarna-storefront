@@ -48,7 +48,13 @@ const read = () => {
 
 export async function createLocalCall(): Promise<Call> {
   const db = await openDemoDb();
-  const rt: Runtime = { repos: createBrowserRepos(db), market: liveMarket, notifier: demoNotifier, payments: createMockGateway(), demo: true };
+  const rt: Runtime = {
+    repos: createBrowserRepos(db),
+    market: liveMarket,
+    notifier: demoNotifier,
+    payments: createMockGateway(),
+    demo: true,
+  };
   const sink = {
     issue: (token: string) => {
       try {

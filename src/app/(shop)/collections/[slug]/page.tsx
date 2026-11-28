@@ -9,7 +9,9 @@ export function generateStaticParams() {
   return collections.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/collections/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/collections/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const c = collections.find((x) => x.slug === slug);
   return { title: c ? `${c.name} collection` : "Collection", description: c?.blurb };
@@ -23,7 +25,11 @@ export default function Page({ params }: PageProps<"/collections/[slug]">) {
   );
 }
 
-async function CollectionListing({ params }: { params: PageProps<"/collections/[slug]">["params"] }) {
+async function CollectionListing({
+  params,
+}: {
+  params: PageProps<"/collections/[slug]">["params"];
+}) {
   const { slug } = await params;
   const c = collections.find((x) => x.slug === slug);
   if (!c) notFound();

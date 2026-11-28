@@ -82,8 +82,19 @@ export function ExplodedJewel({
   useLayoutEffect(() => {
     const r = root.current;
     if (!r) return;
-    const wireMat = new THREE.MeshBasicMaterial({ color: accent, wireframe: true, transparent: true, opacity: 0, depthWrite: false });
-    const bandMat = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0, depthWrite: false });
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: accent,
+      wireframe: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const bandMat = new THREE.MeshBasicMaterial({
+      color: accent,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
     if (band.current) band.current.material = bandMat;
     r.updateWorldMatrix(true, true);
     const rootInv = r.matrixWorld.clone().invert();
@@ -126,7 +137,10 @@ export function ExplodedJewel({
       if (mat.metalness === 1) {
         metalMats.add(mine);
         const wire = (mesh as THREE.InstancedMesh).isInstancedMesh
-          ? Object.assign(new THREE.InstancedMesh(mesh.geometry, wireMat, (mesh as THREE.InstancedMesh).count), { instanceMatrix: (mesh as THREE.InstancedMesh).instanceMatrix })
+          ? Object.assign(
+              new THREE.InstancedMesh(mesh.geometry, wireMat, (mesh as THREE.InstancedMesh).count),
+              { instanceMatrix: (mesh as THREE.InstancedMesh).instanceMatrix },
+            )
           : new THREE.Mesh(mesh.geometry, wireMat);
         wire.position.copy(mesh.position);
         wire.quaternion.copy(mesh.quaternion);
@@ -136,17 +150,34 @@ export function ExplodedJewel({
         wires.push(wire);
       } else {
         stoneMats.add(mine);
-        const c = new THREE.Box3().setFromObject(mesh, true).applyMatrix4(rootInv).getCenter(new THREE.Vector3());
+        const c = new THREE.Box3()
+          .setFromObject(mesh, true)
+          .applyMatrix4(rootInv)
+          .getCenter(new THREE.Vector3());
         const radial = new THREE.Vector3(c.x - centre.x, 0, c.z - centre.z);
         if (radial.lengthSq() > 1e-6) radial.normalize();
-        const rootDelta = new THREE.Vector3(0, radius * 0.36, 0).addScaledVector(radial, radius * 0.1);
+        const rootDelta = new THREE.Vector3(0, radius * 0.36, 0).addScaledVector(
+          radial,
+          radius * 0.1,
+        );
         // Express the root-space offset in the mesh's parent space.
-        const parentToRoot = new THREE.Matrix4().multiplyMatrices(rootInv, mesh.parent!.matrixWorld);
+        const parentToRoot = new THREE.Matrix4().multiplyMatrices(
+          rootInv,
+          mesh.parent!.matrixWorld,
+        );
         const delta = rootDelta.applyMatrix3(m3.setFromMatrix4(parentToRoot.invert()));
         stones.push({ object: mesh, base: mesh.position.clone(), delta });
       }
     }
-    rig.current = { stones, stoneMats: [...stoneMats], metalMats: [...metalMats], wires, wireMat, bandMat, radius: footprint };
+    rig.current = {
+      stones,
+      stoneMats: [...stoneMats],
+      metalMats: [...metalMats],
+      wires,
+      wireMat,
+      bandMat,
+      radius: footprint,
+    };
     band.current?.position.copy(centre);
     return () => {
       for (const w of wires) w.removeFromParent();
@@ -163,9 +194,11 @@ export function ExplodedJewel({
     const t = TARGETS[cursor.current.step];
     const s = state.current;
     const k = Math.min(dt, 0.05);
-    for (const key of Object.keys(s) as (keyof Channels)[]) s[key] = THREE.MathUtils.damp(s[key], t[key], 5.5, k);
+    for (const key of Object.keys(s) as (keyof Channels)[])
+      s[key] = THREE.MathUtils.damp(s[key], t[key], 5.5, k);
 
-    for (const p of rg.stones) p.object.position.copy(p.base).addScaledVector(p.delta, easeInOut(s.lift));
+    for (const p of rg.stones)
+      p.object.position.copy(p.base).addScaledVector(p.delta, easeInOut(s.lift));
     for (const m of rg.stoneMats) setOpacity(m, s.stoneOpacity);
     for (const m of rg.metalMats) setOpacity(m, s.metalOpacity);
     rg.wireMat.opacity = s.wire * 0.32;

@@ -2,7 +2,10 @@ import type { ProcInput, ProcName, ProcOutput } from "@/core/api/procedures";
 import type { Result } from "@/core/domain/result";
 import { isBrowserMode } from "@/lib/env";
 
-export type Call = <N extends ProcName>(name: N, input: ProcInput<N>) => Promise<Result<ProcOutput<N>>>;
+export type Call = <N extends ProcName>(
+  name: N,
+  input: ProcInput<N>,
+) => Promise<Result<ProcOutput<N>>>;
 
 const http: Call = async (name, input) => {
   const res = await fetch(`/api/rpc/${name}`, {

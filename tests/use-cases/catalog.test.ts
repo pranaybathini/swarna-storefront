@@ -44,13 +44,20 @@ describe("catalog.list", () => {
 
 describe("pricing.quote", () => {
   it("quotes a variant with an expiry from settings", async () => {
-    const r = await invoke(ctx, "pricing.quote", { productId: "taara-solitaire-ring", variantId: "taara-solitaire-ring-1" });
+    const r = await invoke(ctx, "pricing.quote", {
+      productId: "taara-solitaire-ring",
+      variantId: "taara-solitaire-ring-1",
+    });
     if (!r.ok) throw new Error();
     expect(Date.parse(r.value.expiresAt) - Date.parse(r.value.createdAt)).toBe(15 * 60_000);
     expect(r.value.breakup.total % 100).toBe(0);
   });
   it("uses IGST for an inter-state delivery", async () => {
-    const r = await invoke(ctx, "pricing.quote", { productId: "om-pendant", variantId: "om-pendant-1", shipState: "29" });
+    const r = await invoke(ctx, "pricing.quote", {
+      productId: "om-pendant",
+      variantId: "om-pendant-1",
+      shipState: "29",
+    });
     expect(r.ok && r.value.breakup.taxes.map((t) => t.kind)).toEqual(["IGST"]);
   });
   it("returns NOT_FOUND for unknown variants", async () => {
@@ -62,7 +69,12 @@ describe("pricing.quote", () => {
 describe("rates", () => {
   it("prefers today's published board over the feed", async () => {
     const feed = simulatedMarket.snapshot(at);
-    await ctx.repos.rates.publish({ ...feed, id: "board-today", source: "board", at: "2026-11-27T03:30:00.000Z" });
+    await ctx.repos.rates.publish({
+      ...feed,
+      id: "board-today",
+      source: "board",
+      at: "2026-11-27T03:30:00.000Z",
+    });
     const r = await invoke(ctx, "rates.current", {});
     expect(r.ok && r.value.current.id).toBe("board-today");
   });
@@ -70,7 +82,9 @@ describe("rates", () => {
     const cur = await invoke(ctx, "rates.current", {});
     for (const range of ["1D", "1W", "1M", "1Y", "5Y"] as const) {
       const h = await invoke(ctx, "rates.history", { purity: "22K", range });
-      expect(h.ok && cur.ok && h.value.at(-1)!.value).toBe(cur.ok && cur.value.current.board["22K"]);
+      expect(h.ok && cur.ok && h.value.at(-1)!.value).toBe(
+        cur.ok && cur.value.current.board["22K"],
+      );
     }
   });
 });

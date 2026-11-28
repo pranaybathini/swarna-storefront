@@ -31,16 +31,32 @@ export function SchemesHome({ initialPlans }: { initialPlans: SchemePlan[] | und
         <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
           <div>
             <p className="micro text-accent-text">Swarna savings schemes</p>
-            <h1 className="mt-3 max-w-[16ch] font-display text-display-xl">A little each month, and the piece is yours.</h1>
+            <h1 className="mt-3 max-w-[16ch] font-display text-display-xl">
+              A little each month, and the piece is yours.
+            </h1>
             <p className="mt-5 max-w-[52ch] text-body-l text-muted">
-              Three ways to save towards jewellery: one that waives making charges, one that buys gold month by month with a month on us, and one that lets you pay what you can.
+              Three ways to save towards jewellery: one that waives making charges, one that buys
+              gold month by month with a month on us, and one that lets you pay what you can.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#calculator" className="btn btn-primary">Work out your plan</a>
+              <a href="#calculator" className="btn btn-primary">
+                Work out your plan
+              </a>
               {count ? (
-                <Link href="/schemes/my" className="btn btn-secondary"><BookOpen className="size-4" /> Your passbook{count > 1 ? "s" : ""}</Link>
+                <Link href="/schemes/my" className="btn btn-secondary">
+                  <BookOpen className="size-4" /> Your passbook{count > 1 ? "s" : ""}
+                </Link>
               ) : (
-                <button className="btn btn-secondary" onClick={() => (user ? router.push("/schemes/my") : signIn.open("Scheme members: sign in with the mobile number you joined with."))}>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() =>
+                    user
+                      ? router.push("/schemes/my")
+                      : signIn.open(
+                          "Scheme members: sign in with the mobile number you joined with.",
+                        )
+                  }
+                >
                   <BookOpen className="size-4" /> Member sign-in
                 </button>
               )}
@@ -62,11 +78,19 @@ export function SchemesHome({ initialPlans }: { initialPlans: SchemePlan[] | und
       </section>
 
       <section aria-labelledby="plans" className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6">
-        <h2 id="plans" className="sr-only">The plans</h2>
+        <h2 id="plans" className="sr-only">
+          The plans
+        </h2>
         <div className="grid gap-px overflow-hidden rounded-xs border border-hairline bg-hairline lg:grid-cols-3">
           {plans.map((p) => (
             <article key={p.id} className="flex flex-col bg-bg p-6 sm:p-8">
-              <p className="micro text-muted">{p.kind === "value" ? "Making charges waived" : p.kind === "weight" ? "Gold by weight" : "Flexible"}</p>
+              <p className="micro text-muted">
+                {p.kind === "value"
+                  ? "Making charges waived"
+                  : p.kind === "weight"
+                    ? "Gold by weight"
+                    : "Flexible"}
+              </p>
               <h3 className="mt-2 font-display text-display-l leading-none">{p.name}</h3>
               <p className="mt-3 min-h-[3lh] text-muted">{p.tagline}</p>
               <div className="mt-6">
@@ -80,10 +104,15 @@ export function SchemesHome({ initialPlans }: { initialPlans: SchemePlan[] | und
                   </li>
                 ))}
               </ol>
-              <p className="mt-5 border-t border-hairline pt-4 text-sm text-muted">{HOW[p.kind].risk}</p>
+              <p className="mt-5 border-t border-hairline pt-4 text-sm text-muted">
+                {HOW[p.kind].risk}
+              </p>
               <div className="mt-auto pt-6">
                 <p className="num text-sm">
-                  {inr(p.minInstalment / 100)}{p.fixedInstalment ? " to " + inr(p.maxInstalment / 100) : " or more"} a month · {p.tenures.length > 1 ? `${p.tenures[0]}–${p.tenures.at(-1)}` : p.tenures[0]} months
+                  {inr(p.minInstalment / 100)}
+                  {p.fixedInstalment ? " to " + inr(p.maxInstalment / 100) : " or more"} a month ·{" "}
+                  {p.tenures.length > 1 ? `${p.tenures[0]}–${p.tenures.at(-1)}` : p.tenures[0]}{" "}
+                  months
                 </p>
                 <Link href={`/schemes/join/${p.id}`} className="btn btn-primary mt-4 w-full">
                   Join {p.name} <ArrowRight className="size-4" />
@@ -96,12 +125,20 @@ export function SchemesHome({ initialPlans }: { initialPlans: SchemePlan[] | und
 
       {plans.length ? <Calculator plans={plans} /> : null}
 
-      <section id="how" aria-labelledby="rules" className="mx-auto max-w-[1320px] scroll-mt-24 px-4 pb-20 sm:px-6">
+      <section
+        id="how"
+        aria-labelledby="rules"
+        className="mx-auto max-w-[1320px] scroll-mt-24 px-4 pb-20 sm:px-6"
+      >
         <div className="grid gap-8 border-t border-hairline pt-12 lg:grid-cols-[1fr_2fr]">
-          <h2 id="rules" className="font-display text-h3">The rules, plainly</h2>
+          <h2 id="rules" className="font-display text-h3">
+            The rules, plainly
+          </h2>
           <ul className="space-y-4 text-muted">
             {FINE_PRINT.map((f) => (
-              <li key={f} className="max-w-[70ch]">{f}</li>
+              <li key={f} className="max-w-[70ch]">
+                {f}
+              </li>
             ))}
           </ul>
         </div>
@@ -118,35 +155,71 @@ function Calculator({ plans }: { plans: SchemePlan[] }) {
   const tenure = tenureFor[plan.id] ?? plan.tenures.at(-1)!;
   const min = plan.minInstalment / 100;
   const amt = Math.max(min, Math.round(amount / (plan.step / 100)) * (plan.step / 100));
-  const r = useRpc("schemes.calculate", { planId, amount: amt, tenure }, { placeholderData: (p) => p });
+  const r = useRpc(
+    "schemes.calculate",
+    { planId, amount: amt, tenure },
+    { placeholderData: (p) => p },
+  );
   const x = r.data;
 
   return (
     <section id="calculator" aria-labelledby="calc" className="scroll-mt-24 bg-ink text-bg">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16">
         <div>
-          <h2 id="calc" className="font-display text-display-l">What would you get?</h2>
+          <h2 id="calc" className="font-display text-display-l">
+            What would you get?
+          </h2>
           <div role="radiogroup" aria-label="Plan" className="mt-8 flex flex-wrap gap-2">
             {plans.map((p) => (
-              <button key={p.id} role="radio" aria-checked={p.id === planId} onClick={() => setPlanId(p.id)} className={cn("min-h-11 rounded-full border px-4 text-sm", p.id === planId ? "border-bg bg-bg text-ink" : "border-bg/30 hover:border-bg")}>
+              <button
+                key={p.id}
+                role="radio"
+                aria-checked={p.id === planId}
+                onClick={() => setPlanId(p.id)}
+                className={cn(
+                  "min-h-11 rounded-full border px-4 text-sm",
+                  p.id === planId ? "border-bg bg-bg text-ink" : "border-bg/30 hover:border-bg",
+                )}
+              >
                 {p.name}
               </button>
             ))}
           </div>
           <label className="mt-8 block">
             <span className="flex items-baseline justify-between">
-              <span className="text-sm text-bg/70">{plan.fixedInstalment ? "Every month" : "A typical month"}</span>
+              <span className="text-sm text-bg/70">
+                {plan.fixedInstalment ? "Every month" : "A typical month"}
+              </span>
               <span className="num text-[1.75rem] font-medium">{inr(amt)}</span>
             </span>
-            <input type="range" min={min} max={50_000} step={plan.step / 100} value={Math.min(amt, 50_000)} onChange={(e) => setAmount(Number(e.target.value))} className="mt-3 w-full accent-[var(--swarna-light)]" />
-            <span className="num flex justify-between text-xs text-bg/60"><span>{inr(min)}</span><span>{inr(50_000)}</span></span>
+            <input
+              type="range"
+              min={min}
+              max={50_000}
+              step={plan.step / 100}
+              value={Math.min(amt, 50_000)}
+              onChange={(e) => setAmount(Number(e.target.value))}
+              className="mt-3 w-full accent-[var(--swarna-light)]"
+            />
+            <span className="num flex justify-between text-xs text-bg/60">
+              <span>{inr(min)}</span>
+              <span>{inr(50_000)}</span>
+            </span>
           </label>
           {plan.tenures.length > 1 ? (
             <div className="mt-6">
               <p className="text-sm text-bg/70">For</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {plan.tenures.map((t) => (
-                  <button key={t} onClick={() => setTenureFor({ ...tenureFor, [plan.id]: t })} aria-pressed={t === tenure} className={cn("num min-h-11 min-w-11 rounded-xs border px-3 text-sm", t === tenure ? "border-bg bg-bg text-ink" : "border-bg/30")}>
+                  <button
+                    key={t}
+                    onClick={() => setTenureFor({ ...tenureFor, [plan.id]: t })}
+                    aria-pressed={t === tenure}
+                    className={cn(
+                      "num min-h-11 min-w-11 rounded-xs border px-3 text-sm",
+                      t === tenure ? "border-bg bg-bg text-ink" : "border-bg/30",
+                    )}
+                  >
                     {t} mo
                   </button>
                 ))}
@@ -161,19 +234,27 @@ function Calculator({ plans }: { plans: SchemePlan[] }) {
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xs bg-bg/15">
                 <div className="bg-ink p-5">
                   <dt className="text-sm text-bg/70">You pay</dt>
-                  <dd className="num mt-1 text-[1.75rem] font-medium leading-tight">{formatINR(x.youPay)}</dd>
-                  <dd className="num text-xs text-bg/60">{tenure} × {inr(amt)}</dd>
+                  <dd className="num mt-1 text-[1.75rem] font-medium leading-tight">
+                    {formatINR(x.youPay)}
+                  </dd>
+                  <dd className="num text-xs text-bg/60">
+                    {tenure} × {inr(amt)}
+                  </dd>
                 </div>
                 {plan.kind === "value" ? (
                   <div className="bg-ink p-5">
                     <dt className="text-sm text-bg/70">Making charges saved</dt>
-                    <dd className="num mt-1 text-[1.75rem] font-medium leading-tight text-champagne">≈ {formatINR(x.makingSaved!)}</dd>
+                    <dd className="num mt-1 text-[1.75rem] font-medium leading-tight text-champagne">
+                      ≈ {formatINR(x.makingSaved!)}
+                    </dd>
                     <dd className="text-xs text-bg/60">on a piece worth your balance</dd>
                   </div>
                 ) : (
                   <div className="bg-ink p-5">
                     <dt className="text-sm text-bg/70">Gold, at today&apos;s rate</dt>
-                    <dd className="num mt-1 text-[1.75rem] font-medium leading-tight text-champagne">≈ {formatGrams(((x.mg ?? 0) + (x.bonusMg ?? 0)) as never)}</dd>
+                    <dd className="num mt-1 text-[1.75rem] font-medium leading-tight text-champagne">
+                      ≈ {formatGrams(((x.mg ?? 0) + (x.bonusMg ?? 0)) as never)}
+                    </dd>
                     <dd className="num text-xs text-bg/60">22K at {formatINR(x.rate)}/g</dd>
                   </div>
                 )}
@@ -185,7 +266,10 @@ function Calculator({ plans }: { plans: SchemePlan[] }) {
                     ? `Includes ${formatGrams((x.bonusMg ?? 0) as never)} for month 11, on us. Each month really buys at that day's rate, so the final grams will differ a little.`
                     : `The real figure uses the 22K rate on ${fmtDate(x.maturesOn)}, your maturity date. If gold is higher then, you get less; if lower, more.`}
               </p>
-              <Link href={`/schemes/join/${plan.id}?amount=${amt}&tenure=${tenure}`} className="btn mt-6 bg-bg text-ink hover:bg-champagne">
+              <Link
+                href={`/schemes/join/${plan.id}?amount=${amt}&tenure=${tenure}`}
+                className="btn mt-6 bg-bg text-ink hover:bg-champagne"
+              >
                 Join {plan.name} with {inr(amt)} a month <ArrowRight className="size-4" />
               </Link>
             </>
@@ -198,4 +282,9 @@ function Calculator({ plans }: { plans: SchemePlan[] }) {
   );
 }
 
-const fmtDate = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (d: string) =>
+  new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });

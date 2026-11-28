@@ -3,9 +3,23 @@ import { Bodoni_Moda, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const bodoni = Bodoni_Moda({ subsets: ["latin"], variable: "--font-bodoni", axes: ["opsz"], display: "swap" });
-const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", weight: ["400", "500"] });
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  variable: "--font-bodoni",
+  axes: ["opsz"],
+  display: "swap",
+});
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+  weight: ["400", "500"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3200"),
@@ -15,18 +29,28 @@ export const metadata: Metadata = {
   applicationName: "Swarna",
   authors: [{ name: "Pranay Bathini" }],
   creator: "Pranay Bathini",
-  keywords: ["jewellery", "gold rate", "Indian jewellery", "open source", "Next.js", "three.js", "e-commerce showcase"],
+  keywords: [
+    "jewellery",
+    "gold rate",
+    "Indian jewellery",
+    "open source",
+    "Next.js",
+    "three.js",
+    "e-commerce showcase",
+  ],
   openGraph: {
     type: "website",
     siteName: "Swarna",
     locale: "en_IN",
     title: "Swarna — fine jewellery, priced in the open",
-    description: "Every price is weighed live: metal × today's rate + making + stones + GST, with the full breakup shown.",
+    description:
+      "Every price is weighed live: metal × today's rate + making + stones + GST, with the full breakup shown.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Swarna — fine jewellery, priced in the open",
-    description: "An open-source Indian jewellery store showcase with live gold rates, 3D pieces and a transparent price breakup.",
+    description:
+      "An open-source Indian jewellery store showcase with live gold rates, 3D pieces and a transparent price breakup.",
   },
 };
 
@@ -39,7 +63,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${bodoni.variable} ${instrument.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${bodoni.variable} ${instrument.variable} ${jetbrains.variable}`}
+    >
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
       </body>

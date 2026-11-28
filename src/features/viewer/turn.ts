@@ -13,13 +13,26 @@ export interface Turn {
 
 /** Drag handlers that turn a piece. Ignores drags that start on a control (button, link, field). */
 export function useTurn() {
-  const turnRef: MutableRefObject<Turn> = useRef({ yaw: 0, pitch: 0, vel: 0, velPitch: 0, down: false, x: 0, y: 0 });
+  const turnRef: MutableRefObject<Turn> = useRef({
+    yaw: 0,
+    pitch: 0,
+    vel: 0,
+    velPitch: 0,
+    down: false,
+    x: 0,
+    y: 0,
+  });
   const bind = useMemo(() => {
     const turn = turnRef.current;
     const stop = () => void (turn.down = false);
     return {
       onPointerDown: (e: PointerEvent) => {
-        if ((e.target as HTMLElement).closest("button, a, input, select, textarea, summary, [role=tab], [role=radio]")) return;
+        if (
+          (e.target as HTMLElement).closest(
+            "button, a, input, select, textarea, summary, [role=tab], [role=radio]",
+          )
+        )
+          return;
         turn.down = true;
         turn.x = e.clientX;
         turn.y = e.clientY;

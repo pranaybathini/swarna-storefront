@@ -18,7 +18,9 @@ export interface PartNote {
 const COLOURED = new Set<Stone["kind"]>(["ruby", "emerald", "sapphire"]);
 
 function stoneLine(s: Stone): string {
-  const bits = [s.count > 1 ? `${s.count} stones, ${formatCarats(s.weight)} in all` : formatCarats(s.weight)];
+  const bits = [
+    s.count > 1 ? `${s.count} stones, ${formatCarats(s.weight)} in all` : formatCarats(s.weight),
+  ];
   if (s.grade) bits.push(s.grade);
   if (s.labGrown) bits.push("lab-grown");
   if (s.certificate) bits.push(`${s.certificate.lab} certified`);
@@ -62,15 +64,22 @@ function bodyName(m: ModelRecipe): string {
   }
 }
 
-export function partNotes(product: Pick<Product, "model" | "craft">, variant: Pick<Variant, "purity" | "colour" | "netWeight" | "stones" | "huid">): Record<HotspotRole, PartNote> {
+export function partNotes(
+  product: Pick<Product, "model" | "craft">,
+  variant: Pick<Variant, "purity" | "colour" | "netWeight" | "stones" | "huid">,
+): Record<HotspotRole, PartNote> {
   const pur = PURITIES[variant.purity];
   const metalName = `${pur.label}${variant.colour && variant.colour !== "yellow" ? ` ${variant.colour}` : ""} ${pur.metal}`;
   const priced = `Weighed with the rest of the metal: ${formatGrams(variant.netWeight)} net, priced at today's ${pur.label} rate.`;
   const stones = variant.stones;
   const gem =
     stones.find((s) => COLOURED.has(s.kind)) ??
-    stones.filter((s) => s.kind !== "pearl" && s.kind !== "polki").sort((a, b) => a.count - b.count)[0];
-  const melee = stones.filter((s) => s !== gem && s.kind !== "pearl").sort((a, b) => b.count - a.count)[0] ?? (gem && gem.count > 2 ? gem : undefined);
+    stones
+      .filter((s) => s.kind !== "pearl" && s.kind !== "polki")
+      .sort((a, b) => a.count - b.count)[0];
+  const melee =
+    stones.filter((s) => s !== gem && s.kind !== "pearl").sort((a, b) => b.count - a.count)[0] ??
+    (gem && gem.count > 2 ? gem : undefined);
   const pearl = stones.find((s) => s.kind === "pearl");
 
   return {
@@ -83,14 +92,26 @@ export function partNotes(product: Pick<Product, "model" | "craft">, variant: Pi
       body: `Hand-linked ${metalName} links. ${priced}`,
     },
     gem: gem
-      ? { title: `${COLOURED.has(gem.kind) ? "The" : "The centre"} ${stoneName(gem.kind).toLowerCase()}`, body: `${stoneLine(gem)}. Priced on its own weight and grade, never at the gold rate.` }
-      : { title: "The centre stone", body: "Set by hand and priced on its own weight and grade, never at the gold rate." },
+      ? {
+          title: `${COLOURED.has(gem.kind) ? "The" : "The centre"} ${stoneName(gem.kind).toLowerCase()}`,
+          body: `${stoneLine(gem)}. Priced on its own weight and grade, never at the gold rate.`,
+        }
+      : {
+          title: "The centre stone",
+          body: "Set by hand and priced on its own weight and grade, never at the gold rate.",
+        },
     melee: melee
       ? {
-          title: melee.kind === "polki" ? "The polki" : `The ${melee.count > 1 ? "accent " : ""}${stoneName(melee.kind).toLowerCase()}${melee.count > 1 ? "s" : ""}`,
+          title:
+            melee.kind === "polki"
+              ? "The polki"
+              : `The ${melee.count > 1 ? "accent " : ""}${stoneName(melee.kind).toLowerCase()}${melee.count > 1 ? "s" : ""}`,
           body: `${stoneLine(melee)}.${melee.kind === "polki" ? " Uncut diamonds set kundan-style in pure gold foil." : " Each one is set and checked by hand."}`,
         }
-      : { title: "The accent stones", body: "Small stones set and checked by hand, priced separately from the metal." },
+      : {
+          title: "The accent stones",
+          body: "Small stones set and checked by hand, priced separately from the metal.",
+        },
     pearl: pearl
       ? { title: "The pearls", body: `${stoneLine(pearl)}. Freshwater, hand-matched for lustre.` }
       : { title: "The pearls", body: "Freshwater pearls, hand-matched for lustre." },

@@ -16,9 +16,9 @@ both. The showcase also has to run fully in the browser on Vercel, with no serve
   shown on screen. In MySQL mode it's logged by the server, and a real SMS provider is a
   swap-in adapter (covered in the blog, not shipped).
 - **Guest side:** browse, the rate charts, the scheme calculator, and guest checkout (contact
-  + address only). A guest cart merges into the account on sign-in.
-- **Roles:** `customer`, `staff`, `owner`. Admin lives at `/admin` and has two areas, *Shop*
-  (rates board, catalogue, orders, offers, settings) and *Schemes* (plans, members, collections
+  - address only). A guest cart merges into the account on sign-in.
+- **Roles:** `customer`, `staff`, `owner`. Admin lives at `/admin` and has two areas, _Shop_
+  (rates board, catalogue, orders, offers, settings) and _Schemes_ (plans, members, collections
   due, maturity, liability). Staff see PII masked (phone `98•••••210`, PAN `ABCDE••••F`), while
   the owner sees it in full and every reveal is written to an audit log.
 - **Sessions:**
@@ -41,5 +41,5 @@ both. The showcase also has to run fully in the browser on Vercel, with no serve
 
 - The ports grow by `UserRepo`, `SessionRepo`, `SchemeRepo`, `OrderRepo`, `Notifier`,
   `PaymentGateway`, and all of them are covered by the contract tests.
-- The demo offers persona buttons (*Ananya, guest shopper*; *Pranay, scheme member*;
-  *Owner*), so reviewers see every side in one click.
+- The demo offers persona buttons (_Ananya, guest shopper_; _Pranay, scheme member_;
+  _Owner_), so reviewers see every side in one click.

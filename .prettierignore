@@ -3,3 +3,4 @@ node_modules
 drizzle
 coverage
 playwright-report
+.smoke-shots

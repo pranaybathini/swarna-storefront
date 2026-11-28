@@ -7,7 +7,10 @@ export const ProductViewer = dynamic(() => import("./ProductViewer").then((m) =>
   loading: () => <div className="size-full animate-pulse bg-surface/60" aria-hidden />,
 });
 
-export const StoryCanvas = dynamic(() => import("./StoryCanvas").then((m) => m.StoryCanvas), { ssr: false, loading: () => null });
+export const StoryCanvas = dynamic(() => import("./StoryCanvas").then((m) => m.StoryCanvas), {
+  ssr: false,
+  loading: () => null,
+});
 export type { StoryCursor, StoryStep } from "./Explode";
 
 export const Inspector = dynamic(() => import("./Inspector").then((m) => m.Inspector), {

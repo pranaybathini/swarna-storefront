@@ -43,8 +43,14 @@ function Body({ slug }: { slug: string }) {
   const p = useRpc("catalog.product", { slug });
   const product = p.data?.product;
   const [variantId, setVariantId] = useState<string>();
-  const v = product ? (product.variants.find((x) => x.id === variantId) ?? primaryVariant(product)) : undefined;
-  const q = useRpc("pricing.quote", { productId: product?.id ?? "", variantId: v?.id ?? "", qty: 1 }, { enabled: !!v });
+  const v = product
+    ? (product.variants.find((x) => x.id === variantId) ?? primaryVariant(product))
+    : undefined;
+  const q = useRpc(
+    "pricing.quote",
+    { productId: product?.id ?? "", variantId: v?.id ?? "", qty: 1 },
+    { enabled: !!v },
+  );
   const saved = useShelf(wishlist).includes(product?.id ?? "");
   const b = q.data?.breakup;
   const stones = b ? b.taxable.stones + b.taxable.other : 0;
@@ -53,9 +59,21 @@ function Body({ slug }: { slug: string }) {
       <div className="relative aspect-square bg-surface sm:aspect-auto">
         {product ? (
           product.images?.[0] ? (
-            <Image src={product.images[0].src} alt={product.images[0].alt} fill sizes="(min-width:640px) 28rem, 100vw" className="object-cover" />
+            <Image
+              src={product.images[0].src}
+              alt={product.images[0].alt}
+              fill
+              sizes="(min-width:640px) 28rem, 100vw"
+              className="object-cover"
+            />
           ) : (
-            <Image src={`/renders/${product.id}.webp`} alt={`${product.name}, ${v ? PURITIES[v.purity].label : ""}`} fill sizes="(min-width:640px) 28rem, 100vw" className="object-contain p-[10%]" />
+            <Image
+              src={`/renders/${product.id}.webp`}
+              alt={`${product.name}, ${v ? PURITIES[v.purity].label : ""}`}
+              fill
+              sizes="(min-width:640px) 28rem, 100vw"
+              className="object-contain p-[10%]"
+            />
           )
         ) : null}
       </div>
@@ -64,7 +82,9 @@ function Body({ slug }: { slug: string }) {
           <div className="min-w-0">
             {product ? (
               <>
-                <p className="text-sm text-muted">{p.data?.category.title} · {p.data?.collections.map((c) => c.name).join(", ")}</p>
+                <p className="text-sm text-muted">
+                  {p.data?.category.title} · {p.data?.collections.map((c) => c.name).join(", ")}
+                </p>
                 <h2 className="mt-1 font-display text-h3">{product.name}</h2>
                 <p className="mt-1 text-sm text-muted">{product.tagline}</p>
               </>
@@ -72,7 +92,11 @@ function Body({ slug }: { slug: string }) {
               <div className="h-16 w-56 animate-pulse bg-surface" />
             )}
           </div>
-          <button onClick={() => quickView.close()} className="-mt-1 -mr-2 grid size-9 shrink-0 place-items-center rounded-full hover:bg-surface" aria-label="Close quick view">
+          <button
+            onClick={() => quickView.close()}
+            className="-mt-1 -mr-2 grid size-9 shrink-0 place-items-center rounded-full hover:bg-surface"
+            aria-label="Close quick view"
+          >
             <X className="size-4" />
           </button>
         </div>
@@ -85,7 +109,12 @@ function Body({ slug }: { slug: string }) {
                 role="radio"
                 aria-checked={x.id === v?.id}
                 onClick={() => setVariantId(x.id)}
-                className={cn("num h-9 rounded-xs border px-3 text-sm", x.id === v?.id ? "border-ink bg-ink text-bg" : "border-hairline-strong hover:border-ink")}
+                className={cn(
+                  "num h-9 rounded-xs border px-3 text-sm",
+                  x.id === v?.id
+                    ? "border-ink bg-ink text-bg"
+                    : "border-hairline-strong hover:border-ink",
+                )}
               >
                 {x.size ? `Size ${x.size}` : PURITIES[x.purity].label}
               </button>
@@ -94,14 +123,26 @@ function Body({ slug }: { slug: string }) {
         ) : null}
 
         <div className="mt-6">
-          <p className="num text-[1.75rem] leading-none font-medium tracking-[-0.01em]">{b ? formatINR(b.total) : "—"}</p>
-          <p className="mt-1 text-sm text-muted">incl. 3% GST{b ? ` · at ${formatRate(b.rate)} (${PURITIES[b.purity].label}), simulated` : ""}</p>
+          <p className="num text-[1.75rem] leading-none font-medium tracking-[-0.01em]">
+            {b ? formatINR(b.total) : "—"}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            incl. 3% GST
+            {b ? ` · at ${formatRate(b.rate)} (${PURITIES[b.purity].label}), simulated` : ""}
+          </p>
         </div>
         {b && v ? (
           <dl className="num mt-5 space-y-1.5 border-t border-hairline pt-4 text-sm">
-            <Row k={`Metal · ${formatGrams(v.netWeight)} net × ${formatRate(b.rate)}`} v={b.taxable.metal} />
+            <Row
+              k={`Metal · ${formatGrams(v.netWeight)} net × ${formatRate(b.rate)}`}
+              v={b.taxable.metal}
+            />
             <Row k={`Making${b.discounts.length ? " (after offer)" : ""}`} v={b.taxable.making} />
-            {stones ? <Row k="Stones, hallmarking and certification" v={stones as Paise} /> : <Row k="Hallmarking" v={b.taxable.other} />}
+            {stones ? (
+              <Row k="Stones, hallmarking and certification" v={stones as Paise} />
+            ) : (
+              <Row k="Hallmarking" v={b.taxable.other} />
+            )}
             <Row k="GST" v={b.taxTotal} />
           </dl>
         ) : null}
@@ -112,16 +153,32 @@ function Body({ slug }: { slug: string }) {
             disabled={!product || !v || (!v.stock && !v.madeToOrder)}
             onClick={() => {
               if (!product || !v) return;
-              bag.add({ productId: product.id, variantId: v.id, name: product.name, slug: product.slug, detail: `${PURITIES[v.purity].label}${v.size ? ` · size ${v.size}` : ""}`, ...(q.data ? { quoteId: q.data.id } : {}) });
+              bag.add({
+                productId: product.id,
+                variantId: v.id,
+                name: product.name,
+                slug: product.slug,
+                detail: `${PURITIES[v.purity].label}${v.size ? ` · size ${v.size}` : ""}`,
+                ...(q.data ? { quoteId: q.data.id } : {}),
+              });
               quickView.close();
             }}
           >
             {v && !v.stock && !v.madeToOrder ? "Sold out" : "Add to bag"}
           </button>
-          <button className="btn btn-secondary" aria-pressed={saved} onClick={() => product && wishlist.toggle(product.id)} aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}>
+          <button
+            className="btn btn-secondary"
+            aria-pressed={saved}
+            onClick={() => product && wishlist.toggle(product.id)}
+            aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+          >
             <Heart className={cn("size-4", saved && "fill-kumkum text-kumkum")} />
           </button>
-          <Link href={`/p/${slug}`} onClick={() => quickView.close()} className="btn btn-secondary w-full">
+          <Link
+            href={`/p/${slug}`}
+            onClick={() => quickView.close()}
+            className="btn btn-secondary w-full"
+          >
             Full details and price breakup <ArrowRight className="size-4" />
           </Link>
         </div>

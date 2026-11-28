@@ -32,11 +32,21 @@ export function useSettled(value: number, ms = 520): number {
   return shown;
 }
 
-export function Rolling({ value, format, ms }: { value: number; format: (v: number) => string; ms?: number }) {
+export function Rolling({
+  value,
+  format,
+  ms,
+}: {
+  value: number;
+  format: (v: number) => string;
+  ms?: number;
+}) {
   const v = useSettled(value, ms);
   return (
     <>
-      <span aria-hidden className="num">{format(Math.round(v))}</span>
+      <span aria-hidden className="num">
+        {format(Math.round(v))}
+      </span>
       <span className="sr-only">{format(value)}</span>
     </>
   );

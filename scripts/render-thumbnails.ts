@@ -21,23 +21,32 @@ const views = (process.env.VIEWS ?? "front").split(",");
 async function main() {
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu"] });
-  const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, deviceScaleFactor: 1 });
-  for (const p of products.filter((x) => !only.length || only.includes(x.id))) for (const view of views) {
-    await page.goto(`${BASE}/dev/render/${p.id}${view === "front" ? "" : `?view=${view}`}`, { waitUntil: "networkidle" });
-    await page.waitForSelector('#render[data-ready="1"]', { timeout: 60_000 });
-    // Encode in the browser: downscale the WebGL canvas (alpha preserved) and export WebP.
-    const dataUrl = await page.evaluate(() => {
-      const src = document.querySelector<HTMLCanvasElement>("#render canvas")!;
-      const out = document.createElement("canvas");
-      out.width = out.height = 720;
-      const ctx = out.getContext("2d")!;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(src, 0, 0, 720, 720);
-      return out.toDataURL("image/webp", 0.86);
-    });
-    writeFileSync(path.join(OUT, `${p.id}${view === "front" ? "" : `-${view}`}.webp`), Buffer.from(dataUrl.split(",")[1]!, "base64"));
-    console.log("rendered", p.id, view);
-  }
+  const page = await browser.newPage({
+    viewport: { width: 1000, height: 1000 },
+    deviceScaleFactor: 1,
+  });
+  for (const p of products.filter((x) => !only.length || only.includes(x.id)))
+    for (const view of views) {
+      await page.goto(`${BASE}/dev/render/${p.id}${view === "front" ? "" : `?view=${view}`}`, {
+        waitUntil: "networkidle",
+      });
+      await page.waitForSelector('#render[data-ready="1"]', { timeout: 60_000 });
+      // Encode in the browser: downscale the WebGL canvas (alpha preserved) and export WebP.
+      const dataUrl = await page.evaluate(() => {
+        const src = document.querySelector<HTMLCanvasElement>("#render canvas")!;
+        const out = document.createElement("canvas");
+        out.width = out.height = 720;
+        const ctx = out.getContext("2d")!;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(src, 0, 0, 720, 720);
+        return out.toDataURL("image/webp", 0.86);
+      });
+      writeFileSync(
+        path.join(OUT, `${p.id}${view === "front" ? "" : `-${view}`}.webp`),
+        Buffer.from(dataUrl.split(",")[1]!, "base64"),
+      );
+      console.log("rendered", p.id, view);
+    }
   await browser.close();
 }
 

@@ -16,7 +16,12 @@ function superellipse(cx: number, a: number, b: number, n: number, seg = 40): TH
     const t = (i / seg) * Math.PI * 2;
     const c = Math.cos(t);
     const s = Math.sin(t);
-    pts.push(new THREE.Vector2(cx + a * Math.sign(c) * Math.abs(c) ** (2 / n), b * Math.sign(s) * Math.abs(s) ** (2 / n)));
+    pts.push(
+      new THREE.Vector2(
+        cx + a * Math.sign(c) * Math.abs(c) ** (2 / n),
+        b * Math.sign(s) * Math.abs(s) ** (2 / n),
+      ),
+    );
   }
   return pts;
 }
@@ -75,7 +80,8 @@ export function bellGeometry() {
     for (let i = 0; i <= 28; i++) {
       const t = i / 28;
       const y = 1 - t;
-      const r = 0.08 + Math.sin(t * Math.PI * 0.5) ** 1.3 * 0.95 + (t > 0.92 ? (t - 0.92) * 1.2 : 0);
+      const r =
+        0.08 + Math.sin(t * Math.PI * 0.5) ** 1.3 * 0.95 + (t > 0.92 ? (t - 0.92) * 1.2 : 0);
       pts.push(new THREE.Vector2(r, y));
     }
     // Lathe normals face outward when the profile runs bottom → top.
@@ -89,7 +95,16 @@ export function bellGeometry() {
 export function coinGeometry() {
   return memo("coin", () => {
     const pts = [
-      [0, -0.09], [0.86, -0.09], [0.88, -0.12], [1, -0.12], [1.02, -0.1], [1.02, 0.1], [1, 0.12], [0.88, 0.12], [0.86, 0.09], [0, 0.09],
+      [0, -0.09],
+      [0.86, -0.09],
+      [0.88, -0.12],
+      [1, -0.12],
+      [1.02, -0.1],
+      [1.02, 0.1],
+      [1, 0.12],
+      [0.88, 0.12],
+      [0.86, 0.09],
+      [0, 0.09],
     ].map(([x, y]) => new THREE.Vector2(x, y));
     const g = new THREE.LatheGeometry(pts, 128);
     g.computeVertexNormals();
@@ -106,7 +121,10 @@ export function linkGeometry() {
 }
 
 export function sphere(detail: "lo" | "hi" = "hi") {
-  return memo(`sphere:${detail}`, () => new THREE.SphereGeometry(1, detail === "hi" ? 32 : 14, detail === "hi" ? 24 : 10));
+  return memo(
+    `sphere:${detail}`,
+    () => new THREE.SphereGeometry(1, detail === "hi" ? 32 : 14, detail === "hi" ? 24 : 10),
+  );
 }
 
 export function octa() {
@@ -150,7 +168,13 @@ export function circleCurve(R: number) {
 export function alongCurve(
   curve: THREE.Curve<THREE.Vector3>,
   count: number,
-  opts: { scale?: number | ((i: number) => THREE.Vector3); twist?: (i: number) => number; offset?: (i: number, p: THREE.Vector3) => THREE.Vector3; from?: number; to?: number } = {},
+  opts: {
+    scale?: number | ((i: number) => THREE.Vector3);
+    twist?: (i: number) => number;
+    offset?: (i: number, p: THREE.Vector3) => THREE.Vector3;
+    from?: number;
+    to?: number;
+  } = {},
 ): THREE.Matrix4[] {
   const out: THREE.Matrix4[] = [];
   const up = new THREE.Vector3(0, 0, 1);
@@ -161,9 +185,15 @@ export function alongCurve(
     const p = curve.getPointAt(t);
     const tan = curve.getTangentAt(t).normalize();
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), tan);
-    if (opts.twist) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), opts.twist(i)));
+    if (opts.twist)
+      q.multiply(
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), opts.twist(i)),
+      );
     void up;
-    const s = typeof opts.scale === "function" ? opts.scale(i) : new THREE.Vector3().setScalar(opts.scale ?? 1);
+    const s =
+      typeof opts.scale === "function"
+        ? opts.scale(i)
+        : new THREE.Vector3().setScalar(opts.scale ?? 1);
     const pos = opts.offset ? p.add(opts.offset(i, p)) : p;
     out.push(new THREE.Matrix4().compose(pos, q, s));
   }

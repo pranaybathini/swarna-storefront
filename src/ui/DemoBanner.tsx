@@ -16,7 +16,9 @@ export function DemoControls() {
   const box = useRef<HTMLDivElement>(null);
   const { user } = useMe();
   const { persona, signOut } = useSessionActions();
-  const current = (Object.keys(PERSONAS) as Persona[]).find((p) => PERSONAS[p].phone === user?.phone);
+  const current = (Object.keys(PERSONAS) as Persona[]).find(
+    (p) => PERSONAS[p].phone === user?.phone,
+  );
 
   const [at, setAt] = useState({ top: 0, right: 0 });
   useEffect(() => {
@@ -48,15 +50,27 @@ export function DemoControls() {
       >
         <span aria-hidden className="size-1.5 rounded-full bg-accent" />
         Demo store
-        <ChevronDown className={cn("size-3 transition-transform", open && "rotate-180")} aria-hidden />
+        <ChevronDown
+          className={cn("size-3 transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
       </button>
       {open ? (
-        <div id="demo-panel" role="region" aria-label="About this demo" style={{ top: at.top, right: at.right }} className="pop-in fixed z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xs border border-hairline bg-bg p-4 text-sm text-ink shadow-soft">
+        <div
+          id="demo-panel"
+          role="region"
+          aria-label="About this demo"
+          style={{ top: at.top, right: at.right }}
+          className="pop-in fixed z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xs border border-hairline bg-bg p-4 text-sm text-ink shadow-soft"
+        >
           <p className="leading-relaxed">
-            <span className="font-medium">Swarna is fictional.</span> Rates are simulated{isBrowserMode ? ", and everything you do stays in this browser" : ""}.
+            <span className="font-medium">Swarna is fictional.</span> Rates are simulated
+            {isBrowserMode ? ", and everything you do stays in this browser" : ""}.
           </p>
           <label className="mt-4 block">
-            <span className="text-[0.6875rem] tracking-[0.14em] text-muted uppercase">View the store as</span>
+            <span className="text-[0.6875rem] tracking-[0.14em] text-muted uppercase">
+              View the store as
+            </span>
             <select
               value={user ? (current ?? "you") : "guest"}
               disabled={busy}
@@ -71,7 +85,9 @@ export function DemoControls() {
             >
               <option value="guest">Guest</option>
               {(Object.keys(PERSONAS) as Persona[]).map((p) => (
-                <option key={p} value={p}>{PERSONAS[p].label}</option>
+                <option key={p} value={p}>
+                  {PERSONAS[p].label}
+                </option>
               ))}
               {user && !current ? <option value="you">You</option> : null}
             </select>
@@ -82,7 +98,12 @@ export function DemoControls() {
                 className="link text-muted hover:text-ink disabled:opacity-60"
                 disabled={busy}
                 onClick={async () => {
-                  if (!window.confirm("Reset the demo? This clears your bag, orders and schemes stored in this browser.")) return;
+                  if (
+                    !window.confirm(
+                      "Reset the demo? This clears your bag, orders and schemes stored in this browser.",
+                    )
+                  )
+                    return;
                   setBusy(true);
                   const { resetDemo } = await import("@/api/local-transport");
                   await resetDemo();
@@ -94,8 +115,14 @@ export function DemoControls() {
               >
                 Reset demo
               </button>
-            ) : <span />}
-            <a className="link text-muted hover:text-ink" href="https://github.com/" rel="noreferrer">
+            ) : (
+              <span />
+            )}
+            <a
+              className="link text-muted hover:text-ink"
+              href="https://github.com/"
+              rel="noreferrer"
+            >
               Source &amp; docs
             </a>
           </div>

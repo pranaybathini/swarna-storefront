@@ -16,17 +16,26 @@ async function Rates() {
 export default function ShopLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-bg focus:px-4 focus:py-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-bg focus:px-4 focus:py-2"
+      >
         Skip to content
       </a>
       <Suspense fallback={<RateStrip trailing={<DemoControls />} />}>
         <Rates />
       </Suspense>
       {/* The header reads the path; on per-visitor routes that has to stream. */}
-      <Suspense fallback={<div className="sticky top-0 z-40 h-16 border-b border-hairline bg-bg" aria-hidden />}>
+      <Suspense
+        fallback={
+          <div className="sticky top-0 z-40 h-16 border-b border-hairline bg-bg" aria-hidden />
+        }
+      >
         <Header />
       </Suspense>
-      <main id="main" tabIndex={-1} className="outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
       <Footer />
       <BagDrawer />
       <SignInDialog />
