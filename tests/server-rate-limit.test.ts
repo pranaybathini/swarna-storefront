@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("server-only", () => ({}));
-const { allow } = await import("@/server/rate-limit");
+import { describe, expect, it } from "vitest";
+import { allow } from "@/server/rate-limit";
 
 describe("rate limiter", () => {
   it("allows up to the limit inside a window, then refuses", () => {
