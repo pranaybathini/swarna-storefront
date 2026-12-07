@@ -23,10 +23,17 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { Product, Variant } from "@/core/domain/catalog";
 import { formatGrams, formatINR } from "@/core/domain/format";
@@ -34,7 +41,7 @@ import type { Breakup } from "@/core/domain/pricing";
 import { convert } from "@/core/domain/scheme";
 import type { Milligrams, Paise, PaisePerGram } from "@/core/domain/units";
 import { ledgerRows } from "@/features/pricing/Ledger";
-import { useReducedMotion } from "@/features/viewer/Stage";
+import { useReducedMotion } from "@/features/viewer/useReducedMotion";
 import { cn } from "@/lib/cn";
 import { Rolling } from "@/ui/Rolling";
 import {
@@ -49,7 +56,7 @@ import {
 } from "./choreo";
 import type { PieceKey, ScenePiece } from "./Scene";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => null });
+type SceneComponent = (typeof import("./Scene"))["default"];
 
 export interface ExhibitionData {
   designs: number;
@@ -99,6 +106,29 @@ function useWide() {
   );
 }
 
+const PRESENCE_EVENTS = [
+  "pointerdown",
+  "pointermove",
+  "touchstart",
+  "keydown",
+  "wheel",
+  "scroll",
+] as const;
+
+/** True after the first sign of a person (input or scroll). Stays false for a page nobody touches. */
+function useVisitorPresent() {
+  const [present, setPresent] = useState(false);
+  useEffect(() => {
+    if (present) return;
+    const on = () => setPresent(true);
+    for (const e of PRESENCE_EVENTS) window.addEventListener(e, on, { once: true, passive: true });
+    return () => {
+      for (const e of PRESENCE_EVENTS) window.removeEventListener(e, on);
+    };
+  }, [present]);
+  return present;
+}
+
 export function Exhibition({ data }: { data: ExhibitionData }) {
   const reduced = useReducedMotion();
   if (reduced) return <StillExhibition data={data} />;
@@ -136,6 +166,22 @@ function Pinned({ data }: { data: ExhibitionData }) {
   }, []);
 
   const [ready, setReady] = useState(false);
+  // The 3D scene is a 1 MB chunk of three.js. The poster image above already shows the same
+  // piece, so the scene mounts only once someone scrolls, touches or presses a key.
+  const present = useVisitorPresent();
+  const [Scene, setScene] = useState<ComponentType<ComponentProps<SceneComponent>> | null>(null);
+  useEffect(() => {
+    if (!present) return;
+    let live = true;
+    // A plain import() keeps the chunk off the page until now. next/dynamic would still list it
+    // among the page's scripts and download it up front.
+    void import("./Scene").then((m) => {
+      if (live) setScene(() => m.default);
+    });
+    return () => {
+      live = false;
+    };
+  }, [present]);
   const [active, setActive] = useState(0);
   const [step, setStep] = useState<PriceStep | "whole">("whole");
   const coinsTotal = data.plan ? data.plan.months + data.plan.bonus : 0;
@@ -198,15 +244,17 @@ function Pinned({ data }: { data: ExhibitionData }) {
               className="object-contain p-[10%]"
             />
           </div>
-          <Scene
-            chapter={chapter}
-            pieces={data.pieces}
-            coin={data.coin}
-            coins={coinsTotal}
-            layout={wide ? "wide" : "tall"}
-            reduced={false}
-            onReady={() => setTimeout(() => setReady(true), 400)}
-          />
+          {Scene ? (
+            <Scene
+              chapter={chapter}
+              pieces={data.pieces}
+              coin={data.coin}
+              coins={coinsTotal}
+              layout={wide ? "wide" : "tall"}
+              reduced={false}
+              onReady={() => setTimeout(() => setReady(true), 400)}
+            />
+          ) : null}
 
           <p
             aria-hidden

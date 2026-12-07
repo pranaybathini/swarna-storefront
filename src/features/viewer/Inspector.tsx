@@ -26,7 +26,8 @@ import type { GoldColour, Purity } from "@/core/domain/metal";
 import { cn } from "@/lib/cn";
 import { Jewel } from "./Jewel";
 import type { HotspotRole, PartNote } from "./parts";
-import { Fit, Studio, useReducedMotion } from "./Stage";
+import { Fit, Studio } from "./Stage";
+import { useReducedMotion } from "./useReducedMotion";
 
 type OrbitImpl = ComponentRef<typeof OrbitControls>;
 

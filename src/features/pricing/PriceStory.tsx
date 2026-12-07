@@ -16,7 +16,7 @@ import { formatINR } from "@/core/domain/format";
 import type { Breakup } from "@/core/domain/pricing";
 import type { Paise } from "@/core/domain/units";
 import { StoryCanvas, useTurn, type StoryCursor, type StoryStep } from "@/features/viewer";
-import { useReducedMotion } from "@/features/viewer/Stage";
+import { useReducedMotion } from "@/features/viewer/useReducedMotion";
 import { cn } from "@/lib/cn";
 import { Rolling } from "@/ui/Rolling";
 import { ledgerRows } from "./Ledger";
