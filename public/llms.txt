@@ -1,0 +1,19 @@
+# Swarna
+
+> A fictional Indian fine-jewellery store and open-source reference build. Every price is shown as its working: weight times today's metal rate, plus making charges, stones, hallmarking and GST. No real payments are taken and no real customer data is stored.
+
+## Shop
+
+- [Women](https://swarna-storefront.vercel.app/women): rings, earrings, necklaces, bangles and more
+- [Men](https://swarna-storefront.vercel.app/men): chains, kadas and rings
+- [Collections](https://swarna-storefront.vercel.app/collections): curated sets by occasion
+- [All jewellery](https://swarna-storefront.vercel.app/jewellery): the full catalogue with filters and search
+
+## Prices and savings
+
+- [Metal rates](https://swarna-storefront.vercel.app/rates): the live board rate for 24K, 22K and 18K gold, silver and platinum
+- [Gold savings schemes](https://swarna-storefront.vercel.app/schemes): weight-based and value-based monthly plans
+
+## Source
+
+- [Repository](https://github.com/pranaybathini/swarna-storefront): code, architecture notes and the pricing engine

@@ -575,27 +575,27 @@ function PriceText({
               key={r.key}
               style={{ gridTemplateRows: on ? "1fr" : "0fr" }}
               className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                on ? "opacity-100" : "opacity-0",
+                "grid grid-cols-[1fr_auto] items-baseline gap-x-6 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                on ? "border-b border-current/15 opacity-100" : "opacity-0",
               )}
             >
-              <div
-                className={cn(
-                  "grid min-h-0 grid-cols-[1fr_auto] items-baseline gap-x-6 overflow-hidden",
-                  on && "border-b border-current/15",
-                )}
-              >
-                <dt className="py-2">
+              {/* One wrapper level only: a definition list allows <div> around dt/dd groups but
+                  not a div inside a div, which breaks the accessibility tree agents read. The
+                  padding lives in an inner block so each row can still collapse to zero height. */}
+              <dt className="min-h-0 overflow-hidden">
+                <div className="py-2">
                   <span className={now ? "font-medium" : undefined}>{r.label}</span>
                   {r.working ? (
                     <span className={cn("num block text-sm", muted)}>{r.working}</span>
                   ) : null}
-                </dt>
-                <dd className="num py-2 text-right">
+                </div>
+              </dt>
+              <dd className="min-h-0 overflow-hidden">
+                <div className="num py-2 text-right">
                   {r.sign === "−" ? "−" : ""}
                   {formatINR(r.amount, { paise: r.key === "gst" || r.key === "round" })}
-                </dd>
-              </div>
+                </div>
+              </dd>
             </div>
           );
         })}
