@@ -7,17 +7,10 @@
 import { cn } from "@/lib/cn";
 import type { MutableRefObject } from "react";
 import { stepTurn, type Turn } from "./turn";
+import { useReducedMotion } from "./useReducedMotion";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import {
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  useSyncExternalStore,
-} from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 
 /** Scale and centre children so their bounding sphere has radius `radius`. */
@@ -137,19 +130,6 @@ export interface StageProps {
   onReady?: () => void;
   extra?: ReactNode;
   label: string;
-}
-
-const RM = "(prefers-reduced-motion: reduce)";
-export function useReducedMotion() {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia(RM);
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(RM).matches,
-    () => false,
-  );
 }
 
 export function Stage({
