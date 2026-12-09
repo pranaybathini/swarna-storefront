@@ -134,3 +134,7 @@ Found a vulnerability? Please report it privately, see [SECURITY.md](SECURITY.md
 ## License
 
 [MIT](LICENSE) © Pranay Bathini
+
+## Support
+
+If this project helped you, you can [support my work](https://pranaybathini.com/support).
