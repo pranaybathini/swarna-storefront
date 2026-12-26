@@ -4,9 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { HELP, helpBySlug } from "@/features/help/content";
 
-/** Unknown slugs render on request (and 404), so the page opts out of the instant-shell check. */
-export const instant = false;
-
 export function generateStaticParams() {
   return HELP.map((h) => ({ slug: h.slug }));
 }

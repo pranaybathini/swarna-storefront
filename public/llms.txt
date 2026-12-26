@@ -4,15 +4,15 @@
 
 ## Shop
 
-- [Women](https://swarna-storefront.vercel.app/women): rings, earrings, necklaces, bangles and more
-- [Men](https://swarna-storefront.vercel.app/men): chains, kadas and rings
-- [Collections](https://swarna-storefront.vercel.app/collections): curated sets by occasion
-- [All jewellery](https://swarna-storefront.vercel.app/jewellery): the full catalogue with filters and search
+- [Women](https://swarna-storefront.pranaybathini.workers.dev/women): rings, earrings, necklaces, bangles and more
+- [Men](https://swarna-storefront.pranaybathini.workers.dev/men): chains, kadas and rings
+- [Collections](https://swarna-storefront.pranaybathini.workers.dev/collections): curated sets by occasion
+- [All jewellery](https://swarna-storefront.pranaybathini.workers.dev/jewellery): the full catalogue with filters and search
 
 ## Prices and savings
 
-- [Metal rates](https://swarna-storefront.vercel.app/rates): the live board rate for 24K, 22K and 18K gold, silver and platinum
-- [Gold savings schemes](https://swarna-storefront.vercel.app/schemes): weight-based and value-based monthly plans
+- [Metal rates](https://swarna-storefront.pranaybathini.workers.dev/rates): the live board rate for 24K, 22K and 18K gold, silver and platinum
+- [Gold savings schemes](https://swarna-storefront.pranaybathini.workers.dev/schemes): weight-based and value-based monthly plans
 
 ## Source
 

@@ -7,9 +7,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Per-visitor throughout, so no instant (prefetched) shell to validate. */
-export const instant = false;
-
 /** The admin is per-visitor (who's signed in, which page), so it streams. */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (

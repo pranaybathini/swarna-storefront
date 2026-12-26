@@ -59,3 +59,7 @@ next-env.d.ts
 /.impeccable/
 /.smoke-shots/
 !.env.example
+
+# cloudflare
+.open-next
+.wrangler
