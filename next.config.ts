@@ -17,8 +17,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Not cacheComponents: its partial prerendering can't resume on Cloudflare Workers (OpenNext #1318).
+  experimental: { useCache: true },
   turbopack: {
     rules: {
       "*.css": {

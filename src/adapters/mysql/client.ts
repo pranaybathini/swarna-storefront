@@ -5,12 +5,18 @@ import * as schema from "./schema";
 
 export type DB = ReturnType<typeof createDb>;
 
+/** Hosts where the connection never leaves this machine (local Docker, test containers). */
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 export function createDb(url: string) {
   const pool = mysql.createPool({
     uri: url,
     connectionLimit: 10,
     timezone: "Z",
     dateStrings: false,
+    // MySQL 8's password login needs TLS or the server's key. Fetching that key in the clear is
+    // only safe on this machine, so a remote DATABASE_URL must use TLS.
+    allowPublicKeyRetrieval: LOOPBACK.has(new URL(url).hostname),
   });
   return Object.assign(drizzle(pool, { schema, mode: "default" }), { $pool: pool });
 }
