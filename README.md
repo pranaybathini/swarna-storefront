@@ -2,7 +2,7 @@
 
 **An open-source Indian fine-jewellery store, built to show how a jeweller's website can price honestly.**
 
-[![CI](https://github.com/pranaybathini/swarna-storefront/actions/workflows/ci.yml/badge.svg)](https://github.com/pranaybathini/swarna-storefront/actions/workflows/ci.yml) [![CodeQL](https://github.com/pranaybathini/swarna-storefront/actions/workflows/codeql.yml/badge.svg)](https://github.com/pranaybathini/swarna-storefront/actions/workflows/codeql.yml) · **[Live demo →](https://swarna-storefront.vercel.app)**
+[![CI](https://github.com/pranaybathini/swarna-storefront/actions/workflows/ci.yml/badge.svg)](https://github.com/pranaybathini/swarna-storefront/actions/workflows/ci.yml) [![CodeQL](https://github.com/pranaybathini/swarna-storefront/actions/workflows/codeql.yml/badge.svg)](https://github.com/pranaybathini/swarna-storefront/actions/workflows/codeql.yml) · **[Live demo →](https://swarna-storefront.pranaybathini.workers.dev)**
 
 Swarna is a fictional store and a reference build. Every price is `weight × today's metal rate + making charges + stones + hallmarking + GST`, and the full breakup is always one click away. It runs with zero backend in your browser, or against MySQL.
 
